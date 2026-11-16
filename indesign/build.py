@@ -193,6 +193,43 @@ def image_xml(page, it):
     fit = '<FrameFittingOption LeftCrop="0" TopCrop="0" RightCrop="0" BottomCrop="0"/>'
     return rect_xml(page, box, content='GraphicType', name=it['file'][:-4], inner=fit + img)
 
+# Couvertures réelles : liées aux fichiers du Mac de Clovis, à l'endroit même où
+# son document InDesign les cherchait. Dimensions connues quand on les a ;
+# sinon 1000 px à 72 ppi au rapport donné. Si une image tombe mal :
+# Objet > Ajustement > Remplir le bloc proportionnellement.
+KNOWN_PT = {'BruceLee1940-1973-Savie_sesFilms_sesCombats-BudoEditions1.jpg.webp': (1200 * 72 / 96, 1372 * 72 / 96)}
+
+def link_xml(page, it):
+    box = bleed_box(page, it['box'])
+    w, h = box[2] * K, box[3] * K
+    fname = it['src'].rsplit('/', 1)[-1]
+    gw, gh = KNOWN_PT.get(fname, (1000.0, 1000.0 / it['ratio']))
+    sc = max(w / gw, h / gh)                       # remplir le bloc, centré
+    tx, ty = (w - gw * sc) / 2, (h - gh * sc) / 2
+    fmt = ' LinkResourceFormat="$ID/JPEG"' if fname.lower().endswith(('.jpg', '.jpeg')) else ''
+    img = (f'<Image Self="{uid()}" Space="$ID/#Links_RGB" ImageRenderingIntent="UseColorSettings" LocalDisplaySetting="Default" '
+           f'AppliedObjectStyle="ObjectStyle/$ID/[None]" ItemTransform="{num(sc,6)} 0 0 {num(sc,6)} {num(tx,4)} {num(ty,4)}" Visible="true" Name="$ID/">'
+           f'<Properties><Profile type="string">$ID/None</Profile><GraphicBounds Left="0" Top="0" Right="{num(gw,4)}" Bottom="{num(gh,4)}"/></Properties>'
+           f'{WRAP}'
+           f'<Link Self="{uid()}" AssetURL="$ID/" AssetID="$ID/" LinkResourceURI={quoteattr(it["src"])}{fmt} '
+           f'StoredState="Normal" LinkClassID="35906" LinkClientID="257" LinkResourceModified="false" LinkObjectModified="false" ShowInUI="true" '
+           f'CanEmbed="true" CanUnembed="true" CanPackage="true" ImportPolicy="NoAutoImport" ExportPolicy="NoAutoExport"/>'
+           f'<ClippingPathSettings ClippingType="None" InvertPath="false" IncludeInsideEdges="false" RestrictToFrame="false" UseHighResolutionImage="true" Threshold="25" Tolerance="2" InsetFrame="0" AppliedPathName="$ID/" Index="-1"/>'
+           f'<ImageIOPreference ApplyPhotoshopClippingPath="true" AllowAutoEmbedding="true" AlphaChannelName="$ID/"/>'
+           f'</Image>')
+    fit = '<FrameFittingOption LeftCrop="0" TopCrop="0" RightCrop="0" BottomCrop="0" FittingOnEmptyFrame="FillProportionally" FittingAlignment="CenterAnchor"/>'
+    return rect_xml(page, box, content='GraphicType', name=fname, inner=fit + img)
+
+def bleed_box(page, box):
+    """Un élément qui touche un bord extérieur de la page déborde dans le fond perdu."""
+    x, y, w, h = box; e = BLEED / K; W, H = M['pageW'], M['pageW'] * PH / PW
+    outer_left, outer_right = page % 2 == 0, page % 2 == 1
+    if y <= .5: y -= e; h += e
+    if y + h >= H - .5: h += e
+    if outer_left and x <= .5: x -= e; w += e
+    if outer_right and x + w >= W - .5: w += e
+    return [x, y, w, h]
+
 STORIES = []   # (Self, xml)
 def story_xml(sid, paras):
     out = []
@@ -285,9 +322,11 @@ for it in M['items']:
     p, t = it['page'], it['type']
     if t == 'i':
         PAGE_ITEMS[p].append(image_xml(p, it))
+    elif t == 'lien':
+        PAGE_ITEMS[p].append(link_xml(p, it))
     elif t == 'r':
         bg = rgb(it['css']['bg'])
-        if bg: PAGE_ITEMS[p].append(rect_xml(p, it['box'], fill=swatch(bg), name='Aplat'))
+        if bg: PAGE_ITEMS[p].append(rect_xml(p, bleed_box(p, it['box']), fill=swatch(bg), name='Aplat'))
         PAGE_ITEMS[p] += rules_xml(p, it, 'tblr')
     elif t == 'o':
         PAGE_ITEMS[p].append(oval_xml(p, it['box'], swatch(rgb(it['css']['bg']))))

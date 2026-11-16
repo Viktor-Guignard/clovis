@@ -6,6 +6,7 @@
 //   data-x="i"  visuel → image PNG   data-c  style de caractère (sur un élément en ligne)
 //   data-x="r"  aplat (fond, filets de bordure)
 //   data-x="o"  pastille ronde
+//   data-x="lien" image liée à un fichier extérieur (data-src = URI, data-ratio = largeur/hauteur)
 //   data-rules="t|b|l|r"  filets tirés des bordures CSS de l'élément
 const fs = require('fs');
 const path = require('path');
@@ -117,11 +118,12 @@ html,body{background:transparent!important}
       let n = 0;
       pg.querySelectorAll('[data-x], [data-rules]').forEach(el => {
         // rien à l'intérieur d'un bloc de texte ou d'un visuel
-        const anc = el.parentElement && el.parentElement.closest('[data-x="t"], [data-x="i"]');
+        const anc = el.parentElement && el.parentElement.closest('[data-x="t"], [data-x="i"], [data-x="lien"]');
         if (anc && pg.contains(anc)) return;
         const x = el.getAttribute('data-x');
         const it = { page: pi, type: x || 'rules', box: box(el), css: css(el), rules: el.getAttribute('data-rules') || '' };
         if (x === 't') it.paras = paras(el);
+        if (x === 'lien') { it.src = el.getAttribute('data-src'); it.ratio = parseFloat(el.getAttribute('data-ratio')); }
         if (x === 'i') {
           el.setAttribute('data-cap', String(++n));
           it.cap = String(n);

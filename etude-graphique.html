@@ -20,7 +20,8 @@
    Marquage pour la version InDesign (indesign/build.py) :
    data-x="t" bloc de texte · "i" visuel (exporté en image) · "r" aplat ·
    "o" pastille ronde ; data-s = style de paragraphe, data-c = style de
-   caractère ; data-rules="t|b|l" = filets tirés des bordures CSS. */
+   caractère ; data-rules="t|b|l" = filets tirés des bordures CSS ;
+   data-x="lien" + data-src : image liée à un fichier du Mac de Clovis (couvertures réelles). */
 :root{
   --paper:#F2EEE4;--ink:#121212;--or:#B9893F;--or-txt:#8A662F;
   --gris:#8B8578;--gris-txt:#716C61;--trait:#DAD4C6;--teinte:#E7E1D3;
@@ -63,6 +64,23 @@ body{background:var(--table);color:var(--paper);font-family:'Spectral',Georgia,s
 .tete{display:flex;flex-direction:column;gap:1.5cqw}
 .g .cadre{left:7cqw;right:8.5cqw}
 .d .cadre{left:8.5cqw;right:7cqw}
+
+
+/* bandeau d'ouverture (page 1) : le titre de Clovis, réduit, et sa photo */
+.bandeau{position:absolute;left:0;right:0;top:0;height:30cqw;background:var(--ink);overflow:hidden}
+.bandeau .photo{position:absolute;right:0;top:0;bottom:0;width:38cqw;height:auto}
+.bandeau .oeil{position:absolute;left:7cqw;top:6cqw;color:var(--or)}
+.bandeau h1{position:absolute;left:7cqw;bottom:3.6cqw;font-family:'Oswald',sans-serif;font-weight:700;font-size:6.6cqw;line-height:.92;text-transform:uppercase;color:var(--paper)}
+.sous.droite{text-align:right;font-family:'Oswald',sans-serif;font-weight:400;font-size:1.9cqw;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
+.chapo{font-weight:300;font-size:1.72cqw;line-height:1.42}
+/* couvertures réelles : liées dans InDesign, simple repère dans la page HTML */
+.reel{position:relative;background:repeating-linear-gradient(135deg,#3A3631 0 6px,#34302B 6px 12px);display:flex;align-items:flex-end;overflow:hidden}
+.reel span{font-family:'Oswald',sans-serif;font-size:1cqw;letter-spacing:.12em;text-transform:uppercase;color:#BDB6A6;padding:1cqw;line-height:1.25}
+.couvs{display:flex;justify-content:space-between;align-items:flex-start;gap:2cqw}
+.couvs figure{flex:none}
+.couvs .reel{height:24cqw;width:calc(24cqw * var(--r))}
+.couvs figcaption{max-width:calc(24cqw * var(--r))}
+.couvs .cap b{display:block;margin-bottom:.2cqw}
 
 /* titraille */
 .oeil{font-family:'Oswald',sans-serif;font-weight:500;font-size:1.2cqw;letter-spacing:.2em;text-transform:uppercase;color:var(--or-txt);
@@ -202,81 +220,66 @@ figure .cap{margin-top:.8cqw}
 <!-- ======================= DOUBLE PAGE 1 : L'OBJET · LA COUVERTURE ======================= -->
 <div class="spread">
 
-<article class="page g" aria-label="Page 1 — Les codes graphiques : l'objet">
-  <div class="cadre">
-    <header class="ouv">
-      <div class="oeil"><span class="pt" data-x="o"></span><span data-x="t" data-s="Oeil">Conception graphique · 1re partie</span></div>
-      <h1 data-x="t" data-s="Titre de partie">Les codes graphiques</h1>
-      <p class="sous" data-x="t" data-s="Sous-titre de partie">Étude du segment&nbsp;: le beau livre de cinéma</p>
-      <div class="rg" data-x="r"></div>
-      <p class="chapo" data-x="t" data-s="Chapo">Contre-champ prendra place au rayon cinéma, entre deux familles voisines&nbsp;: le <span class="terme">beau livre</span>, où l’image domine, et l’<span class="terme">essai illustré</span>, où le texte conduit. Avant de chercher à quoi ressemblera le livre, cette étude relève les codes de ces deux familles, de l’objet jusqu’à la page.</p>
-    </header>
+<article class="page g" aria-label="Page 1 — Les codes graphiques : les couvertures">
+  <div class="bandeau" data-x="r">
+    <div class="photo reel" data-x="lien" data-src="file:///Users/Clovis/Downloads/978_2_8132_1845_2_UNE.jpg" data-ratio=".665"><span>Christophe Champclaux</span></div>
+    <div class="oeil"><span class="pt" data-x="o"></span><span data-x="t" data-s="Oeil bandeau">Conception graphique · 1re partie</span></div>
+    <h1 data-x="t" data-s="Titre de partie bandeau">Les codes<br>graphiques</h1>
+  </div>
+  <div class="cadre" style="top:34cqw">
+    <div class="tete">
+      <p class="sous droite" data-x="t" data-s="Sous-titre de partie">Étude des codes graphiques du marché&nbsp;:<br>le beau livre de cinéma martial</p>
+      <p class="chapo" data-x="t" data-s="Chapo">Contre-champ prendra place au rayon cinéma, entre le <span class="terme">beau livre</span>, où l’image domine, et l’<span class="terme">essai illustré</span>, où le texte conduit. Cette étude relève leurs codes, de la couverture jusqu’à la page.</p>
+    </div>
 
     <div class="tete">
-    <div class="sec" data-rules="b"><span class="n" data-x="t" data-s="Numero de section">01</span><h2 data-x="t" data-s="Titre de section">L’objet</h2></div>
-    <p class="lead" data-x="t" data-s="Attaque">Avant d’être lu, un beau livre se soupèse. Format, reliure, papier&nbsp;: le segment annonce son prix avant même qu’on l’ouvre.</p>
+      <div class="sec" data-rules="b"><span class="n" data-x="t" data-s="Numero de section">01</span><h2 data-x="t" data-s="Titre de section">Les couvertures</h2></div>
+      <p class="lead" data-x="t" data-s="Attaque">Les couvertures suivent deux grandes tendances. Certaines donnent toute la place à l’image, en pleine page et à <span class="terme">fond perdu</span>&nbsp;; d’autres associent photographies, titres et textes courts. La <span class="terme">hiérarchie</span> de ces éléments guide le regard.</p>
     </div>
 
-    <div class="comp">
-      <div class="th" data-rules="b"></div><div class="th" data-x="t" data-s="Tableau entete" data-rules="b">Beau livre de cinéma</div><div class="th" data-x="t" data-s="Tableau entete" data-rules="b">Essai illustré</div>
-      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Format</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Grand format <span class="terme">à la française</span>, de l’ordre de 24&nbsp;×&nbsp;30&nbsp;cm. L’<span class="terme">italienne</span> reste rare, réservée aux livres de photographie.</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Format moyen, de 14&nbsp;×&nbsp;20,5 à 17&nbsp;×&nbsp;24&nbsp;cm&#8239;: il se tient d’une main.</div>
-      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Façonnage</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b"><span class="terme">Relié</span>&nbsp;: couverture cartonnée, dos carré, parfois <span class="terme">jaquette</span> ou coffret.</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b"><span class="terme">Broché</span>&nbsp;: dos carré collé, couverture souple, souvent à <span class="terme">rabats</span>.</div>
-      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Papier</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b"><span class="terme">Couché</span> mat ou demi-mat, fort grammage&nbsp;: il tient les noirs et le détail de la photographie.</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Offset ou <span class="terme">bouffant</span>, blanc ou ivoire&nbsp;: un papier de lecture.</div>
-      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Ennoblissement</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Pelliculage mat, vernis sélectif, <span class="terme">marquage à chaud</span>, gaufrage, parfois toile.</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Pelliculage seul, rarement davantage.</div>
-      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Lecture</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Feuilletée&nbsp;: on entre par l’image, on y revient.</div>
-      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Suivie&nbsp;: de la première à la dernière page.</div>
+    <div class="couvs">
+      <figure>
+        <div class="reel" data-x="lien" data-src="file:///Users/Clovis/BruceLee1940-1973-Savie_sesFilms_sesCombats-BudoEditions1.jpg.webp" data-ratio="0.875" style="--r:0.875"><span>Bruce Lee 1940-1973</span></div>
+        <figcaption class="cap" data-x="t" data-s="Legende"><b>Bruce Lee 1940-1973</b> Pierre-Yves Bénoliel, Budo Éditions</figcaption>
+      </figure>
+      <figure>
+        <div class="reel" data-x="lien" data-src="file:///Users/Clovis/Downloads/978_2_8132_1852_0_HiRes.jpg" data-ratio="0.74" style="--r:0.74"><span>La Fureur du dragon</span></div>
+        <figcaption class="cap" data-x="t" data-s="Legende"><b>La Fureur du dragon</b> José Carmona</figcaption>
+      </figure>
+      <figure>
+        <div class="reel" data-x="lien" data-src="file:///Users/Clovis/612.1647214630.jpg" data-ratio="0.711" style="--r:0.711"><span>Encyclopédie du cinéma de Hong Kong</span></div>
+        <figcaption class="cap" data-x="t" data-s="Legende"><b>Encyclopédie du cinéma de Hong Kong</b></figcaption>
+      </figure>
+      <figure>
+        <div class="reel" data-x="lien" data-src="file:///Users/Clovis/B0B3M1FTDX.jpg" data-ratio="0.813" style="--r:0.813"><span>Le Cinéma s’affiche</span></div>
+        <figcaption class="cap" data-x="t" data-s="Legende"><b>Le Cinéma s’affiche</b> Ian Haydn Smith, L’Imprévu, 2022</figcaption>
+      </figure>
     </div>
 
-    <figure>
-      <svg data-x="i" viewBox="0 0 1100 390" role="img" aria-label="Formats observés, dessinés à la même échelle">
-        <g font-family="Oswald, sans-serif" text-anchor="middle">
-          <line x1="0" y1="330" x2="1100" y2="330" stroke="#8B8578" stroke-width="1.5"/>
-          <rect x="10" y="152" width="110" height="178" fill="none" stroke="#8B8578" stroke-width="2" stroke-dasharray="7 6"/>
-          <rect x="150" y="125" width="140" height="205" fill="#DDD6C7" stroke="#8B8578" stroke-width="1.5"/>
-          <rect x="320" y="90" width="170" height="240" fill="#CFC7B6" stroke="#8B8578" stroke-width="1.5"/>
-          <rect x="520" y="30" width="240" height="300" fill="#2A2825"/>
-          <rect x="520" y="30" width="14" height="300" fill="#121212"/>
-          <rect x="790" y="90" width="300" height="240" fill="#4A463F"/>
-          <rect x="790" y="90" width="14" height="240" fill="#2A2825"/>
-          <g font-size="19" fill="#121212" font-weight="600" letter-spacing="1.5">
-            <text x="65" y="358">POCHE</text><text x="220" y="358">ESSAI</text><text x="405" y="358">ESSAI ILLUSTRÉ</text>
-            <text x="640" y="358">BEAU LIVRE</text><text x="940" y="358">À L’ITALIENNE</text>
-          </g>
-          <g font-size="17" fill="#716C61" letter-spacing="1">
-            <text x="65" y="382">11 × 18 · repère</text><text x="220" y="382">14 × 20,5</text><text x="405" y="382">17 × 24</text>
-            <text x="640" y="382">24 × 30</text><text x="940" y="382">30 × 24</text>
-          </g>
-        </g>
-      </svg>
-      <figcaption class="cap" data-x="t" data-s="Legende"><b>Formats relevés, à la même échelle</b> — en cm, largeur × hauteur. Le poche sert de repère.</figcaption>
-    </figure>
-
-    <div class="lex" data-rules="t">
-      <p class="h3" data-x="t" data-s="Lexique titre">Lexique</p>
-      <div data-x="t"><p class="mot" data-s="Lexique mot">À la française</p><p class="def" data-s="Lexique definition">Format en hauteur. À l’italienne&nbsp;: en largeur.</p></div>
-      <div data-x="t"><p class="mot" data-s="Lexique mot">Dos carré collé</p><p class="def" data-s="Lexique definition">Cahiers assemblés par collage au dos, sous une couverture souple.</p></div>
-      <div data-x="t"><p class="mot" data-s="Lexique mot">Couché</p><p class="def" data-s="Lexique definition">Papier lissé par une couche minérale&nbsp;: l’image y gagne en éclat.</p></div>
-      <div data-x="t"><p class="mot" data-s="Lexique mot">Marquage à chaud</p><p class="def" data-s="Lexique definition">Film métallisé (or, argent) déposé par pression et chaleur.</p></div>
+    <div class="cols c2 txt">
+      <div data-x="t" data-s="Texte courant">
+        <h3 data-s="Intertitre">Titre</h3>
+        <p>Le titre est souvent composé en <span class="terme">capitales</span> épaisses et imposantes, dans une <span class="terme">linéale condensée</span>. Il attire le regard, annonce immédiatement le sujet du livre et rappelle l’énergie des affiches de films d’action. Le nom d’une personnalité peut aussi occuper une place importante&nbsp;; le texte secondaire reste plus discret.</p>
+        <h3 data-s="Intertitre">Couleur</h3>
+        <p>Le noir, le rouge et l’or sont fréquents dans l’univers des arts martiaux. Sur l’<em>Encyclopédie du cinéma de Hong Kong</em>, le rouge et le noir dominent&nbsp;: le contraste garde le titre bien visible au milieu des nombreuses images. D’autres couvertures utilisent des fonds clairs et des couleurs vives pour mettre en valeur le personnage et le titre.</p>
+      </div>
+      <div data-x="t" data-s="Texte courant">
+        <h3 data-s="Intertitre">Images</h3>
+        <p>Les couvertures utilisent des portraits, des scènes de combat ou des montages de plusieurs images, souvent des <span class="terme">photogrammes</span> ou des photos de plateau. Ces visuels plongent le lecteur dans l’univers du cinéma et donnent du rythme à la composition.</p>
+        <h3 data-s="Intertitre">Le visuel et le texte</h3>
+        <p>L’image et le titre fonctionnent ensemble. Le visuel attire le regard, tandis que le texte annonce le sujet du livre. Leur association permet de comprendre rapidement le thème de la couverture.</p>
+      </div>
     </div>
   </div>
   <footer class="folio"><span class="n" data-x="t" data-s="Folio numero">1</span><span class="f" data-x="r"></span><span data-x="t" data-s="Folio">Contre-champ · Conception graphique</span></footer>
 </article>
 
-<article class="page d" aria-label="Page 2 — Les codes graphiques : la couverture">
+<article class="page d" aria-label="Page 2 — Les codes graphiques : l’objet">
   <div class="cadre">
     <div class="tete">
-    <div class="oeil"><span class="pt" data-x="o"></span><span data-x="t" data-s="Oeil">Les codes graphiques · le beau livre de cinéma</span></div>
-    <div class="sec" data-rules="b"><span class="n" data-x="t" data-s="Numero de section">02</span><h2 data-x="t" data-s="Titre de section">La couverture</h2></div>
-    <p class="lead" data-x="t" data-s="Attaque">Sur la table du libraire, la couverture a quelques secondes pour arrêter le regard. Le segment y répond par quatre familles de compositions, toutes bâties sur la même hiérarchie&nbsp;: l’image, le titre, le nom, l’éditeur.</p>
+      <div class="oeil"><span class="pt" data-x="o"></span><span data-x="t" data-s="Oeil">Les codes graphiques · le beau livre de cinéma</span></div>
+      <div class="sec" data-rules="b"><span class="n" data-x="t" data-s="Numero de section">02</span><h2 data-x="t" data-s="Titre de section">L’objet</h2></div>
+      <p class="lead" data-x="t" data-s="Attaque">Les beaux livres sont souvent imprimés en grand format et proposés avec une couverture rigide. Certains possèdent une <span class="terme">jaquette</span> ou des finitions spéciales&nbsp;: ces choix renforcent leur aspect qualitatif.</p>
     </div>
 
     <figure>
@@ -327,73 +330,36 @@ figure .cap{margin-top:.8cqw}
       <figcaption class="cap" data-x="t" data-s="Legende"><b>Couverture à plat d’un broché à rabats</b> — le relié remplace les rabats par des plats cartonnés, souvent sous jaquette.</figcaption>
     </figure>
 
-    <div class="cols c4">
-      <figure>
-        <svg data-x="i" viewBox="0 0 200 300" role="img" aria-label="Structure de couverture : l'icône">
-          <g font-family="Oswald, sans-serif" font-size="11" letter-spacing="2" text-anchor="middle">
-            <rect width="200" height="270" fill="#1B1A18"/>
-            <rect x="50" y="22" width="100" height="170" fill="#4A463F"/><text x="100" y="112" fill="#BDB6A6">POSE</text>
-            <rect x="16" y="200" width="168" height="26" fill="#E8B923"/><text x="100" y="218" fill="#1B1A18">TITRE</text>
-            <rect x="16" y="234" width="104" height="10" fill="#8B8578"/>
-            <rect x="0" y="282" width="40" height="18" fill="#1B1A18"/><rect x="44" y="282" width="40" height="18" fill="#E8B923"/><rect x="88" y="282" width="40" height="18" fill="#4A463F"/>
-          </g>
-        </svg>
-        <figcaption class="cap" data-x="t" data-s="Legende"><b>L’icône</b> Une star figée en pleine page, fond noir, titre-choc. Monographies, beaux livres de studio.</figcaption>
-      </figure>
-      <figure>
-        <svg data-x="i" viewBox="0 0 200 300" role="img" aria-label="Structure de couverture : l'affiche">
-          <g font-family="Oswald, sans-serif" font-size="11" letter-spacing="2" text-anchor="middle">
-            <rect width="200" height="270" fill="#A3201B"/>
-            <rect x="10" y="10" width="180" height="250" fill="none" stroke="#C9A24A" stroke-width="4"/>
-            <circle cx="100" cy="96" r="52" fill="#7E1814"/><text x="100" y="100" fill="#E9C9A0">MOTIF</text>
-            <rect x="26" y="168" width="148" height="30" fill="#C9A24A"/><text x="100" y="188" fill="#7E1814">TITRE</text>
-            <rect x="56" y="210" width="88" height="8" fill="#E9C9A0"/>
-            <rect x="0" y="282" width="40" height="18" fill="#A3201B"/><rect x="44" y="282" width="40" height="18" fill="#C9A24A"/><rect x="88" y="282" width="40" height="18" fill="#1B1A18"/>
-          </g>
-        </svg>
-        <figcaption class="cap" data-x="t" data-s="Legende"><b>L’affiche</b> Le matériel d’exploitation d’époque&nbsp;: rouge, or, cadre, motif «&nbsp;asiatique&nbsp;». Beaux livres grand public.</figcaption>
-      </figure>
-      <figure>
-        <svg data-x="i" viewBox="0 0 200 300" role="img" aria-label="Structure de couverture : l'essai">
-          <g font-family="Oswald, sans-serif" font-size="11" letter-spacing="2" text-anchor="middle">
-            <rect width="200" height="270" fill="#ECE7DC" stroke="#C9C2B2"/>
-            <rect x="22" y="24" width="60" height="7" fill="#716C61"/>
-            <rect x="22" y="42" width="150" height="14" fill="#2A2825"/><rect x="22" y="62" width="104" height="14" fill="#2A2825"/>
-            <rect x="22" y="104" width="156" height="98" fill="#6F6A61"/><text x="100" y="157" fill="#E7E1D3">VIGNETTE</text>
-            <rect x="74" y="244" width="52" height="7" fill="#8B8578"/>
-            <rect x="0" y="282" width="40" height="18" fill="#ECE7DC" stroke="#C9C2B2"/><rect x="44" y="282" width="40" height="18" fill="#2A2825"/><rect x="88" y="282" width="40" height="18" fill="#6F6A61"/>
-          </g>
-        </svg>
-        <figcaption class="cap" data-x="t" data-s="Legende"><b>L’essai</b> Fond uni, un photogramme en vignette, titre en romain. Éditeurs de cinéma.</figcaption>
-      </figure>
-      <figure>
-        <svg data-x="i" viewBox="0 0 200 300" role="img" aria-label="Structure de couverture : l'objet">
-          <g font-family="Oswald, sans-serif" font-size="11" letter-spacing="2" text-anchor="middle">
-            <rect width="200" height="270" fill="#F7F5F0" stroke="#C9C2B2"/>
-            <rect x="22" y="24" width="96" height="8" fill="#2D2B28"/><rect x="22" y="38" width="70" height="8" fill="#2D2B28"/>
-            <line x1="20" y1="226" x2="186" y2="126" stroke="#8B8578" stroke-width="6"/><rect x="40" y="196" width="16" height="26" fill="#2D2B28" transform="rotate(-31 48 209)"/>
-            <text x="120" y="170" fill="#716C61">OBJET</text>
-            <rect x="22" y="246" width="48" height="6" fill="#8B8578"/>
-            <rect x="0" y="282" width="40" height="18" fill="#F7F5F0" stroke="#C9C2B2"/><rect x="44" y="282" width="40" height="18" fill="#8B8578"/><rect x="88" y="282" width="40" height="18" fill="#2D2B28"/>
-          </g>
-        </svg>
-        <figcaption class="cap" data-x="t" data-s="Legende"><b>L’objet</b> Une pièce photographiée sur fond neutre, typographie muséale. Catalogues d’exposition.</figcaption>
-      </figure>
+    <div class="txt" data-x="t" data-s="Texte courant">
+      <h3 data-s="Intertitre">Dos et 4<sup>e</sup> de couverture</h3>
+      <p>Le dos porte le titre, l’auteur et le logo de l’éditeur&nbsp;: c’est lui qu’on voit en rayon quand le livre n’est pas posé à plat. La <span class="terme">4<sup>e</sup> de couverture</span> réunit une accroche, le texte de présentation, le code-barres et le prix.</p>
     </div>
 
-    <div class="cols c2 txt">
-      <div data-x="t" data-s="Texte courant">
-        <h3 data-s="Intertitre">Titre</h3>
-        <p>Gros corps, <span class="terme">capitales</span> condensées et grasses&nbsp;: la typographie de l’affiche. Le nom de la star pèse souvent plus lourd que le titre.</p>
-        <h3 data-s="Intertitre">Couleur</h3>
-        <p>Le fond noir domine&#8239;; le genre martial y ajoute le rouge, l’or et le jaune. L’essai seul ose le fond clair.</p>
-      </div>
-      <div data-x="t" data-s="Texte courant">
-        <h3 data-s="Intertitre">Image</h3>
-        <p>Un corps arrêté&nbsp;: garde, coup de pied, sabre levé, regard caméra. Un instant unique, jamais la séquence, alors que le sujet est le mouvement.</p>
-        <h3 data-s="Intertitre">Dos et 4<sup>e</sup></h3>
-        <p>Le dos porte titre, auteur et logo, lisibles en rayon. La <span class="terme">4<sup>e</sup> de couverture</span>&nbsp;: une accroche, le texte de présentation, le code-barres et le prix.</p>
-      </div>
+    <div class="comp">
+      <div class="th" data-rules="b"></div><div class="th" data-x="t" data-s="Tableau entete" data-rules="b">Beau livre de cinéma</div><div class="th" data-x="t" data-s="Tableau entete" data-rules="b">Essai illustré</div>
+      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Format</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Grand format <span class="terme">à la française</span>, de l’ordre de 24&nbsp;×&nbsp;30&nbsp;cm. L’<span class="terme">italienne</span> reste rare, réservée aux livres de photographie.</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Format moyen, de 14&nbsp;×&nbsp;20,5 à 17&nbsp;×&nbsp;24&nbsp;cm&#8239;: il se tient d’une main.</div>
+      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Façonnage</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b"><span class="terme">Relié</span>&nbsp;: couverture cartonnée, dos carré, parfois <span class="terme">jaquette</span> ou coffret.</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b"><span class="terme">Broché</span>&nbsp;: dos carré collé, couverture souple, souvent à <span class="terme">rabats</span>.</div>
+      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Papier</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b"><span class="terme">Couché</span> mat ou demi-mat, fort grammage&nbsp;: il tient les noirs et le détail de la photographie.</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Offset ou <span class="terme">bouffant</span>, blanc ou ivoire&nbsp;: un papier de lecture.</div>
+      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Ennoblissement</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Pelliculage mat, vernis sélectif, <span class="terme">marquage à chaud</span>, gaufrage, parfois toile.</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Pelliculage seul, rarement davantage.</div>
+      <div class="k" data-x="t" data-s="Tableau critere" data-rules="b">Lecture</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Feuilletée&nbsp;: on entre par l’image, on y revient.</div>
+      <div class="v" data-x="t" data-s="Tableau texte" data-rules="b">Suivie&nbsp;: de la première à la dernière page.</div>
+    </div>
+
+    <div class="lex" data-rules="t">
+      <p class="h3" data-x="t" data-s="Lexique titre">Lexique</p>
+      <div data-x="t"><p class="mot" data-s="Lexique mot">Jaquette</p><p class="def" data-s="Lexique definition">Couverture amovible en papier, repliée sur les plats du livre relié.</p></div>
+      <div data-x="t"><p class="mot" data-s="Lexique mot">Couché</p><p class="def" data-s="Lexique definition">Papier lissé par une couche minérale&nbsp;: l’image y gagne en éclat.</p></div>
+      <div data-x="t"><p class="mot" data-s="Lexique mot">Pelliculage</p><p class="def" data-s="Lexique definition">Film plastique, mat ou brillant, qui protège la couverture.</p></div>
+      <div data-x="t"><p class="mot" data-s="Lexique mot">Marquage à chaud</p><p class="def" data-s="Lexique definition">Film métallisé (or, argent) déposé par pression et chaleur.</p></div>
     </div>
   </div>
   <footer class="folio"><span class="n" data-x="t" data-s="Folio numero">2</span><span class="f" data-x="r"></span><span data-x="t" data-s="Folio">Contre-champ · Conception graphique</span></footer>

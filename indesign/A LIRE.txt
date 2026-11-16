@@ -18,10 +18,22 @@ Ouvrir
   3. InDesign > Fichier > Ouvrir > CONTRE-CHAMP_etude-graphique.idml
   4. Fichier > Enregistrer sous… : un .indd, dans ce même dossier.
 
+Tes couvertures (page 1)
+  Les quatre couvertures et la photo du bandeau (Champclaux) sont liées à tes
+  fichiers, là où ton document InDesign les trouvait :
+    /Users/Clovis/BruceLee1940-1973-Savie_sesFilms_sesCombats-BudoEditions1.jpg.webp
+    /Users/Clovis/Downloads/978_2_8132_1852_0_HiRes.jpg   (José Carmona)
+    /Users/Clovis/612.1647214630.jpg                      (Encyclopédie… Hong Kong)
+    /Users/Clovis/B0B3M1FTDX.jpg                          (Le Cinéma s'affiche)
+    /Users/Clovis/Downloads/978_2_8132_1845_2_UNE.jpg     (Champclaux, bandeau)
+  Si l'une est mal cadrée : la sélectionner, puis Objet > Ajustement >
+  Remplir le bloc proportionnellement.
+
 Si des images sont signalées manquantes
   Fenêtre > Liens. Sélectionner une image manquante > Relier… > choisir son
-  fichier dans Links, avec la case « Rechercher les liens manquants dans ce
-  dossier » cochée : toutes les autres suivent.
+  fichier (dans Links pour les schémas, dans ton dossier pour les
+  couvertures), avec la case « Rechercher les liens manquants dans ce
+  dossier » cochée : les autres du même dossier suivent.
 
 
 Ce qu'il y a dedans
@@ -38,6 +50,7 @@ Ce qu'il y a dedans
               des images (non modifiables dans InDesign). Ils viennent de
               etude-graphique.html, d'où on peut les refaire.
 
-À ajouter pour le dossier final : des photos de vrais livres du rayon cinéma
-(couvertures, doubles pages), prises en librairie ou en médiathèque, pour
-appuyer les relevés des pages 1 à 4.
+À ajouter pour le dossier final : des photos de doubles pages intérieures de
+vrais livres du rayon (un beau livre, un essai), prises en librairie ou en
+médiathèque, pour appuyer la page 3. Et vérifier les légendes des couvertures
+de la page 1 (titres et éditeurs, surtout José Carmona et l'Encyclopédie).

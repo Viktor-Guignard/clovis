@@ -7,6 +7,10 @@ polices fournies (Document fonts). Le squelette (préférences, styles par défa
 gabarit) vient d'un IDML exporté par InDesign (squelette/, licence BSD de
 SimpleIDML) : le fichier produit a la structure d'un vrai export.
 
+Ce qui part dans InDesign est marqué dans le HTML (data-x, data-s, data-c,
+data-rules : voir l'en-tête de etude-graphique.html). Modifier la page puis
+relancer suffit, sans toucher à ce script.
+
     python3 indesign/build.py        ->  etude-graphique-indesign.zip
 
 Il faut Node et Playwright (Chromium) pour la mesure de la page, et Pillow.
@@ -26,100 +30,12 @@ PW, PH = 595.2755905511812, 841.8897637795276      # A4 en points
 BLEED = 8.503937007874017                          # 3 mm
 SPREAD_GAP = 180.0
 
-# ------------------------------------------------------------------ spécification
-def T(page, sel, style=None, pmap=None, **kw):
-    return dict(type='text', page=page, sel=sel, style=style, pmap=pmap or {}, **kw)
-def R(page, sel, **kw):  return dict(type='rect', page=page, sel=sel, **kw)
-def B(page, sel, side, **kw): return dict(type='border', page=page, sel=sel, side=side, **kw)
-def I(page, sel, **kw):  return dict(type='img', page=page, sel=sel, **kw)
-
-def folio(p, sur=False):
-    out = []
-    if sur: out.append(R(p, '.folio', fill='paper'))
-    out += [T(p, '.folio .n', 'Folio numero'), R(p, '.folio .f'), T(p, '.folio > span:last-child', 'Folio')]
-    return out
-
-ITEMS = []
-# --- page 1 : ouverture
-ITEMS += [
-    I(0, '.hero', hide=['h1', '.tc'], bleed={'l': 1, 't': 1}, name='p1-ouverture'),
-    T(0, '.hero h1', 'Titre ouverture'),
-    T(0, '.hero .tc', 'Mention visuel'),
-    R(0, '.soustitre .rg'),
-    T(0, '.soustitre h2', 'Sous-titre ouverture'),
-]
-for i in range(1, 5):
-    d = f'.corps1 > .duo:nth-child({i})'
-    ITEMS += [I(0, f'{d} figure > :first-child', name=f'p1-vignette-{i}'), T(0, f'{d} figcaption', 'Legende'),
-              T(0, f'{d} section', pmap={'h3': 'Intertitre', 'p': 'Texte colonne'})]
-ITEMS += folio(0)
-# --- page 2 : couvertures
-ITEMS += [
-    T(1, '.oeil', 'Oeil', dot=True),
-    T(1, '.haut2 h2', pmap={'h2': 'Titre M', 'small': 'Sous-titre gris'}),
-    T(1, '.crit', exclude=['.reperes'], pmap={'p.intro': 'Chapo', 'h3': 'Intertitre', 'p': 'Texte courant'}),
-    B(1, '.reperes', 'top'),
-    T(1, '.reperes > div', all=True, pmap={'b': 'Chiffre', 'span': 'Chiffre legende'}),
-    T(1, '.reperes .src', 'Note source'),
-    I(1, '.pile .cv', all=True, pad=16, alpha=True, name='p2-famille'),
-    T(1, '.pile figcaption', all=True, pmap={'b': 'Legende titre', '*': 'Legende'}),
-    I(1, '.planche', hide=['.etiq'], bleed={'r': 1, 'b': 1}, name='p2-table-du-libraire'),
-    R(1, '.planche .etiq', fill='paper'),
-    T(1, '.planche .etiq .cap', 'Legende'),
-]
-ITEMS += folio(1, sur=True)
-# --- page 3 : le crible
-ITEMS += [
-    T(2, '.oeil', 'Oeil', dot=True),
-    T(2, '.tete3 h2', 'Titre XL'),
-    R(2, '.tete3 .rg'),
-    T(2, '.tete3 .lead', 'Chapo grand'),
-    T(2, '.crible .th > span', 'Tableau entete', all=True),
-    B(2, '.crible .th', 'bottom'),
-]
-for i in range(1, 11):
-    r = f'.crible .rows > .row:nth-child({i})'
-    ITEMS += [T(2, f'{r} .code', 'Tableau code'), R(2, f'{r} .v'), T(2, f'{r} .v', 'Pastille', badge=True),
-              T(2, f'{r} p', 'Tableau texte'), B(2, r, 'bottom')]
-ITEMS += [
-    B(2, '.bilan', 'top'),
-    T(2, '.bilan .cpt > div', all=True, pmap={'b': 'Bilan chiffre', '*': 'Bilan libelle'}),
-    T(2, '.bilan > p', 'Bilan phrase'),
-]
-ITEMS += folio(2)
-# --- page 4 : la charte
-ITEMS += [
-    T(3, '.oeil', 'Oeil', dot=True),
-    T(3, '.flux4 > header h2', 'Titre L'),
-    T(3, '.bloc > h3', 'Titre de bloc', all=True),
-    B(3, '.bloc > h3', 'bottom', all=True),
-    R(3, '.sw .p', all=True, swatch=True),
-    T(3, '.sw .p span', 'Nuance code', all=True),
-    T(3, '.sw .nm', 'Nuance nom', all=True),
-    T(3, '.sw .rl', 'Nuance role', all=True),
-    T(3, '.typos .ech1', 'Specimen titrage'),
-    T(3, '.typos .ech2', 'Specimen texte'),
-    T(3, '.typos .ech3', 'Specimen repere'),
-    T(3, '.typos .cap', 'Legende', all=True),
-    B(3, '.typos .note', 'left'),
-    T(3, '.typos .note', 'Note'),
-    I(3, '.dispo .ms', all=True, name='p4-dispositif'),
-    T(3, '.dispo figcaption', all=True, pmap={'b': 'Legende titre', '*': 'Legende'}),
-    I(3, '.plat', pad=22, alpha=True, name='p4-piste-couverture'),
-    T(3, '.couv .txt p:not(.cap)', 'Texte petit'),
-    T(3, '.couv .txt .cap', 'Legende'),
-]
-ITEMS += folio(3)
-for n, it in enumerate(ITEMS):
-    it['id'] = f'p{it["page"]+1}-{n:03d}'
-
 # ------------------------------------------------------------------ mesures
-os.makedirs(os.path.join(OUT, 'Links'), exist_ok=True)
-spec = os.path.join(OUT, 'spec.json')
-json.dump({'items': ITEMS, 'dsf': 2.5}, open(spec, 'w'))
-subprocess.run(['node', os.path.join(HERE, 'capture.js'), spec, HTML, OUT], check=True)
+subprocess.run(['node', os.path.join(HERE, 'capture.js'), HTML, OUT], check=True)
 M = json.load(open(os.path.join(OUT, 'mesures.json')))
-os.remove(spec); os.remove(os.path.join(OUT, 'mesures.json'))
+os.remove(os.path.join(OUT, 'mesures.json'))
+NP = M['pages']
+assert NP % 2 == 0, 'un nombre pair de pages est attendu (doubles pages)'
 K = PW / M['pageW']                                 # px CSS -> pt
 PPI = M['pageW'] * M['dsf'] / (PW / 72.0)           # résolution réelle des PNG
 
@@ -140,11 +56,11 @@ def rgb(s):
     if m.group(4) is not None and float(m.group(4)) == 0: return None
     return '#%02X%02X%02X' % tuple(round(float(m.group(i))) for i in (1, 2, 3))
 
-# Nuances nommées : valeurs CMJN ajustées à l'œil sur les teintes de la charte
 def sep(h, k):
     """CMJN à noir imposé : C, M, J calculés pour retrouver la teinte RVB."""
     r, g, b = (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
     return ' '.join(str(max(0, round(100 * (1 - x / (1 - k))))) for x in (r, g, b)) + ' ' + str(round(k * 100))
+# Nuances nommées : valeurs CMJN de départ, à vérifier sur épreuve
 NAMED = {
     '#121212': ('CC Encre', '0 0 0 100'),
     '#F2EEE4': ('CC Papier', sep('#F2EEE4', 0)),
@@ -153,7 +69,7 @@ NAMED = {
     '#8B8578': ('CC Gris', sep('#8B8578', .25)),
     '#716C61': ('CC Gris texte', sep('#716C61', .45)),
     '#DAD4C6': ('CC Filet', sep('#DAD4C6', .10)),
-    '#DED8CA': ('CC Pastille', sep('#DED8CA', .08)),
+    '#E7E1D3': ('CC Teinte encadre', sep('#E7E1D3', .06)),
 }
 COLORS = {}  # hex -> (Self, Name, CMYK)
 def naive_cmyk(h):
@@ -201,36 +117,28 @@ def props(css):
 
 PSTYLES = {}   # name -> props
 CSTYLES = {}   # name -> attrs
-def pstyle(name, p):
-    if name not in PSTYLES:
-        PSTYLES[name] = dict(p)
-    return PSTYLES[name]
 
 def cstyle_for(base, run):
     """Style de caractère pour un segment qui diffère de son paragraphe."""
     rp = props(run['css'])
-    diff = {k: rp[k] for k in ('FontStyle', 'FillColor', 'Tracking', 'Capitalization', 'font')
-            if rp[k] != base[k]}
+    diff = {k: rp[k] for k in ('FontStyle', 'FillColor', 'Tracking', 'Capitalization', 'font') if rp[k] != base[k]}
     sup = run['css']['va'] == 'super' or run['tag'] == 'sup'
-    if not diff and not sup: return None, {}
     if sup: diff = {'Position': 'Superscript'}
-    if run['css']['size'] * K < float(base['PointSize']) - 0.3 and not sup:
+    elif diff and run['css']['size'] * K < float(base['PointSize']) - 0.3:
         diff['PointSize'] = num(run['css']['size'] * K)
-    # noms lisibles
-    if 'Position' in diff: name = 'Exposant'
-    elif diff.get('FillColor', '').endswith('Or texte') and 'Italic' in diff.get('FontStyle', ''): name = 'Accent or'
-    elif 'Italic' in diff.get('FontStyle', '') and len(diff) == 1: name = 'Italique' if diff['FontStyle'] == 'Italic' else 'Italique light'
-    elif diff.get('FillColor', '').endswith('Or texte') and diff.get('FontStyle') == 'Bold': name = 'Lettre de bloc'
-    elif diff.get('Capitalization') == 'AllCaps' or diff.get('FontStyle') in ('SemiBold', 'Bold'): name = 'Legende titre'
-    elif diff.get('FillColor', '').endswith('Or texte'): name = 'Or'
-    else: name = 'Variante ' + '-'.join(sorted(diff.values())).replace('Color/', '').replace(' ', '')
+    if not diff: return None
+    if run.get('cstyle'): name = run['cstyle']
+    elif sup: name = 'Exposant'
+    elif diff == {'FontStyle': 'SemiBold'}: name = 'Terme'
+    elif set(diff) == {'FontStyle'} and 'Italic' in diff['FontStyle']: name = 'Italique' if diff['FontStyle'] == 'Italic' else 'Italique light'
+    elif diff.get('Capitalization') == 'AllCaps': name = 'Legende titre'
+    else: name = 'Variante'
     name = 'CC ' + name
-    key = name
-    n = 2
+    key, n = name, 2
     while key in CSTYLES and CSTYLES[key] != diff:
         key = f'{name} {n}'; n += 1
     CSTYLES[key] = diff
-    return key, diff
+    return key
 
 # ------------------------------------------------------------------ fabrique XML
 _uid = [0x2000]
@@ -247,20 +155,18 @@ WRAP = '<TextWrapPreference Inverse="false" ApplyToMasterPageOnly="false" TextWr
 COMMON = 'ItemLayer="ub3" Locked="false" LocalDisplaySetting="Default" Visible="true"'
 
 def spread_xy(page, x, y):
-    side = page % 2
-    return x * K + (-PW if side == 0 else 0), y * K - PH / 2
+    return x * K + (-PW if page % 2 == 0 else 0), y * K - PH / 2
 
-def rect_xml(page, box, fill=None, stroke=None, sw=0, name='$ID/', content='Unassigned', inner=''):
+def rect_xml(page, box, fill=None, name='$ID/', content='Unassigned', inner=''):
     x, y = spread_xy(page, box[0], box[1])
     w, h = box[2] * K, box[3] * K
-    st = f'StrokeColor="{stroke}" StrokeWeight="{num(sw,3)}" StrokeAlignment="InsideAlignment"' if stroke else 'StrokeColor="Swatch/None" StrokeWeight="0"'
     return (f'<Rectangle Self="{uid()}" ContentType="{content}" {COMMON} Name={quoteattr(name)} '
-            f'FillColor="{fill or "Swatch/None"}" {st} AppliedObjectStyle="ObjectStyle/$ID/[None]" '
+            f'FillColor="{fill or "Swatch/None"}" StrokeColor="Swatch/None" StrokeWeight="0" AppliedObjectStyle="ObjectStyle/$ID/[None]" '
             f'ItemTransform="1 0 0 1 {num(x,4)} {num(y,4)}">{path_geo(w, h)}{WRAP}{inner}</Rectangle>')
 
-def oval_xml(page, cx, cy, d, fill):
-    x, y = spread_xy(page, cx - d / 2, cy - d / 2)
-    r = d * K / 2; k = r * 0.5523
+def oval_xml(page, box, fill):
+    x, y = spread_xy(page, box[0], box[1])
+    r = box[2] * K / 2; k = r * 0.5523
     pts = [((r, 2 * r), (r + k, 2 * r), (r - k, 2 * r)), ((2 * r, r), (2 * r, r - k), (2 * r, r + k)),
            ((r, 0), (r - k, 0), (r + k, 0)), ((0, r), (0, r + k), (0, r - k))]
     pp = ''.join(f'<PathPointType Anchor="{num(a[0],4)} {num(a[1],4)}" LeftDirection="{num(l[0],4)} {num(l[1],4)}" RightDirection="{num(rr[0],4)} {num(rr[1],4)}"/>' for a, l, rr in pts)
@@ -307,113 +213,88 @@ def story_xml(sid, paras):
             f'<InCopyExportOption IncludeGraphicProxies="true" IncludeAllResources="false"/>'
             f'{"".join(out)}</Story></idPkg:Story>')
 
-def pick_pstyle(it, para):
-    pm = it.get('pmap') or {}
-    tag, cls = para['tag'], para['cls'].split()
-    for key, name in pm.items():
-        if key == '*': continue
-        t, _, c = key.partition('.')
-        if t == tag and (not c or c in cls): return 'CC ' + name
-    return 'CC ' + (pm.get('*') or it.get('style') or 'Texte courant')
-
-def text_xml(page, it, extra_lines=1.0, center=False):
+def text_xml(page, it):
     paras, boxes = [], []
     prev_bottom = None
     for para in it['paras']:
-        name = pick_pstyle(it, para)
+        name = 'CC ' + (para.get('style') or 'Texte')
         p = props(para['css'])
-        base = pstyle(name, p)
-        over = {}
-        for k in ('FillColor', 'PointSize', 'FontStyle', 'Justification', 'Tracking', 'Capitalization'):
-            if p[k] != base[k]: over[k] = p[k]
+        base = PSTYLES.setdefault(name, dict(p))
+        over = {k: p[k] for k in ('FillColor', 'PointSize', 'FontStyle', 'Justification', 'Tracking', 'Capitalization') if p[k] != base[k]}
         if p['Leading'] != base['Leading']: over['Leading'] = p['Leading']
         top = para['box'][1]
         if prev_bottom is not None and top - prev_bottom > 0.8:
             over['SpaceBefore'] = num((top - prev_bottom) * K, 1)
         elif prev_bottom is not None and top < prev_bottom and para['css'].get('mt', 0) > 0.5:
-            over['SpaceBefore'] = num(para['css']['mt'] * K, 1)   # bloc imbriqué (h2 > small)
+            over['SpaceBefore'] = num(para['css']['mt'] * K, 1)   # bloc imbriqué
         prev_bottom = para['box'][1] + para['box'][3]
         runs = []
         for r in para['runs']:
-            cname, _ = cstyle_for(p, r)   # comparé au paragraphe tel qu'il est, dérogations comprises
+            cname = cstyle_for(p, r)   # comparé au paragraphe tel qu'il est, dérogations comprises
             if runs and runs[-1][0] == cname: runs[-1] = (cname, runs[-1][1] + r['t'])
             else: runs.append((cname, r['t']))
         paras.append((name, over, runs))
         boxes.append(para['box'])
-    # cadre : l'union des paragraphes (ou la boîte de l'élément)
-    if boxes:
-        x0 = min(b[0] for b in boxes); y0 = min(b[1] for b in boxes)
-        x1 = max(b[0] + b[2] for b in boxes); y1 = max(b[1] + b[3] for b in boxes)
-        box = [x0, y0, x1 - x0, y1 - y0]
-    else:
-        box = list(it['box'])
-    if it.get('dot'):                     # pastille de l'œil : 0,9 cqw + 1,2 cqw d'écart
-        cq = M['pageW'] / 100
-        box[0] += 2.1 * cq; box[2] -= 2.1 * cq
-    if not center:
-        last = PSTYLES[paras[-1][0]]
-        lead = float(paras[-1][1].get('Leading', last['Leading'])) if last['Leading'] != 'Auto' else float(last['PointSize']) * 1.2
-        box[3] += lead / K * extra_lines
-        # une marge de largeur, du côté libre, contre les écarts de chasse
-        just = paras[0][1].get('Justification', PSTYLES[paras[0][0]]['Justification'])
-        grow = max(box[2] * 0.03, 3)
-        if just == 'RightAlign': box[0] -= grow; box[2] += grow
-        elif just == 'CenterAlign': box[0] -= grow / 2; box[2] += grow
-        elif just != 'LeftJustified': box[2] += grow
+    x0 = min(b[0] for b in boxes); y0 = min(b[1] for b in boxes)
+    x1 = max(b[0] + b[2] for b in boxes); y1 = max(b[1] + b[3] for b in boxes)
+    box = [x0, y0, x1 - x0, y1 - y0]
+    # une ligne de hauteur en réserve, et un peu de largeur du côté libre, contre les écarts de composition
+    last = PSTYLES[paras[-1][0]]
+    lead = float(paras[-1][1].get('Leading', last['Leading'])) if last['Leading'] != 'Auto' else float(last['PointSize']) * 1.2
+    one_line = len(paras) == 1 and box[3] < 1.6 * (lead / K + 1)
+    box[3] += lead / K
+    just = paras[0][1].get('Justification', PSTYLES[paras[0][0]]['Justification'])
+    grow = max(box[2] * (0.15 if one_line else 0.03), 12 if one_line else 3)   # un titre d'une ligne ne doit jamais passer à la ligne
+    if just == 'RightAlign': box[0] -= grow; box[2] += grow
+    elif just == 'CenterAlign': box[0] -= grow / 2; box[2] += grow
+    elif just != 'LeftJustified': box[2] += grow
+    if one_line and just == 'LeftAlign':
+        # le cadre est invisible : on le pousse jusqu'au bord du bloc de texte de la page
+        right = M['pageW'] * (0.915 if page % 2 == 0 else 0.93)
+        box[2] = max(box[2], right - box[0])
     sid = uid()
     STORIES.append((sid, story_xml(sid, paras)))
     x, y = spread_xy(page, box[0], box[1])
     w, h = box[2] * K, box[3] * K
-    vj = 'CenterAlign' if center else 'TopAlign'
     return (f'<TextFrame Self="{uid()}" ParentStory="{sid}" PreviousTextFrame="n" NextTextFrame="n" ContentType="TextType" {COMMON} '
             f'Name="$ID/" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0" AppliedObjectStyle="ObjectStyle/$ID/[None]" '
             f'ItemTransform="1 0 0 1 {num(x,4)} {num(y,4)}">{path_geo(w, h)}'
             f'<TextFramePreference TextColumnCount="1" TextColumnGutter="12" TextColumnFixedWidth="{num(w,4)}" UseFixedColumnWidth="false" '
-            f'FirstBaselineOffset="AscentOffset" MinimumFirstBaselineOffset="0" VerticalJustification="{vj}" VerticalThreshold="0" IgnoreWrap="false">'
+            f'FirstBaselineOffset="AscentOffset" MinimumFirstBaselineOffset="0" VerticalJustification="TopAlign" VerticalThreshold="0" IgnoreWrap="false">'
             f'<Properties><InsetSpacing type="list"><ListItem type="unit">0</ListItem><ListItem type="unit">0</ListItem><ListItem type="unit">0</ListItem><ListItem type="unit">0</ListItem></InsetSpacing></Properties>'
             f'</TextFramePreference>{WRAP}</TextFrame>')
 
+def rules_xml(page, it, sides):
+    out = []
+    x, y, bw, bh = it['box']
+    for s in sides:
+        w, col, style = it['css']['b'][s]
+        if w <= 0 or style == 'none' or not rgb(col): continue
+        b = {'t': [x, y, bw, w], 'b': [x, y + bh - w, bw, w], 'l': [x, y, w, bh], 'r': [x + bw - w, y, w, bh]}[s]
+        out.append(rect_xml(page, b, fill=swatch(rgb(col)), name='Filet'))
+    return out
+
 # ------------------------------------------------------------------ pages
-PAGE_ITEMS = {0: [], 1: [], 2: [], 3: []}
-for p in range(4):
+PAGE_ITEMS = {p: [] for p in range(NP)}
+for p in range(NP):
     # fond de page, débordant dans le fond perdu côté extérieur
-    side = p % 2
-    bx = [-BLEED / K if side == 0 else 0, -BLEED / K, (PW + BLEED) / K, (PH + 2 * BLEED) / K]
+    bx = [-BLEED / K if p % 2 == 0 else 0, -BLEED / K, (PW + BLEED) / K, (PH + 2 * BLEED) / K]
     PAGE_ITEMS[p].append(rect_xml(p, bx, fill=swatch('#F2EEE4'), name='Fond papier'))
 
 for it in M['items']:
-    p = it['page']; css = it['css']
-    if it['type'] == 'img':
+    p, t = it['page'], it['type']
+    if t == 'i':
         PAGE_ITEMS[p].append(image_xml(p, it))
-    elif it['type'] == 'rect':
-        if it.get('swatch'):
-            # nuancier : l'or est un dégradé à l'écran, une nuance unie ici
-            fill = rgb(css['bg']) or '#B9893F'
-            stroke = swatch('#DAD4C6') if fill == '#F2EEE4' else None
-            PAGE_ITEMS[p].append(rect_xml(p, it['box'], fill=swatch(fill), stroke=stroke, sw=0.75, name='Nuance'))
-        else:
-            fill = swatch(rgb(css['bg'])) if rgb(css['bg']) else (swatch('#F2EEE4') if it.get('fill') == 'paper' else 'Swatch/None')
-            bw, bc = css['bt'][0], rgb(css['bt'][1])
-            stroke = swatch(bc) if bw > 0 and css['bt'][2] != 'none' and bc else None
-            PAGE_ITEMS[p].append(rect_xml(p, it['box'], fill=fill, stroke=stroke, sw=bw * K))
-    elif it['type'] == 'border':
-        side = {'top': 'bt', 'bottom': 'bb', 'left': 'bl', 'right': 'br'}[it['side']]
-        w, col, style = css[side]
-        if w <= 0 or style == 'none' or not rgb(col): continue
-        x, y, bw, bh = it['box']
-        b = {'top': [x, y, bw, w], 'bottom': [x, y + bh - w, bw, w], 'left': [x, y, w, bh], 'right': [x + bw - w, y, w, bh]}[it['side']]
-        PAGE_ITEMS[p].append(rect_xml(p, b, fill=swatch(rgb(col)), name='Filet'))
-    elif it['type'] == 'text':
-        if it.get('badge'):
-            it['paras'] = it['paras'][:1]
-            it['paras'][0]['css']['align'] = 'center'
-            PAGE_ITEMS[p].append(text_xml(p, dict(it, paras=[dict(it['paras'][0], box=it['box'])]), center=True))
-        else:
-            PAGE_ITEMS[p].append(text_xml(p, it))
-        if it.get('dot'):
-            cq = M['pageW'] / 100
-            b = it['box']
-            PAGE_ITEMS[p].insert(len(PAGE_ITEMS[p]) - 1, oval_xml(p, b[0] + 0.45 * cq, b[1] + b[3] / 2, 0.9 * cq, swatch('#B9893F')))
+    elif t == 'r':
+        bg = rgb(it['css']['bg'])
+        if bg: PAGE_ITEMS[p].append(rect_xml(p, it['box'], fill=swatch(bg), name='Aplat'))
+        PAGE_ITEMS[p] += rules_xml(p, it, 'tblr')
+    elif t == 'o':
+        PAGE_ITEMS[p].append(oval_xml(p, it['box'], swatch(rgb(it['css']['bg']))))
+    elif t == 't' and it['paras']:
+        PAGE_ITEMS[p].append(text_xml(p, it))
+    if it.get('rules') and t != 'r':
+        PAGE_ITEMS[p] += rules_xml(p, it, it['rules'])
 
 # ------------------------------------------------------------------ assemblage
 os.makedirs(os.path.join(OUT, 'pkg'), exist_ok=True)
@@ -435,9 +316,10 @@ wr('XML/BackingStory.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes
    '<XMLElement Self="di2" MarkupTag="XMLTag/Root"/><Content>﻿</Content>'
    '</CharacterStyleRange></ParagraphStyleRange></XmlStory></idPkg:BackingStory>')
 
-# Marges : 8 cqw en tête, 10 en pied, 9 au petit fond, 7 au grand fond (en pt)
+# Marges du gabarit, reprises de la page HTML : 7 cqw en tête, 10,5 en pied,
+# 8,5 au petit fond, 7 au grand fond
 cq = PW / 100
-MT, MB, MI, MO = 8 * cq, 10 * cq, 9 * cq, 7 * cq
+MT, MB, MI, MO = 7 * cq, 10.5 * cq, 8.5 * cq, 7 * cq
 def margin_xml():
     return (f'<MarginPreference ColumnCount="1" ColumnGutter="12" Top="{num(MT,4)}" Bottom="{num(MB,4)}" Left="{num(MI,4)}" Right="{num(MO,4)}" '
             f'ColumnDirection="Horizontal" ColumnsPositions="0 {num(PW-MI-MO,4)}"/>')
@@ -446,7 +328,7 @@ def margin_xml():
 pref = rd('Resources/Preferences.xml')
 pref = re.sub(r'<DocumentPreference [^>]*>', lambda m: (m.group(0)
     .replace('PageHeight="759.6850393700788"', f'PageHeight="{PH}"').replace('PageWidth="566.9291338582677"', f'PageWidth="{PW}"')
-    .replace('PagesPerDocument="1"', 'PagesPerDocument="4"')
+    .replace('PagesPerDocument="1"', f'PagesPerDocument="{NP}"')
     .replace('DocumentBleedTopOffset="0"', f'DocumentBleedTopOffset="{BLEED}"').replace('DocumentBleedBottomOffset="0"', f'DocumentBleedBottomOffset="{BLEED}"')
     .replace('DocumentBleedInsideOrLeftOffset="0"', f'DocumentBleedInsideOrLeftOffset="{BLEED}"').replace('DocumentBleedOutsideOrRightOffset="0"', f'DocumentBleedOutsideOrRightOffset="{BLEED}"')
     .replace('AllowPageShuffle="true"', 'AllowPageShuffle="false"')), pref, count=1)
@@ -474,7 +356,7 @@ def pstyle_xml(name, p):
             f'<Properties><BasedOn type="string">$ID/NormalParagraphStyle</BasedOn><PreviewColor type="enumeration">Nothing</PreviewColor>'
             f'{lead}<AppliedFont type="string">{p["font"]}</AppliedFont></Properties></ParagraphStyle>')
 def cstyle_xml(name, d):
-    attrs = ''.join(f' {k}={quoteattr(v)}' for k, v in d.items() if k not in ('font',))
+    attrs = ''.join(f' {k}={quoteattr(v)}' for k, v in d.items() if k != 'font')
     font = f'<Properties><AppliedFont type="string">{d["font"]}</AppliedFont></Properties>' if 'font' in d else ''
     return f'<CharacterStyle Self={quoteattr("CharacterStyle/" + name)} Imported="false" Name={quoteattr(name)}{attrs}>{font}</CharacterStyle>'
 st = rd('Resources/Styles.xml')
@@ -490,13 +372,14 @@ ms = ms.replace('ItemTransform="1 0 0 1 0 -379.8425196850394"', f'ItemTransform=
 ms = re.sub(r'<MarginPreference [^>]*/>', margin_xml(), ms)
 wr('MasterSpreads/MasterSpread_uca.xml', ms)
 
-# Planches
+# Planches : pages numérotées à partir de 2 (une page paire est une page de gauche,
+# la première planche s'ouvre donc en double page dans n'importe quel logiciel)
 GRID = ('<GridDataInformation FontStyle="Regular" PointSize="12" CharacterAki="0" LineAki="9" HorizontalScale="100" VerticalScale="100" '
         'LineAlignment="LeftOrTopLineJustify" GridAlignment="AlignEmCenter" CharacterAlignment="AlignEmCenter">'
         '<Properties><AppliedFont type="string">Minion Pro</AppliedFont></Properties></GridDataInformation>')
 PAGE_IDS = []
 spreads = []
-for s in range(2):
+for s in range(NP // 2):
     sid = uid()
     pages = ''
     for side in range(2):
@@ -531,11 +414,8 @@ dm = dm.replace('<idPkg:MasterSpread src="MasterSpreads/MasterSpread_uca.xml"/>'
 dm = dm.replace('<idPkg:BackingStory src="XML/BackingStory.xml"/>',
                 '<idPkg:BackingStory src="XML/BackingStory.xml"/>' +
                 ''.join(f'\n\t<idPkg:Story src="Stories/Story_{sid}.xml"/>' for sid, _ in STORIES))
-# Numérotation à partir de 2 : une page paire est une page de gauche, la première
-# planche s'ouvre donc en double page dans n'importe quel logiciel, sans dépendre
-# du réglage « autoriser le remaniement des pages ».
 dm = re.sub(r'<Section Self="uc9" Length="4"([^>]*)ContinueNumbering="true"([^>]*)PageStart="ubb"',
-            f'<Section Self="uc9" Length="4"\\1ContinueNumbering="false" PageNumberStart="2"\\2PageStart="{PAGE_IDS[0]}"', dm)
+            f'<Section Self="uc9" Length="{NP}"\\1ContinueNumbering="false" PageNumberStart="2"\\2PageStart="{PAGE_IDS[0]}"', dm)
 assert f'PageStart="{PAGE_IDS[0]}"' in dm
 dm = dm.replace('Name="Layer 1"', 'Name="Calque 1"')
 wr('designmap.xml', dm)
@@ -564,6 +444,6 @@ with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_DEFLATED) as z:
             full = os.path.join(root, f)
             z.write(full, os.path.relpath(full, OUT))
 shutil.rmtree(OUT)
-print(f'{ZIP}  ({os.path.getsize(ZIP) / 1048576:.1f} Mo)\n  {len(STORIES)} blocs de texte, {len(PSTYLES)} styles de paragraphe, '
+print(f'{ZIP}  ({os.path.getsize(ZIP) / 1048576:.1f} Mo)\n  {NP} pages, {len(STORIES)} blocs de texte, {len(PSTYLES)} styles de paragraphe, '
       f'{len(CSTYLES)} styles de caractère, {len(COLORS)} nuances, '
       f'{sum(1 for i in M["items"] if i.get("file"))} visuels liés à {PPI:.0f} ppi')

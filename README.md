@@ -7,8 +7,9 @@ Ouvrir : https://viktor-guignard.github.io/clovis/
 
 - `contre-champ.html` — la présentation du projet (18 slides)
 - `editeur.html` — l'éditeur du deck
-- `etude-graphique.html` — l'étude des codes graphiques du marché (4 pages A4,
-  imprimables en PDF depuis le navigateur)
+- `etude-graphique.html` — conception graphique, 1re étape : codes graphiques du
+  segment et recherches exploratoires (10 pages A4, imprimables en PDF depuis
+  le navigateur)
 - `etude-graphique-indesign.zip` — la même étude en fichier InDesign (IDML) :
   textes modifiables, styles et nuances « CC », visuels liés, polices fournies
 - `index.html` — page d'accueil
@@ -45,7 +46,10 @@ python3 indesign/build.py
 
 Il faut Node avec Playwright (Chromium) et Pillow. Le script mesure la page,
 exporte les visuels à ~300 ppi, et écrit l'IDML sur un squelette exporté par
-InDesign (`indesign/squelette/`, licence BSD de SimpleIDML). Mode d'emploi pour
+InDesign (`indesign/squelette/`, licence BSD de SimpleIDML). Ce qui part dans
+InDesign est marqué dans le HTML (`data-x`, `data-s`, `data-c`, `data-rules`,
+décrits en tête de `etude-graphique.html`) : modifier la page puis relancer
+suffit. Mode d'emploi pour
 l'ouverture : `indesign/A LIRE.txt`, copié dans le zip.
 
 ## Clovis Project (l'app à deux fenêtres)

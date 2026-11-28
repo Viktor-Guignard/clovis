@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Fichier fabriqué à partir de contenu.js : ne pas le modifier à la main.
+     Pour changer le site : l'éditeur (editeur.html), ou contenu.js puis « node outils/construire.mjs ». -->
+<html lang="{{langue}}" data-chemin="{{chemin}}" data-tirage="{{empreinte}}" data-negatif="{{negatif}}" class="{{classes}}">
+<head>
+<meta charset="utf-8">
+<base href="{{racine}}">
+{{apres-base}}<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{titre}}</title>
+<meta name="description" content="{{description}}">
+{{entetes}}<script>
+/* Avant le premier pixel : on signale que JavaScript tourne (le CSS peut alors
+   préparer l'animation d'ouverture) et on rétablit le mode négatif choisi. */
+(function(){var h=document.documentElement,m=h.getAttribute('data-negatif'),n=null;h.classList.add('pf-js');
+try{n=localStorage.getItem('pf_negatif')}catch(e){}
+if(m!=='jamais'&&(n==='1'||(n===null&&m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)))h.classList.add('pf-negatif');
+try{if(!sessionStorage.getItem('pf_vu'))h.classList.add('pf-premiere')}catch(e){}})();
+</script>
+<link rel="stylesheet" href="moteur/polices.css?v={{v}}">
+<link rel="stylesheet" href="moteur/style.css?v={{v}}">
+<style id="pf-variables">{{variables}}</style>
+</head>
+<body>
+{{corps}}
+<script src="contenu.js?v={{empreinte}}"></script>
+<script src="moteur/rendu.js?v={{v}}"></script>
+<script src="moteur/site.js?v={{v}}"></script>
+</body>
+</html>

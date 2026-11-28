@@ -1,0 +1,460 @@
+/* Portfolio — le design.
+
+   Parti pris : le portfolio est un livre en cours de fabrication. Une page de
+   titre, un sommaire à points de conduite et folios, une fiche technique par
+   projet, un colophon, un numéro d'épreuve. Noir, blanc, et un ton direct —
+   l'accord des premiers imprimeurs, le texte au noir et les rubriques au rouge.
+
+   Tout se règle par quelques variables, écrites par le rendu d'après le
+   contenu (bloc <style id="pf-variables">) :
+     --papier  --encre  --ton        les trois couleurs
+     --f-titre --f-texte --f-etiquette, --titre-graisse/-chasse/-casse/-interlettre
+     --echelle  --marges  --rayon
+   Les composants n'utilisent jamais --papier / --encre directement, mais leurs
+   relais --c-papier / --c-encre : un bloc « fond encre » les inverse, et tout
+   ce qu'il contient suit. */
+
+/* ───────── jetons dérivés (recalculés dans chaque fond) ───────── */
+:root, .pf-fond-teinte, .pf-fond-encre, .pf-fond-ton {
+  --c-papier-2: color-mix(in srgb, var(--c-encre) 5%, var(--c-papier));
+  --filet: color-mix(in srgb, var(--c-encre) 20%, var(--c-papier));
+  --sourd: color-mix(in srgb, var(--c-encre) 66%, var(--c-papier));
+}
+:root {
+  --c-papier: var(--papier); --c-encre: var(--encre); --c-ton: var(--ton);
+  --gouttiere: calc(clamp(18px, 4.2vw, 68px) * var(--marges, 1));
+  --rythme: calc(clamp(44px, 7.5vw, 124px) * var(--marges, 1));
+  --t-texte: calc(clamp(1.06rem, 0.34vw + 1rem, 1.28rem) * var(--echelle, 1));
+  --t-petit: calc(0.875rem * var(--echelle, 1));
+  --force: 1;
+  --entete-h: 58px;
+  color-scheme: light;
+}
+:root.pf-negatif { color-scheme: dark; }
+:root.pf-titres-calme { --force: 0.78; }
+:root.pf-titres-geants { --force: 1.2; }
+.pf-fond-teinte { background: var(--c-papier-2); }
+.pf-fond-encre { --c-papier: var(--encre); --c-encre: var(--papier); background: var(--c-papier); color: var(--c-encre); }
+.pf-fond-ton { --c-papier: var(--ton); --c-encre: var(--sur-ton, #fff); --c-ton: var(--sur-ton, #fff); background: var(--c-papier); color: var(--c-encre); }
+
+/* ───────── socle ───────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--papier); scroll-padding-top: calc(var(--entete-h) + 16px); }
+body {
+  margin: 0; background: var(--c-papier); color: var(--c-encre);
+  font-family: var(--f-texte); font-size: var(--t-texte); line-height: 1.5;
+  font-optical-sizing: auto; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility; font-kerning: normal;
+  overflow-x: hidden; overflow-x: clip;
+}
+img, video { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+p, h1, h2, h3, h4, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--c-ton); color: var(--sur-ton, #fff); }
+:focus-visible { outline: 2.5px solid var(--c-ton); outline-offset: 3px; border-radius: 2px; }
+main:focus { outline: none; }
+
+.pf-lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pf-evitement { position: absolute; left: 12px; top: -80px; z-index: 200; background: var(--c-encre); color: var(--c-papier); padding: 10px 16px; font-family: var(--f-etiquette); font-size: var(--t-petit); }
+.pf-evitement:focus { top: 12px; }
+.pf-ton { color: var(--c-ton); }
+
+.pf-largeur { width: min(100% - 2 * var(--gouttiere), 1720px); margin-inline: auto; }
+.pf-bloc { padding-block: calc(var(--rythme) / 2); }
+.pf-page > .pf-bloc:first-child { padding-top: calc(var(--rythme) * 0.62); }
+.pf-page { min-height: 62vh; }
+
+/* la police de titrage, partout pareille */
+.pf-nom, .pf-titre-page, .pf-sommaire-titre, .pf-suivant-titre, .pf-contact-titre, .pf-carte-titre, .pf-sommaire-folio {
+  font-family: var(--f-titre); font-weight: var(--titre-graisse); font-stretch: calc(var(--titre-chasse) * 1%);
+  text-transform: var(--titre-casse); letter-spacing: var(--titre-interlettre);
+}
+/* les étiquettes : petites, en linéale, sans capitales ni interlettrage */
+.pf-surtitre, .pf-epreuve, .pf-fil, .pf-legende, .pf-projet-meta, .pf-fiche, .pf-sommaire-meta, .pf-carte-meta, .pf-etape-periode,
+.pf-liste-titre, .pf-suivant-mot, .pf-suivant-meta, .pf-pied, .pf-defile-barre, .pf-filtres, .pf-contact-ville, .pf-menu, .pf-marque, .pf-vide, .pf-cahier-titre, .pf-vignette-folio {
+  font-family: var(--f-etiquette); font-size: var(--t-petit); line-height: 1.4;
+}
+.pf-intertitre { font-family: var(--f-etiquette); font-size: var(--t-petit); font-weight: 600; margin-bottom: 1.1em; padding-bottom: .7em; border-bottom: 1px solid var(--c-encre); }
+
+/* ───────── en-tête ───────── */
+.pf-entete { position: sticky; top: 0; z-index: 50; background: var(--papier); color: var(--encre); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.pf-entete--libre { position: static; }
+html.pf-defile-bas .pf-entete { border-bottom-color: color-mix(in srgb, var(--encre) 20%, var(--papier)); }
+.pf-entete-dedans { width: min(100% - 2 * var(--gouttiere), 1720px); margin-inline: auto; min-height: var(--entete-h); display: flex; align-items: center; gap: clamp(14px, 2.4vw, 34px); }
+.pf-marque { font-weight: 700; text-decoration: none; font-size: calc(var(--t-petit) * 1.08); margin-right: auto; padding-block: 8px; }
+.pf-menu ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(14px, 2.2vw, 30px); }
+.pf-menu a { text-decoration: none; padding-block: 8px; display: inline-block; position: relative; }
+.pf-menu a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; background: var(--ton); transform: scaleX(0); transform-origin: left; transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.pf-menu a:hover::after, .pf-menu a[aria-current="page"]::after, .pf-menu a.pf-menu-dedans::after { transform: scaleX(1); }
+.pf-menu-bouton { display: none; background: none; border: 1.5px solid currentColor; border-radius: 999px; padding: 6px 14px; font-weight: 600; cursor: pointer; }
+.pf-negatif-bouton { background: none; border: 0; padding: 8px; margin-right: -8px; cursor: pointer; display: grid; place-items: center; border-radius: 50%; }
+.pf-negatif-bouton:hover { color: var(--ton); }
+
+@media (max-width: 720px) {
+  .pf-menu-bouton { display: inline-block; }
+  .pf-menu ul { display: none; }
+  .pf-menu--ouvert ul {
+    display: flex; flex-direction: column; gap: 0; position: fixed; inset: var(--entete-h) 0 0 0; z-index: 49;
+    background: var(--papier); padding: 18px var(--gouttiere) 40px; overflow-y: auto;
+  }
+  .pf-menu--ouvert a { font-family: var(--f-titre); font-weight: var(--titre-graisse); font-stretch: calc(var(--titre-chasse) * 1%); text-transform: var(--titre-casse); font-size: clamp(2.2rem, 11vw, 3.6rem); line-height: 1.05; padding-block: 10px; display: block; border-bottom: 1px solid color-mix(in srgb, var(--encre) 20%, var(--papier)); }
+  .pf-menu--ouvert a::after { display: none; }
+  .pf-menu--ouvert a[aria-current="page"] { color: var(--ton); }
+}
+
+/* ───────── page de titre (accueil) ───────── */
+.pf-b-titre--accueil { padding-top: clamp(18px, 3vw, 44px) !important; padding-bottom: calc(var(--rythme) / 3); }
+.pf-epreuve { display: flex; justify-content: space-between; gap: 1em 2em; flex-wrap: wrap; color: var(--sourd); margin-bottom: clamp(10px, 1.6vw, 22px); }
+.pf-epreuve-no { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pf-nom { font-size: calc(clamp(3.4rem, 19vw, 23rem) * var(--force)); line-height: .82; margin: 0 0 0 -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
+.pf-signature { margin-top: clamp(16px, 2.4vw, 34px); font-size: clamp(1.25rem, 2.5vw, 2.3rem); line-height: 1.22; max-width: 30em; text-wrap: balance; }
+.pf-signature i, .pf-signature em, .pf-chapo i, .pf-chapo em, .pf-projet-sous { font-style: italic; }
+
+/* ───────── titre de page ───────── */
+.pf-surtitre { color: var(--sourd); margin-bottom: .8em; }
+.pf-titre-page { font-size: calc(clamp(2.7rem, 9.4vw, 9.6rem) * var(--force)); line-height: .88; margin-left: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
+.pf-chapo { margin-top: clamp(16px, 2.2vw, 30px); font-size: clamp(1.2rem, 2.1vw, 1.9rem); line-height: 1.3; max-width: 34em; text-wrap: pretty; }
+
+/* ───────── texte courant ───────── */
+.pf-prose { max-width: 66ch; text-wrap: pretty; hanging-punctuation: first; }
+.pf-prose--etroite { max-width: 50ch; }
+.pf-prose--large { max-width: 92ch; }
+.pf-prose--chapo { font-size: 1.36em; line-height: 1.36; max-width: 44ch; }
+.pf-prose--chapo.pf-prose--large { max-width: 60ch; }
+.pf-prose--2 { max-width: none; columns: 2 28ch; column-gap: var(--gouttiere); }
+.pf-prose--2 > * { break-inside: avoid; }
+.pf-prose > * + * { margin-top: .85em; }
+.pf-prose h3 { font-family: var(--f-etiquette); font-size: 1.02em; font-weight: 700; margin-top: 1.9em; }
+.pf-prose h4 { font-family: var(--f-etiquette); font-size: .9em; font-weight: 600; margin-top: 1.6em; color: var(--sourd); }
+.pf-prose ul, .pf-prose ol { padding-left: 1.15em; }
+.pf-prose li + li { margin-top: .3em; }
+.pf-prose li::marker { color: var(--c-ton); }
+.pf-prose blockquote { border-left: 3px solid var(--c-ton); padding-left: 1em; font-style: italic; }
+.pf-prose a, .pf-legende a, .pf-pied a, .pf-chapo a, .pf-signature a, .pf-contact-liens a, .pf-fil a, .pf-document a:not(.pf-bouton) {
+  text-decoration: underline; text-decoration-color: var(--c-ton); text-decoration-thickness: .09em; text-underline-offset: .18em;
+}
+.pf-prose a:hover, .pf-legende a:hover, .pf-pied a:hover, .pf-chapo a:hover, .pf-signature a:hover, .pf-fil a:hover { color: var(--c-ton); }
+/* « soulignement tracé » : le trait se dessine au survol */
+html.pf-lien-souligne .pf-prose a, html.pf-lien-souligne .pf-pied a, html.pf-lien-souligne .pf-contact-liens a {
+  text-decoration: none; background: linear-gradient(var(--c-ton), var(--c-ton)) 0 100% / 100% .09em no-repeat; padding-bottom: .08em; transition: background-size .35s cubic-bezier(.2, .7, .2, 1);
+}
+html.pf-lien-souligne .pf-prose a:hover, html.pf-lien-souligne .pf-pied a:hover, html.pf-lien-souligne .pf-contact-liens a:hover { background-size: 0 .09em; background-position: 100% 100%; }
+html.pf-lien-surligne .pf-prose a, html.pf-lien-surligne .pf-pied a, html.pf-lien-surligne .pf-contact-liens a {
+  text-decoration: none; background: linear-gradient(color-mix(in srgb, var(--c-ton) 30%, transparent), color-mix(in srgb, var(--c-ton) 30%, transparent)) 0 100% / 100% .12em no-repeat; transition: background-size .25s;
+}
+html.pf-lien-surligne .pf-prose a:hover, html.pf-lien-surligne .pf-pied a:hover, html.pf-lien-surligne .pf-contact-liens a:hover { background-size: 100% 100%; color: inherit; }
+mark { background: color-mix(in srgb, var(--c-ton) 26%, transparent); color: inherit; padding: 0 .1em; }
+
+/* ───────── images ───────── */
+.pf-figure { display: block; }
+.pf-cadre { display: block; border-radius: var(--rayon); overflow: hidden; line-height: 0; }
+.pf-img { width: 100%; height: auto; }
+.pf-feuille .pf-cadre, .pf-cartes .pf-cadre {
+  box-shadow: 0 0 0 1px var(--filet), 0 26px 50px -30px color-mix(in srgb, var(--encre) 60%, transparent);
+}
+.pf-legende { margin-top: .9em; color: var(--sourd); max-width: 70ch; }
+.pf-b-image--colonne .pf-figure { max-width: 720px; }
+.pf-b-image--pleine > .pf-largeur { width: 100%; }
+.pf-b-image--pleine .pf-cadre { border-radius: 0; }
+.pf-b-image--pleine .pf-legende { padding-inline: var(--gouttiere); }
+[data-agrandir] .pf-cadre { cursor: zoom-in; }
+.pf-image-vide { display: grid; place-items: center; min-height: 180px; border: 1.5px dashed var(--filet); color: var(--sourd); font-family: var(--f-etiquette); font-size: var(--t-petit); border-radius: var(--rayon); }
+.pf-vide { color: var(--sourd); font-style: normal; }
+.pf-masque { opacity: .35; }
+
+/* ───────── galeries ───────── */
+.pf-grille { display: grid; gap: calc(var(--gouttiere) * .7) calc(var(--gouttiere) * .6); align-items: start; }
+.pf-grille--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pf-grille--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pf-grille--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pf-grille--mosaique { display: block; column-gap: calc(var(--gouttiere) * .6); }
+.pf-grille--mosaique.pf-grille--2 { columns: 2; } .pf-grille--mosaique.pf-grille--3 { columns: 3; } .pf-grille--mosaique.pf-grille--4 { columns: 4; }
+.pf-grille--mosaique .pf-figure { break-inside: avoid; margin-bottom: calc(var(--gouttiere) * .6); }
+@media (max-width: 900px) { .pf-grille--3, .pf-grille--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-grille--mosaique.pf-grille--3, .pf-grille--mosaique.pf-grille--4 { columns: 2; } }
+@media (max-width: 520px) { .pf-grille--2, .pf-grille--3 { grid-template-columns: 1fr; } .pf-grille--mosaique.pf-grille--2, .pf-grille--mosaique.pf-grille--3 { columns: 1; } }
+
+/* bande et feuilleteur : défilement horizontal natif, à cran */
+.pf-defile, .pf-chemin {
+  display: flex; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  margin-inline: calc(-1 * var(--gouttiere)); padding: 12px var(--gouttiere) 34px; scroll-padding-inline: var(--gouttiere);
+  scrollbar-width: thin; scrollbar-color: var(--c-encre) transparent;
+}
+.pf-defile.pf-glisse, .pf-chemin.pf-glisse { cursor: grabbing; scroll-snap-type: none !important; user-select: none; }
+.pf-defile { gap: calc(var(--gouttiere) * .5); }
+.pf-defile .pf-figure { flex: none; }
+.pf-b-galerie--bande .pf-defile { scroll-snap-type: x proximity; cursor: grab; align-items: flex-start; }
+.pf-b-galerie--bande .pf-figure { scroll-snap-align: start; }
+.pf-b-galerie--bande .pf-img { height: min(64vh, 660px); width: auto; max-width: none; }
+.pf-b-galerie--bande .pf-legende { max-width: 46ch; }
+.pf-b-galerie--feuilleteur .pf-defile { scroll-snap-type: x mandatory; align-items: center; }
+.pf-b-galerie--feuilleteur .pf-figure { width: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; justify-items: center; }
+.pf-b-galerie--feuilleteur .pf-img { width: auto; max-width: 100%; max-height: min(78vh, 900px); object-fit: contain; }
+.pf-b-galerie--feuilleteur .pf-legende { text-align: center; }
+.pf-defile-barre { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.pf-defile-barre button { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--c-encre); background: none; cursor: pointer; font-size: 1.1rem; line-height: 1; display: grid; place-items: center; transition: background .15s, color .15s; }
+.pf-defile-barre button:hover:not(:disabled) { background: var(--c-encre); color: var(--c-papier); }
+.pf-defile-barre button:disabled { opacity: .28; cursor: default; }
+.pf-defile-compteur { font-variant-numeric: tabular-nums; min-width: 5.5ch; text-align: center; }
+html:not(.pf-pret) .pf-defile-barre { visibility: hidden; }
+
+/* ───────── image + texte ───────── */
+.pf-duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gouttiere); align-items: center; }
+.pf-b-duo--tiers .pf-duo { grid-template-columns: 1fr 2fr; }
+.pf-b-duo--deuxtiers .pf-duo { grid-template-columns: 2fr 1fr; }
+.pf-b-duo--droite .pf-duo-image { order: 2; }
+.pf-b-duo--droite.pf-b-duo--tiers .pf-duo { grid-template-columns: 2fr 1fr; }
+.pf-b-duo--droite.pf-b-duo--deuxtiers .pf-duo { grid-template-columns: 1fr 2fr; }
+@media (max-width: 760px) { .pf-duo, .pf-b-duo--tiers .pf-duo, .pf-b-duo--deuxtiers .pf-duo, .pf-b-duo--droite.pf-b-duo--tiers .pf-duo, .pf-b-duo--droite.pf-b-duo--deuxtiers .pf-duo { grid-template-columns: 1fr; } .pf-b-duo--droite .pf-duo-image { order: 0; } }
+
+/* ───────── citation ───────── */
+.pf-citation blockquote { font-size: clamp(1.6rem, 4vw, 3.5rem); line-height: 1.14; font-style: italic; max-width: 22em; text-wrap: balance; }
+.pf-citation figcaption { margin-top: 1.2em; font-family: var(--f-etiquette); font-size: var(--t-petit); color: var(--sourd); }
+.pf-citation figcaption::before { content: "— "; }
+
+/* ───────── fiche technique ───────── */
+.pf-fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); column-gap: var(--gouttiere); }
+.pf-fiche-ligne { display: grid; grid-template-columns: minmax(9ch, 36%) 1fr; gap: 1em; padding: .62em 0; border-bottom: 1px solid var(--filet); }
+.pf-fiche dt { color: var(--sourd); }
+
+/* ───────── parcours, listes ───────── */
+.pf-parcours { list-style: none; padding: 0; }
+.pf-etape { display: grid; grid-template-columns: minmax(10ch, 22%) 1fr; gap: 1em var(--gouttiere); padding: 1.05em 0; border-bottom: 1px solid var(--filet); }
+.pf-etape-periode { color: var(--sourd); padding-top: .32em; font-variant-numeric: tabular-nums; }
+.pf-etape-titre { font-family: var(--f-texte); font-weight: 600; font-size: 1.22em; line-height: 1.2; }
+.pf-etape-lieu { font-style: italic; }
+.pf-etape-texte { margin-top: .4em; max-width: 62ch; color: var(--sourd); font-size: .94em; }
+@media (max-width: 560px) { .pf-etape { grid-template-columns: 1fr; gap: .2em; } }
+.pf-listes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: calc(var(--gouttiere) * .8) var(--gouttiere); }
+.pf-liste-titre { font-weight: 600; color: var(--sourd); margin-bottom: .6em; }
+.pf-liste ul { list-style: none; padding: 0; }
+.pf-liste li { padding: .34em 0; border-bottom: 1px solid var(--filet); }
+
+/* ───────── index des projets : le sommaire ───────── */
+.pf-sommaire { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--c-encre); }
+.pf-sommaire li[hidden] { display: none; }
+.pf-sommaire-ligne { display: grid; grid-template-columns: auto minmax(2em, 1fr) auto auto; align-items: baseline; column-gap: clamp(10px, 1.6vw, 22px); padding: clamp(6px, .9vw, 13px) 0 clamp(8px, 1vw, 15px); border-bottom: 1px solid var(--filet); text-decoration: none; }
+.pf-sommaire-titre { font-size: calc(clamp(1.9rem, 5.6vw, 5.4rem) * var(--force)); line-height: .96; overflow-wrap: anywhere; transition: color .15s; }
+.pf-sommaire-conduite { align-self: end; height: 4px; margin-bottom: clamp(.5em, 1.3vw, 1.2em); background: radial-gradient(circle, currentColor 1.4px, transparent 1.7px) 0 50% / 9px 4px repeat-x; opacity: .5; }
+.pf-sommaire-meta { color: var(--sourd); text-align: right; max-width: 26ch; }
+.pf-sommaire-folio { font-size: clamp(1.3rem, 2.6vw, 2.5rem); font-variant-numeric: tabular-nums; min-width: 2.1ch; text-align: right; line-height: 1; }
+.pf-sommaire-ligne:hover .pf-sommaire-titre, .pf-sommaire-ligne:focus-visible .pf-sommaire-titre { color: var(--c-ton); }
+.pf-sommaire-vignette { display: none; }
+/* aperçu volant : la couverture suit le pointeur (posée par site.js) */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  html.pf-survol-apercu .pf-sommaire-vignette {
+    display: block; position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; width: clamp(200px, 23vw, 380px);
+    opacity: 0; visibility: hidden; transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(-2.5deg) scale(.94);
+    transition: opacity .18s, visibility 0s .18s; box-shadow: 0 0 0 1px var(--filet), 0 30px 60px -24px color-mix(in srgb, var(--encre) 70%, transparent);
+  }
+  html.pf-survol-apercu .pf-sommaire-ligne:hover .pf-sommaire-vignette { opacity: 1; visibility: visible; transition-delay: 0s; }
+  html.pf-survol-apercu .pf-sommaire-vignette .pf-img { max-height: 46vh; object-fit: contain; background: var(--papier) !important; }
+}
+/* hors repérage : le titre se dédouble en cyan et magenta */
+html.pf-survol-reperage .pf-sommaire-titre { transition: text-shadow .25s cubic-bezier(.2, .7, .2, 1), color .15s; }
+html.pf-survol-reperage .pf-sommaire-ligne:hover .pf-sommaire-titre { color: inherit; text-shadow: -.045em .02em 0 rgba(0, 160, 227, .85), .04em -.025em 0 rgba(229, 0, 125, .8); }
+@media (max-width: 720px) {
+  .pf-sommaire-ligne { grid-template-columns: 62px 1fr auto; grid-template-areas: "v t f" "v m m"; align-items: center; row-gap: 2px; padding-block: 12px; }
+  .pf-sommaire-vignette { display: block; grid-area: v; align-self: start; box-shadow: 0 0 0 1px var(--filet); }
+  .pf-sommaire-vignette .pf-img { aspect-ratio: 1; object-fit: cover; }
+  .pf-sommaire-titre { grid-area: t; } .pf-sommaire-folio { grid-area: f; align-self: start; }
+  .pf-sommaire-meta { grid-area: m; text-align: left; max-width: none; }
+  .pf-sommaire-conduite { display: none; }
+}
+
+/* filtres */
+.pf-filtres { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.4em; }
+.pf-filtre { border: 1.5px solid var(--filet); background: none; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.pf-filtre[aria-pressed="true"] { background: var(--c-encre); color: var(--c-papier); border-color: var(--c-encre); }
+html:not(.pf-pret) .pf-filtres { display: none; }
+
+/* la grille de couvertures */
+.pf-cartes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--gouttiere) * .9) calc(var(--gouttiere) * .7); }
+.pf-carte[hidden] { display: none; }
+.pf-carte a { display: block; text-decoration: none; }
+.pf-carte-image { aspect-ratio: 4 / 3; background: var(--c-papier-2); display: grid; place-items: center; padding: 7%; box-shadow: none !important; }
+.pf-carte-image .pf-img { width: auto; max-width: 100%; max-height: 100%; height: auto; object-fit: contain; box-shadow: 0 0 0 1px var(--filet), 0 18px 34px -20px color-mix(in srgb, var(--encre) 65%, transparent); transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.pf-carte a:hover .pf-img { transform: translateY(-6px) rotate(-1deg); }
+.pf-carte-titre { display: block; margin-top: .55em; font-size: calc(clamp(1.35rem, 2.3vw, 2.1rem) * var(--force)); line-height: 1; }
+.pf-carte a:hover .pf-carte-titre { color: var(--c-ton); }
+.pf-carte-meta { display: block; margin-top: .35em; color: var(--sourd); }
+@media (max-width: 900px) { .pf-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .pf-cartes { grid-template-columns: 1fr; } }
+
+/* le chemin de fer */
+.pf-chemin { gap: clamp(18px, 2.6vw, 40px); cursor: grab; align-items: flex-end; }
+.pf-cahier { flex: none; text-decoration: none; display: grid; gap: 10px; }
+.pf-cahier-titre { font-weight: 600; white-space: nowrap; border-top: 1px solid var(--c-encre); padding-top: 8px; order: 2; }
+.pf-cahier-pages { display: flex; gap: 5px; align-items: flex-end; }
+.pf-vignette { display: grid; gap: 4px; justify-items: center; }
+.pf-vignette .pf-img { height: clamp(84px, 11vw, 150px); width: auto; max-width: none; box-shadow: 0 0 0 1px var(--filet); }
+.pf-vignette-folio { color: var(--sourd); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.pf-cahier:hover .pf-cahier-titre { color: var(--c-ton); border-top-color: var(--c-ton); }
+
+/* ───────── page projet ───────── */
+.pf-fil { margin-bottom: 1.1em; }
+.pf-projet-sous { margin-top: clamp(10px, 1.6vw, 22px); font-size: clamp(1.25rem, 2.6vw, 2.3rem); line-height: 1.2; max-width: 28em; text-wrap: balance; }
+.pf-projet-meta { margin-top: clamp(22px, 3.2vw, 46px); display: flex; flex-wrap: wrap; border-top: 1px solid var(--c-encre); }
+.pf-projet-meta > div { flex: 1 1 150px; padding: .7em 1em .7em 0; }
+.pf-projet-meta dt { color: var(--sourd); }
+.pf-projet-entete { padding-bottom: calc(var(--rythme) / 5) !important; }
+.pf-projet-couverture { padding-top: calc(var(--rythme) / 5); }
+.pf-projet-couverture .pf-figure { display: grid; justify-items: center; background: var(--c-papier-2); padding: clamp(18px, 5vw, 84px); border-radius: var(--rayon); }
+.pf-projet-couverture .pf-cadre { max-width: 100%; }
+.pf-projet-couverture .pf-img { width: auto; max-width: 100%; max-height: min(76vh, 900px); object-fit: contain; }
+.pf-projet-intro-grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gouttiere); align-items: start; }
+.pf-resume { font-size: clamp(1.3rem, 2.5vw, 2.15rem); line-height: 1.26; text-wrap: pretty; max-width: 26em; }
+.pf-projet-fiche .pf-fiche { grid-template-columns: 1fr; }
+@media (max-width: 860px) { .pf-projet-intro-grille { grid-template-columns: 1fr; } }
+
+.pf-suivant { padding: 0; margin-top: calc(var(--rythme) / 2); background: var(--c-papier-2); }
+.pf-suivant a { display: grid; gap: .3em; padding-block: calc(var(--rythme) * .62); text-decoration: none; }
+.pf-suivant-mot { color: var(--sourd); }
+.pf-suivant-titre { font-size: calc(clamp(2.6rem, 10vw, 10rem) * var(--force)); line-height: .88; transition: color .2s; overflow-wrap: anywhere; }
+.pf-suivant a:hover .pf-suivant-titre { color: var(--c-ton); }
+.pf-suivant-meta { color: var(--sourd); margin-top: .5em; }
+
+/* ───────── contact, boutons, document, vidéo, bandeau, séparation ───────── */
+.pf-contact-titre { font-size: calc(clamp(2.6rem, 10.5vw, 11rem) * var(--force)); line-height: .86; margin-left: -0.03em; text-wrap: balance; }
+.pf-contact-liens { list-style: none; padding: 0; margin-top: clamp(22px, 3vw, 44px); display: flex; flex-wrap: wrap; gap: .5em clamp(18px, 3vw, 44px); font-size: clamp(1.2rem, 2.2vw, 1.9rem); }
+.pf-lien-note { font-family: var(--f-etiquette); font-size: .62em; color: var(--sourd); }
+.pf-contact-ville { margin-top: 1.4em; color: var(--sourd); }
+
+.pf-bouton { display: inline-flex; align-items: center; gap: .5em; padding: .78em 1.25em; font-family: var(--f-etiquette); font-size: var(--t-petit); font-weight: 600; line-height: 1.2; text-decoration: none; border: 1.5px solid var(--c-encre); border-radius: var(--rayon); background: none; color: var(--c-encre); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.pf-bouton--plein { background: var(--c-encre); color: var(--c-papier); }
+.pf-bouton:hover { background: var(--c-ton); border-color: var(--c-ton); color: var(--sur-ton, #fff); }
+.pf-fond-ton .pf-bouton:hover { background: var(--c-encre); color: var(--c-papier); border-color: var(--c-encre); }
+.pf-bouton--texte { border-color: transparent; padding-inline: 0; text-decoration: underline; text-decoration-color: var(--c-ton); text-underline-offset: .2em; }
+.pf-bouton--texte:hover { background: none; color: var(--c-ton); border-color: transparent; }
+.pf-b-bouton--centre .pf-largeur { text-align: center; }
+.pf-b-bouton { padding-block: calc(var(--rythme) / 5); }
+
+.pf-document { display: flex; gap: var(--gouttiere); align-items: center; flex-wrap: wrap; }
+.pf-document-apercu { width: min(240px, 40vw); flex: none; }
+.pf-document-titre { font-family: var(--f-texte); font-size: 1.4em; font-weight: 600; line-height: 1.15; }
+.pf-document p { margin-block: .5em 1.1em; max-width: 52ch; }
+
+.pf-video { position: relative; aspect-ratio: 16 / 9; background: var(--c-encre); border-radius: var(--rayon); overflow: hidden; }
+.pf-video video, .pf-video iframe, .pf-video-lancer { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pf-video-lancer { padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.pf-video-lancer .pf-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-video-jouer { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--c-ton); display: grid; place-items: center; transition: transform .2s; }
+.pf-video-jouer::before { content: ""; border-left: 24px solid var(--sur-ton, #fff); border-block: 15px solid transparent; margin-left: 7px; }
+.pf-video-lancer:hover .pf-video-jouer { transform: scale(1.08); }
+
+.pf-b-bandeau { padding-block: calc(var(--rythme) / 4); }
+.pf-bandeau { overflow: hidden; border-block: 1px solid var(--c-encre); }
+.pf-bandeau-piste { display: flex; width: max-content; animation: pf-bandeau var(--duree, 30s) linear infinite; }
+.pf-bandeau-piste span { flex: none; padding: .12em .5em; font-family: var(--f-titre); font-weight: var(--titre-graisse); font-stretch: calc(var(--titre-chasse) * 1%); text-transform: var(--titre-casse); font-size: clamp(2rem, 7vw, 6.4rem); line-height: 1.1; white-space: nowrap; }
+.pf-bandeau-piste span::after { content: "✳"; color: var(--c-ton); margin-left: .5em; font-family: var(--f-etiquette); font-weight: 400; }
+.pf-bandeau:hover .pf-bandeau-piste { animation-play-state: paused; }
+@keyframes pf-bandeau { to { transform: translateX(-25%); } }
+
+.pf-separateur { display: block; }
+.pf-b-separateur--filet .pf-separateur { border-top: 1px solid var(--c-encre); }
+.pf-b-separateur--repere .pf-separateur { height: 22px; background:
+  radial-gradient(circle, transparent 5.2px, var(--c-encre) 5.6px 6.6px, transparent 7px) center / 22px 22px no-repeat,
+  linear-gradient(var(--c-encre), var(--c-encre)) center / 22px 1px no-repeat,
+  linear-gradient(var(--c-encre), var(--c-encre)) center / 1px 22px no-repeat,
+  linear-gradient(var(--filet), var(--filet)) center / 100% 1px no-repeat; }
+.pf-b-separateur--petite { padding-block: calc(var(--rythme) / 6); }
+.pf-b-separateur--moyenne { padding-block: calc(var(--rythme) / 2.6); }
+.pf-b-separateur--grande { padding-block: var(--rythme); }
+
+/* ───────── pied : le colophon ───────── */
+.pf-pied { border-top: 1px solid var(--c-encre); margin-top: var(--rythme); padding-block: clamp(26px, 3.6vw, 52px) clamp(30px, 4.5vw, 64px); }
+.pf-suivant + .pf-pied, .pf-page > .pf-fond-encre:last-child + .pf-pied { margin-top: 0; }
+.pf-pied-grille { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) auto; gap: 1.4em var(--gouttiere); align-items: start; }
+.pf-pied-titre { font-weight: 600; margin-bottom: .5em; }
+.pf-pied p + p { margin-top: .5em; }
+.pf-pied-colophon p, .pf-pied-mentions p { max-width: 52ch; }
+.pf-pied-epreuve, .pf-pied-mentions { color: var(--sourd); }
+.pf-pied-haut { text-align: right; white-space: nowrap; }
+@media (max-width: 760px) { .pf-pied-grille { grid-template-columns: 1fr; } .pf-pied-haut { text-align: left; } }
+
+/* ───────── repères d'imprimerie ───────── */
+/* Des traits de coupe aux quatre coins de l'écran, comme sur une feuille avant
+   massicotage : deux traits qui ne se touchent pas, à l'aplomb du coin. */
+.pf-reperes i { position: fixed; z-index: 55; width: 24px; height: 24px; pointer-events: none; opacity: .6; color: var(--encre);
+  background: linear-gradient(currentColor, currentColor) left bottom / 14px 1px no-repeat, linear-gradient(currentColor, currentColor) right top / 1px 14px no-repeat; }
+.pf-reperes i:nth-child(1) { left: 4px; top: 4px; }
+.pf-reperes i:nth-child(2) { right: 4px; top: 4px; transform: scaleX(-1); }
+.pf-reperes i:nth-child(3) { left: 4px; bottom: 4px; transform: scaleY(-1); }
+.pf-reperes i:nth-child(4) { right: 4px; bottom: 4px; transform: scale(-1); }
+@media (max-width: 900px) { .pf-reperes { display: none; } }
+
+/* gamme de contrôle : l'avancement de la lecture (posée par site.js) */
+.pf-gamme { position: fixed; left: 0; top: 0; z-index: 70; height: 4px; width: 100%; pointer-events: none; transform-origin: 0 50%; transform: scaleX(var(--avance, 0));
+  background: linear-gradient(90deg, #00a0e3 0 20%, #e5007d 20% 40%, #ffed00 40% 60%, var(--encre) 60% 80%, var(--ton) 80% 100%); }
+.pf-folio-courant { position: fixed; left: max(12px, calc(var(--gouttiere) - 6px)); bottom: 12px; z-index: 44; font-family: var(--f-etiquette); font-size: .78rem; font-variant-numeric: tabular-nums;
+  background: var(--papier); color: var(--encre); padding: 4px 9px; border: 1px solid color-mix(in srgb, var(--encre) 20%, var(--papier)); border-radius: 999px; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.pf-folio-courant.pf-visible { opacity: 1; transform: none; }
+.pf-folio-courant b { font-weight: 600; color: var(--ton); }
+
+/* repère de montage qui suit le pointeur */
+.pf-curseur { position: fixed; left: 0; top: 0; z-index: 120; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; opacity: 0; color: var(--ton);
+  transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0) scale(var(--cs, 1)); transition: opacity .2s, scale .2s;
+  background: radial-gradient(circle, transparent 8.4px, currentColor 8.8px 10px, transparent 10.4px), linear-gradient(currentColor, currentColor) center / 100% 1.2px no-repeat, linear-gradient(currentColor, currentColor) center / 1.2px 100% no-repeat; }
+.pf-curseur.pf-visible { opacity: .9; }
+.pf-curseur.pf-sur-lien { scale: 1.7; }
+
+/* ───────── visionneuse ───────── */
+.pf-visionneuse { position: fixed; inset: 0; z-index: 150; background: color-mix(in srgb, var(--papier) 97%, transparent); color: var(--encre); display: grid; grid-template-rows: 1fr auto; padding: clamp(10px, 2vw, 28px); gap: 10px; }
+.pf-visionneuse[hidden] { display: none; }
+.pf-visionneuse-scene { min-height: 0; display: grid; place-items: center; }
+.pf-visionneuse-scene img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: 0 0 0 1px color-mix(in srgb, var(--encre) 20%, var(--papier)), 0 30px 80px -40px rgba(0, 0, 0, .6); cursor: zoom-out; }
+.pf-visionneuse-barre { display: flex; align-items: center; gap: 14px; font-family: var(--f-etiquette); font-size: var(--t-petit); }
+.pf-visionneuse-barre p { flex: 1; min-width: 0; color: color-mix(in srgb, var(--encre) 66%, var(--papier)); }
+.pf-visionneuse-barre button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid currentColor; background: var(--papier); cursor: pointer; font-size: 1.1rem; flex: none; }
+.pf-visionneuse-barre button:hover { background: var(--encre); color: var(--papier); }
+
+/* ───────── mouvement ───────── */
+/* Ce que l'animation d'ouverture va révéler est masqué AVANT le premier pixel
+   (classe pf-premiere posée par le script d'en-tête). Si site.js ne s'exécute
+   jamais, l'animation de secours révèle tout après 2,5 s : aucun contenu ne
+   dépend de JavaScript pour être lisible. */
+html.pf-premiere .pf-nom, html.pf-premiere .pf-signature, html.pf-premiere .pf-epreuve, html.pf-premiere .pf-page--accueil .pf-sommaire > li { opacity: 0; animation: pf-secours .01s 2.5s forwards; }
+@keyframes pf-secours { to { opacity: 1; } }
+
+.pf-calage { position: relative; }
+.pf-calage-couche { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; will-change: transform, opacity; }
+html.pf-negatif .pf-calage-couche { mix-blend-mode: screen; }
+.pf-calage.pf-calage-encours > .pf-calage-fond { color: transparent; }
+.pf-lettre { display: inline-block; will-change: transform, opacity; }
+
+.pf-entre { opacity: 0; transform: translateY(14px); }
+.pf-entre.pf-vu { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 45ms); }
+
+/* apparitions au défilement (classes posées par site.js : sans lui, tout est visible) */
+.pf-app { transition: clip-path calc(.8s / var(--vitesse, 1)) cubic-bezier(.2, .7, .15, 1), opacity calc(.7s / var(--vitesse, 1)) ease, transform calc(.8s / var(--vitesse, 1)) cubic-bezier(.2, .7, .15, 1); }
+.pf-app--volet { clip-path: inset(100% 0 0 0); }
+.pf-app--fondu { opacity: 0; }
+.pf-app--montee { opacity: 0; transform: translateY(26px); }
+.pf-app--zoom { opacity: 0; transform: scale(1.045); }
+.pf-app.pf-vu { clip-path: inset(0 0 0 0); opacity: 1; transform: none; }
+
+/* transitions de page */
+.pf-passe { position: fixed; inset: 0; z-index: 140; background: var(--ton); transform: translateY(101%); pointer-events: none; display: grid; place-items: center; }
+.pf-passe::after { content: ""; width: 44px; height: 44px; opacity: .9; background: radial-gradient(circle, transparent 12px, var(--sur-ton, #fff) 12.6px 14px, transparent 14.6px), linear-gradient(var(--sur-ton, #fff), var(--sur-ton, #fff)) center / 100% 1.4px no-repeat, linear-gradient(var(--sur-ton, #fff), var(--sur-ton, #fff)) center / 1.4px 100% no-repeat; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  .pf-bandeau-piste { animation: none; }
+  .pf-app, .pf-entre { clip-path: none !important; opacity: 1 !important; transform: none !important; }
+  html.pf-premiere .pf-nom, html.pf-premiere .pf-signature, html.pf-premiere .pf-epreuve, html.pf-premiere .pf-page--accueil .pf-sommaire > li { opacity: 1; }
+}
+
+/* ───────── impression : le site sort proprement sur papier ───────── */
+@media print {
+  :root { --papier: #fff !important; --encre: #000 !important; --gouttiere: 0px; --rythme: 28pt; }
+  html, body { background: #fff; color: #000; font-size: 10.5pt; }
+  .pf-entete, .pf-reperes, .pf-gamme, .pf-curseur, .pf-folio-courant, .pf-defile-barre, .pf-filtres, .pf-pied-haut, .pf-evitement, .pf-passe, .pf-suivant { display: none !important; }
+  .pf-largeur { width: 100%; }
+  .pf-defile, .pf-chemin { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; overflow: visible; margin: 0; padding: 0; }
+  .pf-b-galerie--bande .pf-img, .pf-b-galerie--feuilleteur .pf-img { height: auto; width: 100%; max-height: none; }
+  .pf-figure, .pf-fiche-ligne, .pf-etape { break-inside: avoid; }
+  .pf-app, .pf-entre { clip-path: none !important; opacity: 1 !important; transform: none !important; }
+  .pf-nom { font-size: 64pt; } .pf-titre-page { font-size: 44pt; } .pf-sommaire-titre { font-size: 22pt; }
+  a { text-decoration: none !important; background: none !important; }
+  .pf-feuille .pf-cadre { box-shadow: 0 0 0 .5pt #999; }
+}

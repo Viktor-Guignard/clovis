@@ -324,6 +324,8 @@
     if (!ligne) return;
     var v = $('.pf-sommaire-vignette', ligne);
     if (!v) return;
+    var objet = $('.pf-volume', v);
+    if (objet) armerVolume(objet);                 // son éclairage et la couleur de ses faces unies, au premier survol
     var w = v.offsetWidth || 300, h = v.offsetHeight || 220;
     var x = Math.min(Math.max(12, e.clientX + 28), window.innerWidth - w - 12);
     var y = Math.min(Math.max(12, e.clientY - h * 0.55), window.innerHeight - h - 12);
@@ -560,6 +562,13 @@
     scene._pf3d = true;
     var type = scene.getAttribute('data-volume'), mini = scene.classList.contains('pf-volume--mini');
     var POSE = POSES[type] || POSES.livre;
+    /* Il manque une face (pas de quatrième, pas d'extérieur) : l'objet ne se retourne pas — on ne montre pas du vide. */
+    var BORNES = scene.getAttribute('data-tour') === 'face' ? (type === 'cahier' ? { ry: [-64, 64], rx: [-46, 46] } : { ry: [-66, 72], rx: [-52, 52] }) : { ry: null, rx: [-72, 72] };
+    function borner(o) {
+      if (BORNES.ry) o.ry = Math.max(BORNES.ry[0], Math.min(BORNES.ry[1], o.ry));
+      o.rx = Math.max(BORNES.rx[0], Math.min(BORNES.rx[1], o.rx));
+      return o;
+    }
     var cle = courant + '|' + $$('.pf-volume').indexOf(scene);
     var m = vue3d.poses[cle] || null;
     var decor = $('.pf-v-scene', scene), depliant = $('.pf-depliant', scene);
@@ -569,6 +578,7 @@
       pli: m && m.pli ? m.pli : PLI, pliCible: null,
       saisi: null, aBouge: false, touche: !!m, visible: !veille3d, image: 0, depart: 0
     };
+    borner(e);
 
     /* l'ombre d'une face : sa normale, tournée comme l'objet, face à la lumière */
     function ombre(x, y, z) {
@@ -589,6 +599,7 @@
       if (depliant) {
         var a = e.pli * Math.PI / 180, c = Math.cos(a), si = Math.sin(a);
         s.setProperty('--op', ombre(si, 0, c)); s.setProperty('--oi', ombre(-si, 0, c));
+        s.setProperty('--opv', ombre(-si, 0, -c)); s.setProperty('--oiv', ombre(si, 0, -c));
         depliant.style.setProperty('--phi', e.pli.toFixed(2) + 'deg');
         depliant.style.setProperty('--cos', c.toFixed(4)); depliant.style.setProperty('--sin', si.toFixed(4));
         /* plus il s'ouvre, plus il est long : la scène recule pour le garder entier */
@@ -605,7 +616,9 @@
         e.rx += (e.cible.rx - e.rx) * 0.16; e.ry += (e.cible.ry - e.ry) * 0.16;
         if (Math.abs(e.cible.rx - e.rx) + Math.abs(e.cible.ry - e.ry) < 0.08) { e.rx = e.cible.rx; e.ry = e.cible.ry; e.cible = null; retenir(); } else encore = true;
       } else if (Math.abs(e.vx) + Math.abs(e.vy) > 0.03) {
-        e.ry += e.vy; e.rx = Math.max(-72, Math.min(72, e.rx + e.vx));
+        var ry0 = e.ry + e.vy;
+        e.ry = ry0; e.rx += e.vx; borner(e);
+        if (e.ry !== ry0) e.vy = 0;                       // butée : l'élan s'arrête là
         e.vx *= 0.9; e.vy *= 0.9; encore = true;
         if (Math.abs(e.vx) + Math.abs(e.vy) <= 0.03) retenir();
       } else if (!e.touche && !mini && !reduit && e.visible) {
@@ -638,7 +651,7 @@
           try { scene.setPointerCapture(s.id); } catch (err) { }
         }
         if (s.bouge) {
-          e.ry = s.ry + dx * 0.42; e.rx = Math.max(-72, Math.min(72, s.rx - dy * 0.3));
+          e.ry = s.ry + dx * 0.42; e.rx = s.rx - dy * 0.3; borner(e);
           s.dx = ev.clientX - s.px; s.dy = ev.clientY - s.py; s.px = ev.clientX; s.py = ev.clientY;
           demander();
         }
@@ -668,7 +681,7 @@
     var lien = scene.closest('a');
     if (lien) lien.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
 
-    function viser(rx, ry) { e.touche = true; e.vx = e.vy = 0; e.cible = { rx: Math.max(-72, Math.min(72, rx)), ry: ry }; if (reduit) { e.rx = e.cible.rx; e.ry = e.cible.ry; } demander(); }
+    function viser(rx, ry) { e.touche = true; e.vx = e.vy = 0; e.cible = borner({ rx: rx, ry: ry }); if (reduit) { e.rx = e.cible.rx; e.ry = e.cible.ry; } demander(); }
     if (!mini) scene.addEventListener('keydown', function (ev) {
       var c = e.cible || e, pas = { ArrowLeft: [0, -20], ArrowRight: [0, 20], ArrowUp: [10, 0], ArrowDown: [-10, 0] }[ev.key];
       if (pas) { viser(c.rx + pas[0], c.ry + pas[1]); ev.preventDefault(); }

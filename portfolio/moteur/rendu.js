@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.3.0' };
+  var PF = { version: '0.4.0' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -53,7 +53,7 @@
     return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
   }
 
-  var ADRESSES_RESERVEES = ['projets', 'medias', 'moteur', 'marbre', 'polices', 'outils', 'editeur', '404', 'index'];
+  var ADRESSES_RESERVEES = ['projets', 'medias', 'moteur', 'marbre', 'polices', 'outils', 'editeur', '404', 'index', 'dossier'];
 
   function copie(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -342,7 +342,9 @@
     { cle: 'millesime', type: 'bascule', libelle: 'Année en cours dans le pied de page' },
     { cle: 'negatif', type: 'choix', libelle: 'Mode négatif', options: [['bouton', 'Un bouton pour le visiteur'], ['auto', 'Selon son appareil, et un bouton'], ['jamais', 'Jamais']] },
     { cle: 'agrandir', type: 'bascule', libelle: 'Agrandir une image au clic' },
-    { cle: 'volume', type: 'bascule', libelle: 'Projets en 3D', aide: 'Un bouton « En 3D » sur les projets qui ont un objet : livre, cahier ou dépliant. L’objet se règle dans la fiche du projet.' }
+    { cle: 'dossier', type: 'bascule', libelle: 'Dossier à imprimer', aide: 'Une page « dossier » rassemble le CV, les projets et les comptes rendus en un seul document, prêt à enregistrer en PDF. Un lien y mène depuis le pied de page.' },
+    { cle: 'volume', type: 'choix', libelle: 'Projets en 3D', options: [['toujours', 'Toujours : l’objet remplace l’image'], ['choix', 'Au choix du visiteur : « À plat » ou « En 3D »'], ['jamais', 'Jamais']],
+      aide: 'Pour les projets qui ont un objet — livre, cahier ou dépliant. L’objet se règle dans la fiche du projet, groupe « En 3D ».' }
   ];
 
   var APPARENCE = [
@@ -404,14 +406,17 @@
       { cle: 'volume.x4', type: 'nombre', libelle: 'Repère : bord droit', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
       { cle: 'volume.y1', type: 'nombre', libelle: 'Repère : bord haut', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
       { cle: 'volume.y2', type: 'nombre', libelle: 'Repère : bord bas', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
-      { cle: 'volume.ouverture', type: 'choix', libelle: 'En arrivant sur la page', options: [['plat', 'Montrer l’image'], ['volume', 'Montrer l’objet']], si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } }
+      { cle: 'volume.ouverture', type: 'choix', libelle: 'En arrivant sur la page', options: [['plat', 'Montrer l’image'], ['volume', 'Montrer l’objet']], si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] },
+        aide: 'Ne compte que si le visiteur a le choix (onglet Mouvement, « Projets en 3D »).' }
     ] }
   ];
   var CHAMPS_PAGE = [
     { cle: 'titre', type: 'texte', libelle: 'Nom de la page' },
     { cle: 'adresse', type: 'adresse', libelle: 'Adresse de la page' },
     { cle: 'description', type: 'long', libelle: 'Description', aide: 'Pour les moteurs de recherche et les aperçus de partage.' },
-    { cle: 'masquee', type: 'bascule', libelle: 'Masquer cette page' }
+    { cle: 'masquee', type: 'bascule', libelle: 'Masquer cette page' },
+    { cle: 'dossier', type: 'choix', libelle: 'Dans le dossier à imprimer', options: [['', 'Absente'], ['debut', 'Avant les projets'], ['fin', 'Après les projets']],
+      aide: 'Le dossier reprend les textes, tableaux et images de la page. Le CV se place avant les projets.' }
   ];
   var CHAMPS_SITE = [
     { groupe: 'Le site', champs: [
@@ -432,6 +437,9 @@
         { cle: 'nom', type: 'texte', libelle: 'Nom' }, { cle: 'url', type: 'texte', libelle: 'Adresse' }] },
       { cle: 'identite.cv', type: 'fichier', libelle: 'CV (PDF)', accepte: 'application/pdf' }
     ] },
+    { groupe: 'Dossier à imprimer', champs: [
+      { cle: 'dossier.mention', type: 'texte', libelle: 'Mention de couverture', aide: 'Par exemple « Épreuve U6.2 — Présentation des activités professionnelles ». Vide : la signature du site.' }
+    ] },
     { groupe: 'Pied de page', champs: [
       { cle: 'pied.colophon', type: 'riche', libelle: 'Colophon' },
       { cle: 'pied.mentions', type: 'riche', libelle: 'Mentions' }
@@ -442,7 +450,7 @@
     ] }
   ];
 
-  var DEFAUT_AUTOMATISMES = { typographie: true, folios: true, tri: 'manuel', filtres: true, suivant: true, epreuve: true, millesime: true, negatif: 'bouton', agrandir: true, volume: true };
+  var DEFAUT_AUTOMATISMES = { typographie: true, folios: true, tri: 'manuel', filtres: true, suivant: true, epreuve: true, millesime: true, negatif: 'bouton', agrandir: true, volume: 'toujours', dossier: false };
   var DEFAUT_APPARENCE = {
     papier: '#ffffff', encre: '#000000', ton: '#e30613',
     negatif: { papier: '#0c0c0c', encre: '#f4f2ec', ton: '#ff4a3d' },
@@ -493,9 +501,13 @@
     site.apparence.negatif = completer(site.apparence.negatif || {}, DEFAUT_APPARENCE.negatif);
     if (!DUOS[site.apparence.duo]) site.apparence.duo = 'atelier';
     site.automatismes = completer(site.automatismes || {}, DEFAUT_AUTOMATISMES);
+    /* « Projets en 3D » a d'abord été un simple oui / non */
+    if (site.automatismes.volume === true) site.automatismes.volume = 'choix';
+    if (['toujours', 'choix', 'jamais'].indexOf(site.automatismes.volume) < 0) site.automatismes.volume = site.automatismes.volume ? 'toujours' : 'jamais';
     if (!Array.isArray(site.mouvement)) site.mouvement = copie(DEFAUT_MOUVEMENT);
     site.introuvable = completer(site.introuvable || {}, { titre: 'Page blanche', texte: 'Cette page n’a pas été imprimée, ou elle a changé d’adresse.' });
     site.pied = completer(site.pied || {}, { colophon: '', mentions: '' });
+    site.dossier = completer(site.dossier && typeof site.dossier === 'object' ? site.dossier : {}, { mention: '' });
     if (!Array.isArray(site.pages)) site.pages = [];
     if (!Array.isArray(site.projets)) site.projets = [];
     if (!Array.isArray(site.menu)) site.menu = [];
@@ -530,7 +542,7 @@
     var prises = {}, accueilVu = false;
     site.pages.forEach(function (p) {
       id(p, 'p');
-      completer(p, { titre: 'Page', description: '', masquee: false });
+      completer(p, { titre: 'Page', description: '', masquee: false, dossier: '' });
       p.blocs = blocs(p.blocs);
       if (p.adresse === '' && !accueilVu) { accueilVu = true; return; }
       var a = adresseDepuis(p.adresse || p.titre) || 'page', base = a, n = 2;
@@ -572,6 +584,7 @@
     var r = [];
     site.pages.forEach(function (p) { if (!p.masquee) r.push({ chemin: p.adresse, type: 'page', id: p.id }); });
     projetsVisibles(site).forEach(function (j) { r.push({ chemin: 'projets/' + j.adresse, type: 'projet', id: j.id }); });
+    if (site.automatismes.dossier) r.push({ chemin: 'dossier', type: 'dossier', id: 'dossier' });
     return r;
   }
 
@@ -689,7 +702,7 @@
     return '<img class="pf-img' + (options.classe ? ' ' + options.classe : '') + '" src="' + attr(src) + '"' + srcset
       + (image.l && image.h ? ' width="' + image.l + '" height="' + image.h + '"' : '')
       + ' alt="' + attr(options.alt !== undefined ? options.alt : (image.alt || '')) + '"'
-      + (options.discrete ? ' fetchpriority="low"' : (hate ? ' fetchpriority="high"' : ' loading="lazy"')) + ' decoding="async"'
+      + (options.discrete ? ' fetchpriority="low"' : (hate ? ' fetchpriority="high"' : (ctx.impression ? '' : ' loading="lazy"'))) + ' decoding="async"'
       + (image.couleur ? ' style="background-color:' + attr(couleurSure(image.couleur, '#eeeeee')) + '"' : '')
       + (options.adresse ? ctx.mi(options.adresse) : '') + '>';
   }
@@ -1002,7 +1015,7 @@
       { cle: 'vedettes', type: 'bascule', libelle: 'Seulement les projets vedettes' },
       { cle: 'limite', type: 'nombre', libelle: 'Nombre maximum', min: 0, max: 60, pas: 1, aide: '0 = tous.' },
       { cle: 'vue', type: 'choix', libelle: 'Montrer d’abord', options: [['plat', 'Les couvertures à plat'], ['volume', 'Les objets en 3D']], si: { cle: 'variante', vaut: 'grille' },
-        aide: 'Le visiteur peut toujours passer de l’un à l’autre. Seuls les projets qui ont un objet 3D changent.' },
+        aide: 'Ne compte que si le visiteur a le choix (onglet Mouvement, « Projets en 3D »). Seuls les projets qui ont un objet 3D changent.' },
       FOND
     ],
     defaut: function () { return { variante: 'sommaire', titre: 'Sommaire', categorie: '', vedettes: false, limite: 0, vue: 'plat' }; },
@@ -1019,8 +1032,8 @@
       /* la grille peut montrer les objets 3D à la place des couvertures */
       var minis = {}, aDesObjets = false;
       if (v === 'grille') liste.forEach(function (j) { minis[j.id] = volume(ctx, j, { mini: true }); if (minis[j.id]) aDesObjets = true; });
-      var enVolume = aDesObjets && b.vue === 'volume';
-      var h = ouvrir(ctx, b, 'pf-b-projets--' + attr(v) + (enVolume ? ' pf-en-volume' : '')).replace(/>$/, aDesObjets ? ' data-vues="' + (enVolume ? 'volume' : 'plat') + '">' : '>') + '<div class="pf-largeur">';
+      var auChoix = site.automatismes.volume === 'choix', enVolume = aDesObjets && (!auChoix || b.vue === 'volume');
+      var h = ouvrir(ctx, b, 'pf-b-projets--' + attr(v) + (enVolume ? ' pf-en-volume' : '')).replace(/>$/, aDesObjets && auChoix ? ' data-vues="' + (enVolume ? 'volume' : 'plat') + '">' : '>') + '<div class="pf-largeur">';
       h += champ(ctx, 'h2', 'pf-intertitre', B(b, 'titre'), b.titre, 'texte', 'Titre');
 
       /* les filtres : fabriqués à partir des catégories réellement présentes */
@@ -1031,7 +1044,7 @@
         cats.forEach(function (c) { h += '<button type="button" class="pf-filtre" data-filtre="' + attr(c) + '" aria-pressed="false">' + ctx.t(c) + '</button>'; });
         h += '</div>';
       }
-      if (aDesObjets) h += vues(enVolume);
+      if (aDesObjets && auChoix) h += vues(enVolume);
       if (!liste.length) return h + '<p class="pf-vide">' + (ctx.edition ? 'Aucun projet pour l’instant : crée le premier dans l’onglet Projets.' : 'Les projets arrivent.') + '</p></div></section>';
 
       var folio = function (j) { return site.automatismes.folios && ctx.folios.projets[j.id] ? ctx.folios.projets[j.id].debut : 0; };
@@ -1064,8 +1077,10 @@
         h += '<ol class="pf-sommaire">';
         liste.forEach(function (j) {
           var f = folio(j);
+          var objet = site.automatismes.volume === 'toujours' ? volume(ctx, j, { mini: true }) : '';
           h += '<li' + cat(j) + '><a class="pf-sommaire-ligne" href="projets/' + attr(j.adresse) + '/">'
-            + '<span class="pf-sommaire-vignette">' + img(ctx, j.couverture ? { src: j.couverture.mini || j.couverture.src, l: j.couverture.l, h: j.couverture.h, couleur: j.couverture.couleur } : null, { alt: '', discrete: true }) + '</span>'
+            + (objet ? '<div class="pf-sommaire-vignette pf-sommaire-vignette--volume">' + objet + '</div>'
+              : '<span class="pf-sommaire-vignette">' + img(ctx, j.couverture ? { src: j.couverture.mini || j.couverture.src, l: j.couverture.l, h: j.couverture.h, couleur: j.couverture.couleur } : null, { alt: '', discrete: true }) + '</span>')
             + '<span class="pf-sommaire-titre">' + ctx.t(j.titre) + '</span>'
             + '<span class="pf-sommaire-conduite" aria-hidden="true"></span>'
             + '<span class="pf-sommaire-meta">' + ctx.t(metaProjet(j)) + '</span>'
@@ -1308,7 +1323,8 @@
       var demi = Math.min((r.x3 - r.x2) / 2, (e / 100) * (r.x4 - r.x3) / 2), c = (r.x2 + r.x3) / 2;
       dos = [c - demi, c + demi];
     }
-    return { h: 100 * hf / lf, e: e, dos: dos, quatrieme: r.x2 - r.x1 > 0.01, images: images };
+    var quatrieme = r.x2 - r.x1 > 0.01;
+    return { h: 100 * hf / lf, e: e, dos: dos, quatrieme: quatrieme, images: images, complet: quatrieme };
   }
 
   function decrireCahier(v, r, images) {
@@ -1334,7 +1350,8 @@
     var n = feuillets.length;
     var min = pages[0] ? 0 : 1, max = pages[pages.length - 1] ? n : n - 1;   // on ne s'arrête pas sur une page blanche
     if (min > max) return null;
-    return { h: 100 * ((r.y2 - r.y1) * modele.im.h) / ((modele.xb - modele.xa) * modele.im.l), feuillets: feuillets, tournes: min, min: min, max: max };
+    return { h: 100 * ((r.y2 - r.y1) * modele.im.h) / ((modele.xb - modele.xa) * modele.im.l), feuillets: feuillets, tournes: min, min: min, max: max,
+      complet: !!(pages[0] && pages[pages.length - 1]) };
   }
 
   function decrireDepliant(v, r, images, mini) {
@@ -1348,13 +1365,13 @@
     if (volets.length < 2) return null;
     volets = volets.slice(0, mini ? 7 : 40);
     var a = volets[0];
-    return { h: format ? 100 * format : 100 * ((r.y2 - r.y1) * a.im.h) / ((a.xb - a.xa) * a.im.l), volets: volets };
+    return { h: format ? 100 * format : 100 * ((r.y2 - r.y1) * a.im.h) / ((a.xb - a.xa) * a.im.l), volets: volets, complet: true };
   }
 
   /* La description de l'objet d'un projet, ou null s'il n'en a pas. */
   function decrireVolume(site, j, mini) {
     var v = j.volume;
-    if (!site.automatismes.volume || !v || !OBJETS[v.objet]) return null;
+    if (site.automatismes.volume === 'jamais' || !v || !OBJETS[v.objet]) return null;
     var images = (Array.isArray(v.images) ? v.images : []).filter(function (i) { return i && i.src && i.l > 0 && i.h > 0; });
     var r = reperes(v), d = null;
     if (v.objet === 'livre' && images.length) d = decrireLivre(v, r, images.slice(0, mini ? 1 : 4));
@@ -1403,7 +1420,9 @@
     var n = d.volets.length, a = PLI * Math.PI / 180;
     var h = '<div class="pf-v-objet pf-depliant" style="--vh:' + nb(d.h) + ';--n:' + n + ';--phi:' + PLI + 'deg;--cos:' + nb(Math.cos(a)) + ';--sin:' + nb(Math.sin(a)) + '">';
     d.volets.forEach(function (p, i) {
-      h += '<div class="pf-v-volet" style="--i:' + i + ';--s:' + (i % 2 ? -1 : 1) + '"><div class="pf-v-face pf-v-recto">' + decoupe(ctx, p.im, p.xa, p.xb, d.r.y1, d.r.y2, false) + '</div><div class="pf-v-face pf-v-verso"></div></div>';
+      var face = decoupe(ctx, p.im, p.xa, p.xb, d.r.y1, d.r.y2, false);
+      /* on n'a pas les images du verso : il reprend le recto, plutôt que de montrer du papier blanc */
+      h += '<div class="pf-v-volet" style="--i:' + i + ';--s:' + (i % 2 ? -1 : 1) + '"><div class="pf-v-face pf-v-recto">' + face + '</div><div class="pf-v-face pf-v-verso">' + face + '</div></div>';
     });
     return h + '</div>';
   }
@@ -1424,7 +1443,8 @@
     if (d.objet === 'depliant') {
       h += '<label class="pf-v-pli"><span>Replier</span><input type="range" min="0" max="100" step="1" value="50" data-v="pli" aria-label="Replier ou déplier l’accordéon"><span>Déplier</span></label>';
     }
-    return h + '<button type="button" class="pf-v-b" data-v="retourner">Retourner</button>'
+    /* « Retourner » n'a de sens que si l'autre face existe */
+    return h + (d.complet ? '<button type="button" class="pf-v-b" data-v="retourner">Retourner</button>' : '')
       + '<p class="pf-v-aide">Glisser pour tourner l’objet.</p></div>';
   }
 
@@ -1447,7 +1467,7 @@
       dedans = htmlDepliant(ctx, d);
       vw = largeurDepliant(d.volets.length, PLI); vh = d.h + 14;
     }
-    var h = '<div class="pf-volume pf-volume--' + d.objet + (mini ? ' pf-volume--mini' : '') + '" data-volume="' + d.objet + '"' + donnees
+    var h = '<div class="pf-volume pf-volume--' + d.objet + (mini ? ' pf-volume--mini' : '') + '" data-volume="' + d.objet + '" data-tour="' + (d.complet ? 'libre' : 'face') + '"' + donnees
       + (mini ? ' aria-hidden="true"' : ' tabindex="0" role="group" aria-label="' + attr(sansBalises(j.titre) + ' en 3D : ' + OBJETS[d.objet] + '. Glisser, ou utiliser les flèches du clavier, pour le tourner.') + '"') + '>'
       .replace('>', ' style="--sl:' + nb(vw) + ';--sh:' + nb(vh) + (seul ? ';--sl1:' + nb(seul) : '') + '">')
       + '<div class="pf-v-scene"><div class="pf-v-monde">' + dedans + '</div></div></div>';
@@ -1459,6 +1479,102 @@
     return '<div class="pf-vues" role="group" aria-label="Présentation">'
       + '<button type="button" class="pf-vue" data-vue="plat" aria-pressed="' + (enVolume ? 'false' : 'true') + '">À plat</button>'
       + '<button type="button" class="pf-vue" data-vue="volume" aria-pressed="' + (enVolume ? 'true' : 'false') + '">En 3D</button></div>';
+  }
+
+  /* ═══════════════ LE DOSSIER : LE PORTFOLIO EN UN SEUL DOCUMENT ═══════════════
+
+     L'épreuve demande un dossier paginé : le CV en introduction, le tableau de
+     synthèse des expériences, les comptes rendus des projets et des
+     rendez-vous. Cette page le compose à partir du contenu du site — rien
+     n'est saisi deux fois — et se règle pour le papier : le navigateur en fait
+     un PDF (Imprimer, puis « Enregistrer au format PDF »).
+
+     Composition : la couverture et son sommaire ; les pages marquées « avant
+     les projets » (le CV) ; une feuille par projet visible, dans l'ordre du
+     site ; les pages marquées « après les projets » ; le colophon. */
+
+  var HORS_DOSSIER = { titre: 1, contact: 1, bouton: 1, projets: 1, video: 1, bandeau: 1, separateur: 1, code: 1, document: 1 };
+
+  function imageDossier(ctx, image, mini) {
+    if (!image || !image.src) return '';
+    return '<img src="' + attr(ctx.url(mini && image.mini ? image.mini : image.src)) + '"' + (image.l && image.h ? ' width="' + image.l + '" height="' + image.h + '"' : '')
+      + ' alt="' + attr(image.alt || '') + '" decoding="async">';
+  }
+
+  function corpsDossier(ctx) {
+    var site = ctx.site, n = 0, feuilles = [], sommaire = [];
+    /* un document à imprimer : rien ne s'y édite, et toutes les images se chargent d'emblée */
+    ctx.edition = false; ctx.typographie = !!site.automatismes.typographie; ctx.impression = true;
+    var nom = [site.identite.prenom, site.identite.nom].filter(Boolean).join(' ') || site.site.titre;
+    var no = function () { n++; return (n < 10 ? '0' : '') + n; };
+    var tete = function (numero, meta) { return '<header class="pf-d-tete"><p class="pf-d-no">' + numero + '</p><p class="pf-d-meta">' + ctx.t(meta) + '</p></header>'; };
+
+    function page(p) {
+      var blocs = p.blocs.filter(function (b) { return !HORS_DOSSIER[b.type]; });
+      var dedans = rendreBlocs(ctx, blocs);
+      if (!dedans) return;
+      var numero = no();
+      sommaire.push({ no: numero, titre: p.titre, meta: '' });
+      feuilles.push('<section class="pf-d-feuille pf-d-page">' + tete(numero, nom) + '<h2 class="pf-d-titre">' + ctx.t(p.titre) + '</h2>' + dedans + '</section>');
+    }
+
+    function projet(j) {
+      var numero = no(), meta = [j.categories.join(', '), metaProjet(j)].filter(Boolean).join(' — ');
+      sommaire.push({ no: numero, titre: j.titre, meta: j.categories[0] || '' });
+      var couverture = j.couverture && j.couverture.src ? j.couverture : null;
+      /* les textes du projet : la citation, les blocs de texte, dans l'ordre */
+      var textes = '';
+      j.blocs.forEach(function (b) {
+        if (b.masque) return;
+        if (b.type === 'citation' && b.texte) textes += '<blockquote class="pf-d-citation">' + ctx.r(b.texte, 'ligne') + (b.source ? '<footer>' + ctx.r(b.source, 'ligne') + '</footer>' : '') + '</blockquote>';
+        if ((b.type === 'texte' || b.type === 'duo') && b.html) textes += ctx.r(b.html, 'long');
+      });
+      /* les images : celles du projet, sans redire la couverture ; quatre au plus, les autres sont sur le site */
+      var vues = imagesDe(j.blocs).filter(function (i) { return !couverture || i.src !== couverture.src; });
+      var montrees = vues.slice(0, 4), fiche = ficheHtml(ctx, j.fiche, 'projet:' + j.id + '.fiche');
+      var h = '<section class="pf-d-feuille pf-d-projet' + (couverture || montrees.length ? '' : ' pf-d-projet--texte') + '">' + tete(numero, meta)
+        + '<h2 class="pf-d-titre">' + ctx.t(j.titre) + '</h2>'
+        + (j.sousTitre ? '<p class="pf-d-sous">' + ctx.t(j.sousTitre) + '</p>' : '');
+      if (couverture) h += '<figure class="pf-d-couv">' + imageDossier(ctx, couverture, false) + '</figure>';
+      h += '<div class="pf-d-colonnes"><div class="pf-d-texte pf-prose">' + (j.resume ? '<p class="pf-d-resume">' + ctx.t(j.resume) + '</p>' : '') + textes + '</div>'
+        + (fiche ? '<div class="pf-d-fiche"><h3 class="pf-intertitre">' + ctx.t(j.ficheTitre || 'Fiche technique') + '</h3>' + fiche + '</div>' : '') + '</div>';
+      if (montrees.length) {
+        h += '<div class="pf-d-images pf-d-images--' + montrees.length + '">';
+        montrees.forEach(function (i) { h += '<figure>' + imageDossier(ctx, i, true) + '</figure>'; });
+        h += '</div>';
+        if (vues.length > montrees.length) h += '<p class="pf-d-suite">' + (vues.length - montrees.length) + ' autre' + (vues.length - montrees.length > 1 ? 's images' : ' image') + ' sur le site.</p>';
+      }
+      feuilles.push(h + '</section>');
+    }
+
+    site.pages.forEach(function (p) { if (!p.masquee && p.dossier === 'debut') page(p); });
+    projetsVisibles(site).forEach(projet);
+    site.pages.forEach(function (p) { if (!p.masquee && p.dossier === 'fin') page(p); });
+
+    /* la couverture : le nom, les repères, le sommaire */
+    var accueil = site.pages.filter(function (p) { return p.adresse === ''; })[0];
+    var bref = accueil ? accueil.blocs.filter(function (b) { return b.type === 'fiche' && !b.masque; })[0] : null;
+    var domaine = String(site.site.domaine || '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    var e = ligneEpreuve(ctx);
+    var couv = '<section class="pf-d-feuille pf-d-couverture">'
+      + '<header class="pf-d-tete"><p class="pf-d-no">Portfolio</p><p class="pf-d-meta">' + ctx.t(site.dossier.mention || site.site.signature) + '</p></header>'
+      + '<h1 class="pf-d-nom">' + (site.identite.prenom ? ctx.t(site.identite.prenom) + '<br>' : '') + ctx.t(site.identite.nom || site.site.titre) + '</h1>'
+      + (site.dossier.mention && site.site.signature ? '<p class="pf-d-signature">' + ctx.t(site.site.signature) + '</p>' : '')
+      + (bref ? '<div class="pf-d-bref">' + ficheHtml(ctx, bref.lignes, 'bloc:' + bref.id + '.lignes') + '</div>' : '')
+      + '<nav class="pf-d-sommaire" aria-label="Sommaire du dossier"><h2 class="pf-intertitre">Sommaire</h2><ol>'
+      + sommaire.map(function (s) { return '<li><span class="pf-d-sommaire-no">' + s.no + '</span><span class="pf-d-sommaire-titre">' + ctx.t(s.titre) + '</span>' + (s.meta ? '<span class="pf-d-sommaire-meta">' + ctx.t(s.meta) + '</span>' : '') + '</li>'; }).join('')
+      + '</ol></nav>'
+      + '<footer class="pf-d-pied"><p>' + [site.identite.courriel ? '<a class="pf-courriel"' + courrielMasque(site.identite.courriel) + '></a>' : '', domaine ? echapper(domaine) : '', site.identite.ville ? ctx.t(site.identite.ville) : ''].filter(Boolean).join(' · ') + '</p>'
+      + (e ? '<p>' + echapper(e) + '.</p>' : '') + '</footer></section>';
+
+    var colophon = site.pied.colophon || site.pied.mentions
+      ? '<section class="pf-d-colophon"><h2 class="pf-intertitre">Colophon</h2>' + champ(ctx, 'p', '', 'pied.colophon', site.pied.colophon, 'riche') + champ(ctx, 'p', '', 'pied.mentions', site.pied.mentions, 'riche') + '</section>' : '';
+    if (colophon && feuilles.length) feuilles[feuilles.length - 1] = feuilles[feuilles.length - 1].replace(/<\/section>$/, colophon + '</section>');
+
+    return '<main id="contenu" class="pf-page pf-page--dossier" tabindex="-1">'
+      + '<div class="pf-largeur pf-d-barre"><p>Le portfolio en un seul document, composé à partir du site : ' + (feuilles.length + 1) + ' sections, prêtes à imprimer. Pour en faire un PDF, choisir « Enregistrer au format PDF » dans la fenêtre d’impression.</p>'
+      + '<button type="button" class="pf-bouton pf-bouton--plein" data-imprimer>Imprimer ou enregistrer en PDF</button></div>'
+      + '<div class="pf-d">' + couv + feuilles.join('') + '</div></main>';
   }
 
   /* ═══════════════ EN-TÊTE, PIED, PAGES ═══════════════ */
@@ -1501,7 +1617,7 @@
       + (e ? '<p class="pf-pied-epreuve">' + echapper(e) + '.</p>' : '') + '</div>'
       + '<div class="pf-pied-mentions">' + champ(ctx, 'p', '', 'pied.mentions', site.pied.mentions, 'riche', 'Les mentions : droits, crédits')
       + '<p>© ' + (annee ? annee + ' ' : '') + ctx.t(nom) + '</p></div>'
-      + '<p class="pf-pied-haut"><a href="' + ctx.ancre('contenu') + '">Haut de page</a></p>'
+      + '<p class="pf-pied-haut">' + (site.automatismes.dossier && ctx.type !== 'dossier' ? '<a href="dossier/">Le portfolio en PDF</a> · ' : '') + '<a href="' + ctx.ancre('contenu') + '">Haut de page</a></p>'
       + '</div></footer>';
   }
 
@@ -1535,7 +1651,7 @@
     var objet = volume(ctx, j), aCouverture = !!(j.couverture && j.couverture.src);
     if (aCouverture || ctx.edition || objet) {
       /* sans image de couverture, l'objet est seul : pas de choix à proposer */
-      var choix = objet && (aCouverture || ctx.edition), enVolume = !!objet && (!choix || j.volume.ouverture === 'volume');
+      var choix = objet && site.automatismes.volume === 'choix' && (aCouverture || ctx.edition), enVolume = !!objet && (!choix || j.volume.ouverture === 'volume');
       h += '<div class="pf-bloc pf-projet-couverture' + (site.apparence.presentation === 'page' ? ' pf-feuille' : '')
         + (objet ? ' pf-a-volume' + (enVolume ? ' pf-en-volume' : '') : '') + '"' + (choix ? ' data-vues="' + (enVolume ? 'volume' : 'plat') + '"' : '') + '><div class="pf-largeur">'
         + (choix ? vues(enVolume) : '')
@@ -1591,6 +1707,9 @@
     if (!route) {
       ctx.type = 'introuvable';
       r = { type: 'introuvable', titre: site.introuvable.titre + ' — ' + titreSite, description: site.introuvable.texte, image: null, main: corpsIntrouvable(ctx) };
+    } else if (route.type === 'dossier') {
+      ctx.type = 'dossier';
+      r = { type: 'dossier', id: 'dossier', titre: 'Le portfolio en PDF — ' + titreSite, description: site.site.description, image: site.site.partage, main: corpsDossier(ctx) };
     } else if (route.type === 'projet') {
       var j = parId(site.projets, route.id);
       ctx.type = 'projet';

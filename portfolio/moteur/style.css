@@ -335,6 +335,134 @@ html:not(.pf-pret) .pf-filtres { display: none; }
 .pf-suivant a:hover .pf-suivant-titre { color: var(--c-ton); }
 .pf-suivant-meta { color: var(--sourd); margin-top: .5em; }
 
+/* ───────── le volume : les projets en 3D ─────────
+   Des rectangles orientés dans l'espace, rien d'autre. La géométrie vient du
+   rendu, en unités où la largeur d'une page vaut 100 :
+     --sl, --sh   la place que prend la scène entière (sur .pf-v-scene)
+     --vh, --ve   la hauteur et l'épaisseur d'un objet (sur .pf-v-objet)
+   --u est la taille d'une unité à l'écran : la scène se cale seule dans sa
+   boîte, grâce aux unités de conteneur. site.js écrit l'orientation (--rx,
+   --ry) et l'ombre de chaque face (--o1, --od…) ; sans lui, l'objet garde la
+   pose de trois quarts écrite ici.
+   Attention : entre .pf-v-scene et les faces, aucun élément ne doit porter
+   overflow, opacity, filter ou clip-path — le navigateur aplatirait la 3D. */
+.pf-vues { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 1em; font-family: var(--f-etiquette); font-size: var(--t-petit); line-height: 1.4; }
+html:not(.pf-pret) .pf-vues { display: none; }
+.pf-vue { border: 1.5px solid var(--filet); background: none; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.pf-vue[aria-pressed="true"] { background: var(--c-encre); color: var(--c-papier); border-color: var(--c-encre); }
+.pf-filtres + .pf-vues { margin-top: -.4em; }
+
+.pf-volume-bloc { display: none; }
+.pf-en-volume .pf-volume-bloc { display: block; }
+.pf-projet-couverture.pf-en-volume .pf-figure { display: none; }
+
+.pf-volume {
+  position: relative; container-type: size; overflow: hidden;
+  /* La boîte prend les proportions de l'objet, entre deux hauteurs raisonnables.
+     Sa largeur est celle de la colonne : on en tire la hauteur par le calcul —
+     aspect-ratio, lui, élargirait la boîte pour honorer la hauteur minimale. */
+  height: clamp(clamp(280px, 46vh, 470px), calc(min(100vw - 2 * var(--gouttiere), 1720px) * var(--sh) / var(--sl)), min(72vh, 800px));
+  background: var(--c-papier-2); border-radius: var(--rayon);
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  --rx: -9deg; --ry: 26deg;
+  --o1: .07; --o4: .36; --od: .32; --og: .22; --ot: .15; --oq: .36; --op: .03; --oi: .24;
+}
+.pf-volume.pf-v-saisi { cursor: grabbing; }
+.pf-volume--cahier { --rx: -12deg; --ry: 20deg; }
+.pf-volume--depliant { --rx: -13deg; --ry: 18deg; }
+/* pointer-events : la scène ne reçoit rien, c'est la boîte qui écoute — Safari repère mal un clic sur une face en 3D */
+.pf-v-scene { position: absolute; inset: 0; pointer-events: none; perspective: 270cqmin; perspective-origin: 50% 44%; --u: min(calc(72cqh / var(--sh)), calc(86cqw / var(--sl))); }
+@supports not (width: 1cqw) { .pf-v-scene { perspective: 1500px; --u: calc(50vmin / var(--sh)); } }
+/* l'ombre portée : un halo sous l'objet, hors de la 3D */
+.pf-v-scene::before {
+  content: ''; position: absolute; left: 50%; top: calc(50% + var(--sh) * var(--u) * .5); width: calc(var(--sl) * var(--u) * .92); height: calc(var(--sh) * var(--u) * .1);
+  transform: translate(-50%, -62%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--encre) 30%, transparent), transparent);
+}
+.pf-v-monde { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.pf-v-objet {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d;
+  --L: calc(100 * var(--u)); --H: calc(var(--vh) * var(--u)); --E: calc(var(--ve, 0) * var(--u));
+  transform: translate3d(calc(var(--dx, 0) * var(--u)), 0, 0) rotateX(var(--rx)) rotateY(var(--ry));
+}
+.pf-v-face, .pf-v-page { position: absolute; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--v-uni, #e9e6df); }
+/* l'ombre de la face : un voile noir, plus ou moins dense selon son orientation */
+.pf-v-face::after, .pf-v-page::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #000; opacity: var(--o, 0); }
+.pf-v-tranche::after { opacity: calc(var(--o, 0) * .7); }      /* le papier reste clair, même à l'ombre */
+.pf-v-img { position: absolute; max-width: none; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
+
+/* le livre : six faces autour d'un bloc de pages */
+.pf-livre-1, .pf-livre-4 { width: var(--L); height: var(--H); left: calc(var(--L) / -2); top: calc(var(--H) / -2); }
+.pf-livre-1 { transform: translateZ(calc(var(--E) / 2)); --o: var(--o1); }
+.pf-livre-4 { transform: rotateY(180deg) translateZ(calc(var(--E) / 2)); --o: var(--o4); }
+.pf-livre-dos, .pf-livre-gouttiere { width: var(--E); height: var(--H); left: calc(var(--E) / -2); top: calc(var(--H) / -2); }
+.pf-livre-dos { transform: rotateY(-90deg) translateZ(calc(var(--L) / 2)); --o: var(--od); }
+.pf-livre-gouttiere { transform: rotateY(90deg) translateZ(calc(var(--L) / 2 - .5px)); --o: var(--og); }
+.pf-livre-tete, .pf-livre-queue { width: var(--L); height: var(--E); left: calc(var(--L) / -2); top: calc(var(--E) / -2); }
+.pf-livre-tete { transform: rotateX(90deg) translateZ(calc(var(--H) / 2 - .5px)); --o: var(--ot); }
+.pf-livre-queue { transform: rotateX(-90deg) translateZ(calc(var(--H) / 2 - .5px)); --o: var(--oq); }
+/* les tranches : le papier, feuille à feuille, entre deux épaisseurs de couverture */
+.pf-livre-gouttiere { background: repeating-linear-gradient(90deg, #f7f4ec 0 1px, #dcd8cc 1px 2px); box-shadow: inset 1.5px 0 var(--v-uni), inset -1.5px 0 var(--v-uni); }
+.pf-livre-tete, .pf-livre-queue { background: repeating-linear-gradient(0deg, #f7f4ec 0 1px, #dcd8cc 1px 2px); box-shadow: inset 0 1.5px var(--v-uni), inset 0 -1.5px var(--v-uni); }
+/* le mors : le creux le long du dos, sur les deux plats */
+.pf-livre-1::before, .pf-livre-4::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, .16), rgba(0, 0, 0, 0) 2.6%, rgba(255, 255, 255, .1) 4.2%, rgba(0, 0, 0, 0) 6.5%); }
+.pf-livre-4::before { transform: scaleX(-1); }
+
+/* le cahier : des feuillets qui tournent autour du pli */
+.pf-v-centre { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; transform: translateX(calc(var(--cx, 0) * var(--u))); transition: transform .9s cubic-bezier(.3, .05, .2, 1); }
+.pf-v-feuillet {
+  position: absolute; left: 0; top: calc(var(--H) / -2); width: var(--L); height: var(--H); transform-origin: 0 50%; transform-style: preserve-3d;
+  transform: translateZ(var(--z, 0px)) rotateY(0deg); transition: transform .9s cubic-bezier(.3, .05, .2, 1);
+}
+.pf-v-feuillet[data-tourne] { transform: translateZ(var(--z, 0px)) rotateY(-180deg); }
+.pf-v-sans-transition .pf-v-feuillet, .pf-v-sans-transition .pf-v-centre { transition: none; }
+.pf-v-cache { visibility: hidden; }
+.pf-v-page { inset: 0; background: #fbfaf5; }
+.pf-v-page::after { transition: opacity .9s; }
+.pf-v-page--recto { --o: var(--o1); }
+.pf-v-page--verso { transform: rotateY(180deg); --o: var(--o4); }
+.pf-v-feuillet[data-tourne] .pf-v-page--recto { --o: var(--o4); }
+.pf-v-feuillet[data-tourne] .pf-v-page--verso { --o: var(--o1); }
+/* le pli : une ombre le long de la reliure */
+.pf-v-page::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, .22), rgba(0, 0, 0, .05) 4%, rgba(0, 0, 0, 0) 11%); }
+.pf-v-page--verso::before { transform: scaleX(-1); }
+
+/* le dépliant : des volets en zigzag, tous réglés par l'angle de pli */
+.pf-depliant { --pas: calc(var(--L) * var(--cos)); --prof: calc(var(--L) * var(--sin) / 2); }
+.pf-v-volet {
+  position: absolute; left: 0; top: calc(var(--H) / -2); width: var(--L); height: var(--H); transform-origin: 0 50%; transform-style: preserve-3d;
+  transform: translate3d(calc((var(--i) - var(--n) / 2) * var(--pas)), 0, calc(var(--s) * var(--prof))) rotateY(calc(var(--s) * var(--phi)));
+}
+.pf-v-recto, .pf-v-verso { inset: 0; }
+.pf-v-verso { transform: rotateY(180deg); background: #f4f1e8; --o: .26; }
+.pf-v-volet:nth-child(odd) .pf-v-recto { --o: var(--op); }
+.pf-v-volet:nth-child(even) .pf-v-recto { --o: var(--oi); }
+
+/* les commandes, sous la scène */
+.pf-v-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; font-family: var(--f-etiquette); font-size: var(--t-petit); line-height: 1.4; }
+.pf-v-b { border: 1.5px solid var(--filet); background: none; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.pf-v-b:hover:not(:disabled) { border-color: var(--c-encre); }
+.pf-v-b:disabled { opacity: .35; cursor: default; }
+.pf-v-etat { min-width: 12.5em; text-align: center; color: var(--sourd); }
+.pf-v-pli { display: inline-flex; align-items: center; gap: 10px; color: var(--sourd); }
+.pf-v-pli input { width: min(40vw, 220px); accent-color: var(--c-ton); }
+.pf-v-aide { margin-left: auto; color: var(--sourd); }
+.pf-v-exemplaires { display: none; gap: 6px; }
+.pf-v-b[aria-pressed="true"] { background: var(--c-encre); color: var(--c-papier); border-color: var(--c-encre); }
+/* écran étroit : plusieurs livres côte à côte seraient minuscules — un seul à la fois */
+@media (max-width: 640px) {
+  .pf-volume--livre { --sl: var(--sl1) !important; }
+  .pf-volume--livre .pf-livre { display: none; --dx: 0 !important; }
+  .pf-volume--livre .pf-livre.pf-v-choisi { display: block; }
+  .pf-v-exemplaires { display: inline-flex; }
+  .pf-v-aide { margin-left: 0; flex-basis: 100%; }
+}
+
+/* sur les cartes de l'index : la petite scène prend la place de la couverture */
+.pf-volume--mini { display: none; height: auto; aspect-ratio: 4 / 3; cursor: pointer; }
+.pf-en-volume .pf-carte--volume .pf-volume--mini { display: block; }
+.pf-en-volume .pf-carte--volume .pf-carte-image { display: none; }
+
 /* ───────── contact, boutons, document, vidéo, bandeau, séparation ───────── */
 .pf-contact-titre { font-size: calc(clamp(2.6rem, 10.5vw, 11rem) * var(--force)); line-height: .86; margin-left: -0.03em; text-wrap: balance; }
 .pf-contact-liens { list-style: none; padding: 0; margin-top: clamp(22px, 3vw, 44px); display: flex; flex-wrap: wrap; gap: .5em clamp(18px, 3vw, 44px); font-size: clamp(1.2rem, 2.2vw, 1.9rem); }
@@ -470,6 +598,8 @@ html.pf-negatif .pf-calage-couche { mix-blend-mode: screen; }
   :root { --papier: #fff !important; --encre: #000 !important; --gouttiere: 0px; --rythme: 28pt; }
   html, body { background: #fff; color: #000; font-size: 10.5pt; }
   .pf-entete, .pf-reperes, .pf-gamme, .pf-curseur, .pf-folio-courant, .pf-defile-barre, .pf-filtres, .pf-pied-haut, .pf-evitement, .pf-passe, .pf-suivant { display: none !important; }
+  .pf-vues, .pf-volume-bloc, .pf-volume--mini { display: none !important; }
+  .pf-projet-couverture.pf-en-volume .pf-figure, .pf-en-volume .pf-carte--volume .pf-carte-image { display: grid !important; }
   .pf-largeur { width: 100%; }
   .pf-defile, .pf-chemin { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; overflow: visible; margin: 0; padding: 0; }
   .pf-b-galerie--bande .pf-img, .pf-b-galerie--feuilleteur .pf-img { height: auto; width: 100%; max-height: none; }

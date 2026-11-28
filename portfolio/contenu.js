@@ -702,7 +702,28 @@ window.PORTFOLIO = {
      "style": "contour",
      "alignement": "gauche"
     }
-   ]
+   ],
+   "volume": {
+    "objet": "livre",
+    "images": [
+     {
+      "src": "medias/cc-couverture.webp",
+      "l": 1045,
+      "h": 690,
+      "mini": "",
+      "alt": "",
+      "couleur": "#c5c3bd"
+     }
+    ],
+    "largeur": 210,
+    "epaisseur": 18,
+    "x1": 5.3,
+    "x2": 44,
+    "x3": 56.2,
+    "x4": 94.7,
+    "y1": 8,
+    "y2": 92
+   }
   },
   {
    "id": "j_abecedaire",
@@ -891,7 +912,38 @@ window.PORTFOLIO = {
       }
      ]
     }
-   ]
+   ],
+   "volume": {
+    "objet": "depliant",
+    "images": [
+     {
+      "src": "medias/abc-bande-1.webp",
+      "l": 3600,
+      "h": 900,
+      "mini": "medias/abc-bande-1-m.webp",
+      "alt": "",
+      "couleur": "#5c4f45"
+     },
+     {
+      "src": "medias/abc-bande-2.webp",
+      "l": 3150,
+      "h": 945,
+      "mini": "medias/abc-bande-2-m.webp",
+      "alt": "",
+      "couleur": "#4d4944"
+     },
+     {
+      "src": "medias/abc-bande-3.webp",
+      "l": 3150,
+      "h": 945,
+      "mini": "medias/abc-bande-3-m.webp",
+      "alt": "",
+      "couleur": "#443c35"
+     }
+    ],
+    "largeur": 100,
+    "hauteur": 150
+   }
   },
   {
    "id": "j_magie",
@@ -1028,7 +1080,42 @@ window.PORTFOLIO = {
       }
      ]
     }
-   ]
+   ],
+   "volume": {
+    "objet": "livre",
+    "images": [
+     {
+      "src": "medias/magie-espace.webp",
+      "l": 2353,
+      "h": 1613,
+      "mini": "medias/magie-espace-m.webp",
+      "alt": "",
+      "couleur": "#9f76ab"
+     },
+     {
+      "src": "medias/magie-oceans.webp",
+      "l": 2353,
+      "h": 1613,
+      "mini": "medias/magie-oceans-m.webp",
+      "alt": "",
+      "couleur": "#97b6d5"
+     },
+     {
+      "src": "medias/magie-lune.webp",
+      "l": 2353,
+      "h": 1613,
+      "mini": "medias/magie-lune-m.webp",
+      "alt": "",
+      "couleur": "#413e3d"
+     }
+    ],
+    "x1": 2.5,
+    "x2": 46,
+    "x3": 54,
+    "x4": 97.5,
+    "y1": 3.6,
+    "y2": 96.4
+   }
   },
   {
    "id": "j_fluxus",
@@ -1094,7 +1181,33 @@ window.PORTFOLIO = {
       }
      ]
     }
-   ]
+   ],
+   "volume": {
+    "objet": "cahier",
+    "dehors": {
+     "src": "medias/fluxus-1.webp",
+     "l": 2600,
+     "h": 1706,
+     "mini": "medias/fluxus-1-m.webp",
+     "alt": "",
+     "couleur": "#c3c1bd"
+    },
+    "images": [
+     {
+      "src": "medias/fluxus-2.webp",
+      "l": 2600,
+      "h": 1706,
+      "mini": "medias/fluxus-2-m.webp",
+      "alt": "",
+      "couleur": "#e3e5e4"
+     }
+    ],
+    "pages": "doubles",
+    "x1": 2.7,
+    "x4": 97.3,
+    "y1": 4.1,
+    "y2": 95.9
+   }
   },
   {
    "id": "j_francfort",
@@ -1200,7 +1313,25 @@ window.PORTFOLIO = {
       }
      ]
     }
-   ]
+   ],
+   "volume": {
+    "objet": "cahier",
+    "images": [
+     {
+      "src": "medias/francfort-final.webp",
+      "l": 2600,
+      "h": 1726,
+      "mini": "medias/francfort-final-m.webp",
+      "alt": "",
+      "couleur": "#d3d3b6"
+     }
+    ],
+    "pages": "doubles",
+    "x1": 2.6,
+    "x4": 97.4,
+    "y1": 3.9,
+    "y2": 96.1
+   }
   },
   {
    "id": "j_zelda",
@@ -1269,7 +1400,44 @@ window.PORTFOLIO = {
       "couleur": "#939c72"
      }
     }
-   ]
+   ],
+   "volume": {
+    "objet": "livre",
+    "images": [
+     {
+      "src": "medias/zelda-gamme-1.webp",
+      "l": 1240,
+      "h": 1753,
+      "mini": "medias/zelda-gamme-1-m.webp",
+      "alt": "",
+      "couleur": "#8a9366"
+     },
+     {
+      "src": "medias/zelda-gamme-2.webp",
+      "l": 1240,
+      "h": 1753,
+      "mini": "medias/zelda-gamme-2-m.webp",
+      "alt": "",
+      "couleur": "#726412"
+     },
+     {
+      "src": "medias/zelda-gamme-3.webp",
+      "l": 1240,
+      "h": 1753,
+      "mini": "medias/zelda-gamme-3-m.webp",
+      "alt": "",
+      "couleur": "#111e0d"
+     }
+    ],
+    "largeur": 210,
+    "epaisseur": 14,
+    "x1": 0,
+    "x2": 0,
+    "x3": 0,
+    "x4": 100,
+    "y1": 0,
+    "y2": 100
+   }
   },
   {
    "id": "j_becon",
@@ -1349,7 +1517,46 @@ window.PORTFOLIO = {
       }
      ]
     }
-   ]
+   ],
+   "volume": {
+    "objet": "cahier",
+    "images": [
+     {
+      "src": "medias/becon-1.webp",
+      "l": 1473,
+      "h": 2079,
+      "mini": "medias/becon-1-m.webp",
+      "alt": "",
+      "couleur": "#a4a1ae"
+     },
+     {
+      "src": "medias/becon-2.webp",
+      "l": 1473,
+      "h": 2079,
+      "mini": "medias/becon-2-m.webp",
+      "alt": "",
+      "couleur": "#e8e7e8"
+     },
+     {
+      "src": "medias/becon-3.webp",
+      "l": 1473,
+      "h": 2079,
+      "mini": "medias/becon-3-m.webp",
+      "alt": "",
+      "couleur": "#e9e9e9"
+     },
+     {
+      "src": "medias/becon-4.webp",
+      "l": 1473,
+      "h": 2079,
+      "mini": "medias/becon-4-m.webp",
+      "alt": "",
+      "couleur": "#f7f7f7"
+     }
+    ],
+    "pages": "simples",
+    "debut": "gauche"
+   }
   },
   {
    "id": "j_delcourt",

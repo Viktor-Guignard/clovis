@@ -542,10 +542,259 @@
     ouvrirVisionneuse(liste, depart, cadre);
   }
 
+  /* ───────── le volume : les projets en 3D ─────────
+     Le rendu a posé l'objet (rendu.js), la feuille de style ses faces. Ici :
+     le choix « À plat / En 3D », l'objet qui tourne sous le doigt, l'ombre de
+     ses faces, les pages qu'on tourne, l'accordéon qu'on plie. Sans ce script
+     l'objet reste lisible, immobile, de trois quarts. */
+
+  var LUMIERE = [0.24, -0.46, 0.855];           // d'où vient la lumière : un peu à droite, d'en haut, de face
+  var POSES = { livre: { rx: -9, ry: 26 }, cahier: { rx: -12, ry: 20 }, depliant: { rx: -13, ry: 18 } };   // les poses de repos (celles de la feuille de style)
+  var PLI = 58;                                 // l'angle de pli de l'accordéon au repos (celui de rendu.js)
+  var vue3d = { choix: '', poses: {} };         // le choix du visiteur ; la pose de chaque scène (l'éditeur redessine la page à chaque frappe)
+  try { vue3d.choix = sessionStorage.getItem('pf_vue') || ''; } catch (e) { }
+  var veille3d = null;                          // ne fait bouger que les scènes à l'écran
+
+  function armerVolume(scene) {
+    if (scene._pf3d) return;
+    scene._pf3d = true;
+    var type = scene.getAttribute('data-volume'), mini = scene.classList.contains('pf-volume--mini');
+    var POSE = POSES[type] || POSES.livre;
+    var cle = courant + '|' + $$('.pf-volume').indexOf(scene);
+    var m = vue3d.poses[cle] || null;
+    var decor = $('.pf-v-scene', scene), depliant = $('.pf-depliant', scene);
+    var commandes = scene.nextElementSibling && scene.nextElementSibling.classList.contains('pf-v-commandes') ? scene.nextElementSibling : null;
+    var e = {
+      rx: m ? m.rx : POSE.rx, ry: m ? m.ry : POSE.ry, vx: 0, vy: 0, cible: null,
+      pli: m && m.pli ? m.pli : PLI, pliCible: null,
+      saisi: null, aBouge: false, touche: !!m, visible: !veille3d, image: 0, depart: 0
+    };
+
+    /* l'ombre d'une face : sa normale, tournée comme l'objet, face à la lumière */
+    function ombre(x, y, z) {
+      var a = e.rx * Math.PI / 180, b = e.ry * Math.PI / 180;
+      var x1 = x * Math.cos(b) + z * Math.sin(b), z1 = -x * Math.sin(b) + z * Math.cos(b);
+      var y2 = y * Math.cos(a) - z1 * Math.sin(a), z2 = y * Math.sin(a) + z1 * Math.cos(a);
+      var i = Math.max(0, x1 * LUMIERE[0] + y2 * LUMIERE[1] + z2 * LUMIERE[2]);
+      return (0.36 * (1 - i)).toFixed(3);
+    }
+    function peindre() {
+      var s = scene.style;
+      s.setProperty('--rx', e.rx.toFixed(2) + 'deg'); s.setProperty('--ry', e.ry.toFixed(2) + 'deg');
+      s.setProperty('--o1', ombre(0, 0, 1)); s.setProperty('--o4', ombre(0, 0, -1));
+      if (type === 'livre') {
+        s.setProperty('--od', ombre(-1, 0, 0)); s.setProperty('--og', ombre(1, 0, 0));
+        s.setProperty('--ot', ombre(0, -1, 0)); s.setProperty('--oq', ombre(0, 1, 0));
+      }
+      if (depliant) {
+        var a = e.pli * Math.PI / 180, c = Math.cos(a), si = Math.sin(a);
+        s.setProperty('--op', ombre(si, 0, c)); s.setProperty('--oi', ombre(-si, 0, c));
+        depliant.style.setProperty('--phi', e.pli.toFixed(2) + 'deg');
+        depliant.style.setProperty('--cos', c.toFixed(4)); depliant.style.setProperty('--sin', si.toFixed(4));
+        /* plus il s'ouvre, plus il est long : la scène recule pour le garder entier */
+        decor.style.setProperty('--sl', PF.largeurDepliant($$('.pf-v-volet', depliant).length, e.pli).toFixed(1));
+      }
+    }
+    function retenir() { vue3d.poses[cle] = { rx: e.rx, ry: e.ry, pli: e.pli, tournes: tournes }; }
+
+    function image(t) {
+      e.image = 0;
+      var encore = false;
+      if (e.saisi) { /* le doigt commande : rien d'autre ne bouge */ }
+      else if (e.cible) {
+        e.rx += (e.cible.rx - e.rx) * 0.16; e.ry += (e.cible.ry - e.ry) * 0.16;
+        if (Math.abs(e.cible.rx - e.rx) + Math.abs(e.cible.ry - e.ry) < 0.08) { e.rx = e.cible.rx; e.ry = e.cible.ry; e.cible = null; retenir(); } else encore = true;
+      } else if (Math.abs(e.vx) + Math.abs(e.vy) > 0.03) {
+        e.ry += e.vy; e.rx = Math.max(-72, Math.min(72, e.rx + e.vx));
+        e.vx *= 0.9; e.vy *= 0.9; encore = true;
+        if (Math.abs(e.vx) + Math.abs(e.vy) <= 0.03) retenir();
+      } else if (!e.touche && !mini && !reduit && e.visible) {
+        /* au repos, tant qu'on n'y a pas touché : un léger balancement, pour dire que ça se manipule */
+        if (!e.depart) e.depart = t;
+        e.ry = POSE.ry + 10 * Math.sin((t - e.depart) / 2300); e.rx = POSE.rx + 2.5 * Math.sin((t - e.depart) / 3100);
+        encore = true;
+      }
+      if (e.pliCible !== null) {
+        e.pli += (e.pliCible - e.pli) * 0.1;
+        if (Math.abs(e.pliCible - e.pli) < 0.08) { e.pli = e.pliCible; e.pliCible = null; } else encore = true;
+      }
+      peindre();
+      if (encore) demander();
+    }
+    function demander() { if (!e.image) e.image = requestAnimationFrame(image); }
+
+    /* ── glisser pour tourner ── */
+    scene.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      e.saisi = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, rx: e.rx, ry: e.ry, bouge: false, dx: 0, dy: 0, px: ev.clientX, py: ev.clientY };
+      e.vx = e.vy = 0;
+    });
+    scene.addEventListener('pointermove', function (ev) {
+      var s = e.saisi;
+      if (s && ev.pointerId === s.id) {
+        var dx = ev.clientX - s.x, dy = ev.clientY - s.y;
+        if (!s.bouge && Math.abs(dx) + Math.abs(dy) > 6) {
+          s.bouge = true; e.touche = true; e.cible = null; scene.classList.add('pf-v-saisi');
+          try { scene.setPointerCapture(s.id); } catch (err) { }
+        }
+        if (s.bouge) {
+          e.ry = s.ry + dx * 0.42; e.rx = Math.max(-72, Math.min(72, s.rx - dy * 0.3));
+          s.dx = ev.clientX - s.px; s.dy = ev.clientY - s.py; s.px = ev.clientX; s.py = ev.clientY;
+          demander();
+        }
+      } else if (mini && !s && ev.pointerType === 'mouse') {
+        /* sur une carte de l'index : l'objet se tourne vers le pointeur */
+        var r = scene.getBoundingClientRect();
+        e.cible = { ry: ((ev.clientX - r.left) / r.width - 0.5) * 64, rx: -((ev.clientY - r.top) / r.height - 0.5) * 26 };
+        demander();
+      }
+    });
+    function lacher(ev) {
+      var s = e.saisi;
+      if (!s || (ev && ev.pointerId !== s.id)) return;
+      e.saisi = null; scene.classList.remove('pf-v-saisi');
+      try { scene.releasePointerCapture(s.id); } catch (err) { }
+      if (s.bouge) {
+        e.aBouge = true; setTimeout(function () { e.aBouge = false; }, 0);
+        if (ev && ev.type === 'pointerup' && !reduit) { e.vy = Math.max(-12, Math.min(12, s.dx * 0.42)); e.vx = Math.max(-6, Math.min(6, -s.dy * 0.3)); }
+        retenir(); demander();
+      }
+    }
+    scene.addEventListener('pointerup', lacher);
+    scene.addEventListener('pointercancel', lacher);
+    scene.addEventListener('pointerleave', function () { if (mini && !e.saisi) { e.cible = { rx: POSE.rx, ry: POSE.ry }; demander(); } });
+    /* un glissement n'est pas un clic : la carte ne s'ouvre pas, la page ne se tourne pas */
+    scene.addEventListener('click', function (ev) { if (e.aBouge) { ev.preventDefault(); ev.stopPropagation(); } }, true);
+    var lien = scene.closest('a');
+    if (lien) lien.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+
+    function viser(rx, ry) { e.touche = true; e.vx = e.vy = 0; e.cible = { rx: Math.max(-72, Math.min(72, rx)), ry: ry }; if (reduit) { e.rx = e.cible.rx; e.ry = e.cible.ry; } demander(); }
+    if (!mini) scene.addEventListener('keydown', function (ev) {
+      var c = e.cible || e, pas = { ArrowLeft: [0, -20], ArrowRight: [0, 20], ArrowUp: [10, 0], ArrowDown: [-10, 0] }[ev.key];
+      if (pas) { viser(c.rx + pas[0], c.ry + pas[1]); ev.preventDefault(); }
+      else if (ev.key === 'Home') { viser(POSE.rx, POSE.ry); ev.preventDefault(); }
+    });
+
+    /* ── le cahier : tourner les pages ── */
+    var feuillets = $$('.pf-v-feuillet', scene), centre = $('.pf-v-centre', scene);
+    var n = feuillets.length, tournes = Number(scene.getAttribute('data-tournes')) || 0;
+    var tMin = Number(scene.getAttribute('data-min')) || 0, tMax = scene.hasAttribute('data-max') ? Number(scene.getAttribute('data-max')) : n;
+    var enVol = {};                                   // feuillets gardés visibles le temps d'un passage
+    function ranger() {
+      feuillets.forEach(function (f, i) {
+        var tourne = i < tournes;
+        if (tourne) f.setAttribute('data-tourne', ''); else f.removeAttribute('data-tourne');
+        /* la pile : le feuillet du dessus est le dernier tourné à gauche, le premier à tourner à droite */
+        f.style.setProperty('--z', (-(tourne ? n - 1 - i : i) * 0.6).toFixed(1) + 'px');
+        f.classList.toggle('pf-v-cache', !(i === tournes - 1 || i === tournes || enVol[i]));
+      });
+      if (centre) centre.style.setProperty('--cx', tournes <= 0 ? -50 : (tournes >= n ? 50 : 0));
+      scene.setAttribute('data-tournes', tournes);
+      if (commandes) {
+        var etat = $('.pf-v-etat', commandes), av = $('[data-v="precedent"]', commandes), ap = $('[data-v="suivant"]', commandes);
+        if (etat) etat.textContent = PF.etatCahier(tournes, n);
+        if (av) av.disabled = tournes <= tMin;
+        if (ap) ap.disabled = tournes >= tMax;
+      }
+    }
+    function tourner(sens) {
+      var cible = tournes + sens;
+      if (!n || cible < tMin || cible > tMax) return;
+      /* le feuillet qui passe, et celui qu'il va recouvrir, restent visibles jusqu'à ce qu'il se pose */
+      var passe = sens > 0 ? tournes : tournes - 1, dessous = sens > 0 ? tournes - 1 : tournes;
+      enVol[passe] = (enVol[passe] || 0) + 1; enVol[dessous] = (enVol[dessous] || 0) + 1;
+      tournes = cible; e.touche = true;
+      ranger(); retenir();
+      setTimeout(function () { enVol[passe]--; enVol[dessous]--; if (scene.isConnected) ranger(); }, reduit ? 0 : 950);
+    }
+    if (n) {
+      if (m && m.tournes >= tMin && m.tournes <= tMax) tournes = m.tournes;
+      /* l'état retrouvé se pose sans animation */
+      scene.classList.add('pf-v-sans-transition'); ranger();
+      requestAnimationFrame(function () { requestAnimationFrame(function () { scene.classList.remove('pf-v-sans-transition'); }); });
+      if (!mini) scene.addEventListener('click', function (ev) {
+        if (ev.defaultPrevented) return;
+        var r = scene.getBoundingClientRect();
+        tourner(ev.clientX > r.left + r.width / 2 ? 1 : -1);
+      });
+    }
+
+    if (commandes) {
+      commandes.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('[data-v]') : null, v = b ? b.getAttribute('data-v') : '';
+        if (v === 'precedent') tourner(-1);
+        else if (v === 'suivant') tourner(1);
+        else if (v === 'retourner') { var c = e.cible || e; viser(POSE.rx, Math.round((c.ry - POSE.ry) / 180) * 180 + 180 + POSE.ry); }
+        else if (v === 'exemplaire') {
+          var k = Number(b.getAttribute('data-k'));
+          $$('.pf-livre', scene).forEach(function (l, i) { l.classList.toggle('pf-v-choisi', i === k); });
+          $$('[data-v="exemplaire"]', commandes).forEach(function (x, i) { x.setAttribute('aria-pressed', i === k ? 'true' : 'false'); });
+        }
+      });
+      var curseur = $('[data-v="pli"]', commandes);
+      if (curseur) {
+        curseur.value = Math.round((86 - e.pli) / 0.56);
+        curseur.addEventListener('input', function () { e.touche = true; e.pliCible = null; e.pli = 86 - 0.56 * Number(curseur.value); retenir(); demander(); });
+      }
+    }
+
+    /* ── le livre sans dos ou sans quatrième sur l'image : ses faces unies prennent
+          la couleur du bord de la première, côté dos ── */
+    $$('.pf-livre[data-uni]', scene).forEach(function (livre) {
+      var im = $('.pf-livre-1 img', livre), x = Number(livre.getAttribute('data-uni')) || 0;
+      if (!im) return;
+      var relever = function () {
+        try {
+          var c = doc.createElement('canvas'); c.width = 4; c.height = 16;
+          var g = c.getContext('2d'), w = im.naturalWidth, h = im.naturalHeight;
+          g.drawImage(im, Math.min(w - 2, x * w + w * 0.004), h * 0.15, Math.max(1, w * 0.012), h * 0.7, 0, 0, 4, 16);
+          var d = g.getImageData(0, 0, 4, 16).data, r = 0, v = 0, b = 0, k;
+          for (k = 0; k < d.length; k += 4) { r += d[k]; v += d[k + 1]; b += d[k + 2]; }
+          livre.style.setProperty('--v-uni', 'rgb(' + Math.round(r * 4 / d.length) + ',' + Math.round(v * 4 / d.length) + ',' + Math.round(b * 4 / d.length) + ')');
+        } catch (err) { /* fichier ouvert sans serveur : la couleur moyenne de l'image reste */ }
+      };
+      if (im.complete && im.naturalWidth) relever(); else im.addEventListener('load', relever, { once: true });
+    });
+
+    /* l'accordéon se déplie en arrivant */
+    if (depliant && !mini && !m) {
+      /* sur un écran étroit, il reste plus fermé : ses volets y gagnent en taille */
+      var repos = scene.clientWidth < 520 ? 74 : PLI;
+      if (reduit) e.pli = repos; else { e.pli = 84; e.pliCible = repos; }
+      if (curseur) curseur.value = Math.round((86 - repos) / 0.56);
+    }
+    if (veille3d) veille3d.observe(scene);
+    scene._pf3dVu = function (vu) { e.visible = vu; if (vu) demander(); };
+    nettoyages.push(function () { if (e.image) cancelAnimationFrame(e.image); e.image = 0; e.visible = false; });
+    peindre(); demander();
+  }
+
+  function monterVolumes() {
+    veille3d = 'IntersectionObserver' in window ? new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (en) { if (en.target._pf3dVu) en.target._pf3dVu(en.isIntersecting); });
+    }, { threshold: 0.05 }) : null;
+    if (veille3d) { var v = veille3d; nettoyages.push(function () { v.disconnect(); }); }
+    $$('[data-vues]').forEach(function (porte) {
+      var boutons = $$(':scope > .pf-largeur > .pf-vues .pf-vue', porte);
+      function choisir(v, retenir) {
+        var enVolume = v === 'volume';
+        porte.classList.toggle('pf-en-volume', enVolume); porte.setAttribute('data-vues', enVolume ? 'volume' : 'plat');
+        boutons.forEach(function (b) { b.setAttribute('aria-pressed', (b.getAttribute('data-vue') === 'volume') === enVolume ? 'true' : 'false'); });
+        if (retenir) { vue3d.choix = enVolume ? 'volume' : 'plat'; try { sessionStorage.setItem('pf_vue', vue3d.choix); } catch (e) { } }
+        if (enVolume) $$('.pf-volume', porte).forEach(armerVolume);
+      }
+      boutons.forEach(function (b) { b.addEventListener('click', function () { choisir(b.getAttribute('data-vue'), true); }); });
+      /* le visiteur a déjà choisi, sur cette page ou sur une autre : son choix prime sur celui de l'auteur */
+      choisir(vue3d.choix || porte.getAttribute('data-vues'), false);
+    });
+    /* un objet sans image de couverture : il est là d'emblée, sans choix */
+    $$('.pf-en-volume:not([data-vues]) .pf-volume').forEach(armerVolume);
+  }
+
   /* tout ce qui se (re)monte après un rendu */
   function monter(premiere) {
     poserClasses();
-    monterMenu(); monterNegatif(); monterDefiles(); monterFiltres(); monterVideos(); monterCourriels();
+    monterMenu(); monterNegatif(); monterDefiles(); monterFiltres(); monterVideos(); monterCourriels(); monterVolumes();
     monterDefilement(); monterCurseur();
     ajuster();
     if (premiere) ouverture(false); else marquerVu();

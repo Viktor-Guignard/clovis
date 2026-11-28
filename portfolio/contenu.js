@@ -181,7 +181,7 @@ window.PORTFOLIO = {
     {
      "id": "b_contact_accueil",
      "type": "contact",
-     "titre": "Un stage en fabrication&nbsp;?",
+     "titre": "Un stage en fabrication ?",
      "texte": "Je cherche un stage en entreprise, côté fabrication. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eÀ propos\u003c/a\u003e.",
      "courriel": true,
      "reseaux": true,

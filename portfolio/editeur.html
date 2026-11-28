@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Marbre — éditeur du portfolio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23161616'/%3E%3Cpath d='M7 23V9l9 9 9-9v14' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="moteur/polices.css">
+<link rel="stylesheet" href="marbre/marbre.css">
+</head>
+<body>
+<!-- Marbre : l'éditeur du portfolio. Version bêta.
+     Tout ce qui est modifié ici reste dans le navigateur (brouillon) jusqu'à « Publier ». -->
+<div id="marbre"><p style="padding:24px;font:14px system-ui,sans-serif">Ouverture de Marbre…</p></div>
+<noscript><p style="padding:24px;font:14px system-ui,sans-serif">Marbre a besoin de JavaScript pour fonctionner.</p></noscript>
+<script>
+/* Les scripts sont chargés dans l'ordre, avec un numéro de version : après une
+   mise à jour de l'éditeur, le navigateur ne ressert pas d'anciens fichiers.
+   contenu.js, lui, est toujours redemandé. */
+(function () {
+  var V = '0.1.0-a';
+  var fichiers = ['contenu.js?t=' + Date.now(), 'moteur/rendu.js', 'marbre/ui.js', 'marbre/depot.js', 'marbre/brouillon.js', 'marbre/images.js',
+    'marbre/noyau.js', 'marbre/champs.js', 'marbre/apercu.js', 'marbre/panneaux.js', 'marbre/publication.js', 'marbre/app.js'];
+  fichiers.forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = f + (f.indexOf('?') < 0 ? '?v=' + V : '');
+    s.async = false;                 /* exécutés dans l'ordre d'insertion */
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.1.0' };
+  var PF = { version: '0.2.0' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -380,7 +380,8 @@
     { cle: 'categories', type: 'mots', libelle: 'Catégories' },
     { cle: 'resume', type: 'long', libelle: 'Résumé', aide: 'Une à trois phrases : il sert aussi aux moteurs de recherche.', enPlace: true },
     { cle: 'couverture', type: 'image', libelle: 'Image de couverture' },
-    { cle: 'fiche', type: 'liste', libelle: 'Fiche technique', libelleLigne: 'libelle', champs: [
+    { cle: 'ficheTitre', type: 'texte', libelle: 'Titre de la fiche', aide: '« Fiche technique » pour un livre, « Repères » pour un compte rendu…' },
+    { cle: 'fiche', type: 'liste', libelle: 'Lignes de la fiche', libelleLigne: 'libelle', champs: [
       { cle: 'libelle', type: 'texte', libelle: 'Caractéristique' }, { cle: 'valeur', type: 'texte', libelle: 'Valeur' }] },
     { cle: 'adresse', type: 'adresse', libelle: 'Adresse de la page' },
     { cle: 'vedette', type: 'bascule', libelle: 'Projet vedette' },
@@ -516,7 +517,7 @@
     var prisesProjets = {};
     site.projets.forEach(function (j) {
       id(j, 'j');
-      completer(j, { titre: 'Projet', sousTitre: '', annee: '', categories: [], cadre: '', resume: '', couverture: null, fiche: [], masque: false, vedette: false });
+      completer(j, { titre: 'Projet', sousTitre: '', annee: '', categories: [], cadre: '', resume: '', couverture: null, ficheTitre: 'Fiche technique', fiche: [], masque: false, vedette: false });
       if (!Array.isArray(j.categories)) j.categories = [];
       if (!Array.isArray(j.fiche)) j.fiche = [];
       j.blocs = blocs(j.blocs);
@@ -658,12 +659,12 @@
     }
     var src = ctx.url(image.src);
     var srcset = image.mini ? ' srcset="' + attr(ctx.url(image.mini)) + ' ' + largeurMini(image) + 'w, ' + attr(src) + ' ' + (image.l || 1600) + 'w" sizes="' + attr(options.sizes || '100vw') + '"' : '';
-    var hate = ctx.premiereImage;
-    ctx.premiereImage = false;
+    var hate = !options.discrete && ctx.premiereImage;
+    if (!options.discrete) ctx.premiereImage = false;
     return '<img class="pf-img' + (options.classe ? ' ' + options.classe : '') + '" src="' + attr(src) + '"' + srcset
       + (image.l && image.h ? ' width="' + image.l + '" height="' + image.h + '"' : '')
       + ' alt="' + attr(options.alt !== undefined ? options.alt : (image.alt || '')) + '"'
-      + (hate ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"'
+      + (options.discrete ? ' fetchpriority="low"' : (hate ? ' fetchpriority="high"' : ' loading="lazy"')) + ' decoding="async"'
       + (image.couleur ? ' style="background-color:' + attr(couleurSure(image.couleur, '#eeeeee')) + '"' : '')
       + (options.adresse ? ctx.mi(options.adresse) : '') + '>';
   }
@@ -699,7 +700,7 @@
     titre: 'M4 6h16M4 12h10M4 18h7', texte: 'M4 6h16M4 10h16M4 14h16M4 18h10', image: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5',
     galerie: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z', duo: 'M4 5h7v14H4zM14 7h6M14 11h6M14 15h4',
     citation: 'M6 8h5v5H7l-1 4M14 8h5v5h-4l-1 4', fiche: 'M4 6h6M14 6h6M4 12h6M14 12h6M4 18h6M14 18h6',
-    parcours: 'M7 4v16M7 7h11M7 12h9M7 17h11', liste: 'M5 7h2M10 7h9M5 12h2M10 12h9M5 17h2M10 17h9',
+    parcours: 'M7 4v16M7 7h11M7 12h9M7 17h11', tableau: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', liste: 'M5 7h2M10 7h9M5 12h2M10 12h9M5 17h2M10 17h9',
     projets: 'M4 6h12M18 6h2M4 12h9M18 12h2M4 18h11M18 18h2', contact: 'M4 6h16v12H4zM4 7l8 6 8-6',
     bouton: 'M5 9h14v6H5zM9 12h6', document: 'M7 4h7l4 4v12H7zM14 4v4h4', video: 'M4 6h16v12H4zM10 9l5 3-5 3z',
     bandeau: 'M3 9h18v6H3zM7 12h3M13 12h4', separateur: 'M4 12h16', code: 'M9 7l-5 5 5 5M15 7l5 5-5 5'
@@ -887,6 +888,36 @@
     }
   };
 
+  var COLONNES = ['c1', 'c2', 'c3', 'c4', 'c5'];
+  BLOCS.tableau = {
+    nom: 'Tableau', groupe: 'Décrire', description: 'Un tableau de synthèse : des colonnes, une ligne par entrée.',
+    champs: [
+      { cle: 'titre', type: 'texte', libelle: 'Titre', enPlace: true },
+      { cle: 'colonnes', type: 'mots', libelle: 'Colonnes', aide: 'Cinq au plus.' },
+      { cle: 'lignes', type: 'liste', libelle: 'Lignes', libelleLigne: 'c1', champs: COLONNES.map(function (c, i) { return { cle: c, type: 'long', libelle: 'Colonne ' + (i + 1), lignes: 2 }; }) },
+      FOND
+    ],
+    defaut: function () { return { titre: 'Tableau de synthèse', colonnes: ['Expérience', 'Structure', 'Période', 'Missions'], lignes: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }] }; },
+    rendre: function (b, ctx) {
+      var cols = (b.colonnes || []).slice(0, 5);
+      if (!cols.length && !ctx.edition) return '';
+      var h = ouvrir(ctx, b) + '<div class="pf-largeur">' + champ(ctx, 'h2', 'pf-intertitre', B(b, 'titre'), b.titre, 'texte', 'Titre du tableau')
+        + '<table class="pf-tableau pf-tableau--' + cols.length + '"><thead><tr>';
+      cols.forEach(function (c, i) { h += '<th scope="col"' + ctx.m(B(b, 'colonnes.' + i), 'texte', 'Colonne') + '>' + ctx.t(c) + '</th>'; });
+      h += '</tr></thead><tbody>';
+      (b.lignes || []).forEach(function (l, n) {
+        if (!l) return;
+        h += '<tr>';
+        cols.forEach(function (c, i) {
+          /* sur téléphone le tableau s'empile : chaque cellule rappelle le nom de sa colonne */
+          h += '<' + (i === 0 ? 'th scope="row"' : 'td') + ' data-colonne="' + attr(c) + '"' + ctx.m(B(b, 'lignes.' + n + '.' + COLONNES[i]), 'texte', c) + '>' + ctx.t(l[COLONNES[i]] || '') + '</' + (i === 0 ? 'th' : 'td') + '>';
+        });
+        h += '</tr>';
+      });
+      return h + '</tbody></table></div></section>';
+    }
+  };
+
   BLOCS.parcours = {
     nom: 'Parcours', groupe: 'Décrire', description: 'Formation, expériences : une chronologie.',
     champs: [
@@ -942,7 +973,7 @@
     champs: [
       { cle: 'variante', type: 'choix', libelle: 'Forme', options: [['sommaire', 'Sommaire (titres, points de conduite, folios)'], ['grille', 'Grille de couvertures'], ['chemin', 'Chemin de fer (toutes les pages en vignettes)']] },
       { cle: 'titre', type: 'texte', libelle: 'Titre', enPlace: true },
-      { cle: 'categorie', type: 'texte', libelle: 'Une seule catégorie', aide: 'Laisse vide pour tout montrer.' },
+      { cle: 'categorie', type: 'texte', libelle: 'Seulement ces catégories', aide: 'Laisse vide pour tout montrer. Plusieurs catégories : sépare-les par des virgules.' },
       { cle: 'vedettes', type: 'bascule', libelle: 'Seulement les projets vedettes' },
       { cle: 'limite', type: 'nombre', libelle: 'Nombre maximum', min: 0, max: 60, pas: 1, aide: '0 = tous.' },
       FOND
@@ -950,9 +981,10 @@
     defaut: function () { return { variante: 'sommaire', titre: 'Sommaire', categorie: '', vedettes: false, limite: 0 }; },
     rendre: function (b, ctx) {
       var site = ctx.site;
+      var voulues = String(b.categorie || '').split(',').map(function (c) { return c.trim(); }).filter(Boolean);
       var liste = projetsVisibles(site).filter(function (j) {
         if (b.vedettes && !j.vedette) return false;
-        if (b.categorie && j.categories.indexOf(b.categorie) < 0) return false;
+        if (voulues.length && !j.categories.some(function (c) { return voulues.indexOf(c) >= 0; })) return false;
         return true;
       });
       if (Number(b.limite) > 0) liste = liste.slice(0, Number(b.limite));
@@ -963,7 +995,7 @@
       /* les filtres : fabriqués à partir des catégories réellement présentes */
       var cats = [];
       liste.forEach(function (j) { j.categories.forEach(function (c) { if (c && cats.indexOf(c) < 0) cats.push(c); }); });
-      if (site.automatismes.filtres && cats.length > 1 && v !== 'chemin' && !b.categorie) {
+      if (site.automatismes.filtres && cats.length > 1 && v !== 'chemin' && voulues.length !== 1) {
         h += '<div class="pf-filtres" role="group" aria-label="Filtrer les projets"><button type="button" class="pf-filtre" data-filtre="" aria-pressed="true">Tout</button>';
         cats.forEach(function (c) { h += '<button type="button" class="pf-filtre" data-filtre="' + attr(c) + '" aria-pressed="false">' + ctx.t(c) + '</button>'; });
         h += '</div>';
@@ -977,7 +1009,7 @@
         h += '<ul class="pf-cartes">';
         liste.forEach(function (j) {
           h += '<li class="pf-carte"' + cat(j) + '><a href="projets/' + attr(j.adresse) + '/">'
-            + '<span class="pf-carte-image pf-cadre">' + (img(ctx, j.couverture, { sizes: '(min-width: 900px) 33vw, (min-width: 560px) 50vw, 100vw', alt: '' }) || '<span class="pf-carte-sans"></span>') + '</span>'
+            + '<span class="pf-carte-image pf-cadre">' + (img(ctx, j.couverture, { sizes: '(min-width: 900px) 33vw, (min-width: 560px) 50vw, 100vw', alt: '' }) || '<span class="pf-carte-sans" aria-hidden="true">' + ctx.t(j.categories[0] || j.titre) + '</span>') + '</span>'
             + '<span class="pf-carte-titre">' + ctx.t(j.titre) + '</span>'
             + '<span class="pf-carte-meta">' + ctx.t(metaProjet(j)) + '</span></a></li>';
         });
@@ -1000,7 +1032,7 @@
         liste.forEach(function (j) {
           var f = folio(j);
           h += '<li' + cat(j) + '><a class="pf-sommaire-ligne" href="projets/' + attr(j.adresse) + '/">'
-            + '<span class="pf-sommaire-vignette">' + img(ctx, j.couverture ? { src: j.couverture.mini || j.couverture.src, l: j.couverture.l, h: j.couverture.h, couleur: j.couverture.couleur } : null, { alt: '' }) + '</span>'
+            + '<span class="pf-sommaire-vignette">' + img(ctx, j.couverture ? { src: j.couverture.mini || j.couverture.src, l: j.couverture.l, h: j.couverture.h, couleur: j.couverture.couleur } : null, { alt: '', discrete: true }) + '</span>'
             + '<span class="pf-sommaire-titre">' + ctx.t(j.titre) + '</span>'
             + '<span class="pf-sommaire-conduite" aria-hidden="true"></span>'
             + '<span class="pf-sommaire-meta">' + ctx.t(metaProjet(j)) + '</span>'
@@ -1264,7 +1296,7 @@
     if (j.resume || fiche || ctx.edition) {
       h += '<div class="pf-bloc pf-projet-intro"><div class="pf-largeur pf-projet-intro-grille">'
         + champ(ctx, 'p', 'pf-resume', P + 'resume', j.resume, 'texte', 'Le résumé du projet, en une à trois phrases')
-        + (fiche ? '<div class="pf-projet-fiche"><h2 class="pf-intertitre">Fiche technique</h2>' + fiche + '</div>' : '')
+        + (fiche ? '<div class="pf-projet-fiche">' + champ(ctx, 'h2', 'pf-intertitre', P + 'ficheTitre', j.ficheTitre || 'Fiche technique', 'texte', 'Titre de la fiche') + fiche + '</div>' : '')
         + '</div></div>';
     }
 

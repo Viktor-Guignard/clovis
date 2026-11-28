@@ -7,7 +7,44 @@ window.PORTFOLIO = {
  "meta": {
   "epreuve": 1,
   "tireLe": "2026-11-28T18:30:00.000Z",
-  "par": "Claude"
+  "par": "Claude",
+  "relire": [
+   "bloc:b_titre.texte",
+   "bloc:b_contact_accueil.texte",
+   "bloc:b_projets_titre.texte",
+   "bloc:b_rdv_titre.texte",
+   "bloc:b_ap_titre.texte",
+   "bloc:b_ap_portrait.html",
+   "bloc:b_ap_chaine.legende",
+   "bloc:b_ap_contact.texte",
+   "projet:j_contrechamp.resume",
+   "projet:j_contrechamp.sousTitre",
+   "bloc:b_cc_texte.html",
+   "bloc:b_cc_table.legende",
+   "projet:j_abecedaire.resume",
+   "projet:j_abecedaire.sousTitre",
+   "bloc:b_abc_texte.html",
+   "projet:j_magie.resume",
+   "projet:j_magie.sousTitre",
+   "bloc:b_mg_texte.html",
+   "projet:j_fluxus.resume",
+   "projet:j_fluxus.sousTitre",
+   "projet:j_francfort.resume",
+   "projet:j_francfort.sousTitre",
+   "projet:j_zelda.resume",
+   "projet:j_zelda.sousTitre",
+   "bloc:b_zd_duo.html",
+   "bloc:b_zd_couv.legende",
+   "projet:j_becon.resume",
+   "projet:j_becon.sousTitre",
+   "projet:j_delcourt.resume",
+   "projet:j_delcourt.sousTitre",
+   "bloc:b_dc_texte.html",
+   "projet:j_montreuil.sousTitre",
+   "projet:j_editis.sousTitre",
+   "projet:j_bessard.sousTitre",
+   "pied.colophon"
+  ]
  },
  "publication": {
   "depot": "Viktor-Guignard/clovis",
@@ -27,10 +64,10 @@ window.PORTFOLIO = {
  "identite": {
   "prenom": "Clovis",
   "nom": "Guignard",
-  "courriel": "",
+  "courriel": "clovis.guignard@gmail.com",
   "ville": "Paris",
   "reseaux": [],
-  "cv": ""
+  "cv": "medias/cv-clovis-guignard.pdf"
  },
  "apparence": {
   "papier": "#ffffff",
@@ -137,6 +174,12 @@ window.PORTFOLIO = {
    "libelle": ""
   },
   {
+   "id": "m_rdv",
+   "type": "page",
+   "cible": "p_rdv",
+   "libelle": ""
+  },
+  {
    "id": "m_apropos",
    "type": "page",
    "cible": "p_apropos",
@@ -158,6 +201,48 @@ window.PORTFOLIO = {
      "surtitre": "Portfolio",
      "titre": "Clovis\u003cbr\u003eGuignard",
      "texte": "Étudiant en BTS Édition à l’École Estienne, à Paris. Je fabrique des livres : je les conçois, je les mets en page, et je veille à ce qu’ils sortent de presse comme prévu."
+    },
+    {
+     "id": "b_bref",
+     "type": "fiche",
+     "titre": "En bref",
+     "fond": "",
+     "masque": false,
+     "lignes": [
+      {
+       "libelle": "Formation",
+       "valeur": "BTS Édition, École Estienne, Paris — 2025 à 2027"
+      },
+      {
+       "libelle": "Stage",
+       "valeur": "Service fabrication, Groupe Delcourt — mai à juillet 2026"
+      },
+      {
+       "libelle": "Projet professionnel",
+       "valeur": "Contre-champ, essai illustré de 208 pages"
+      },
+      {
+       "libelle": "Langues",
+       "valeur": "Français, polonais, anglais, espagnol"
+      },
+      {
+       "libelle": "Je cherche",
+       "valeur": "Un stage en fabrication"
+      }
+     ]
+    },
+    {
+     "id": "b_bref_cv",
+     "type": "bouton",
+     "libelle": "Lire le CV complet",
+     "lien": {
+      "type": "page",
+      "cible": "p_apropos"
+     },
+     "style": "contour",
+     "alignement": "gauche",
+     "fond": "",
+     "masque": false
     },
     {
      "id": "b_sommaire",
@@ -182,7 +267,7 @@ window.PORTFOLIO = {
      "id": "b_contact_accueil",
      "type": "contact",
      "titre": "Un stage en fabrication ?",
-     "texte": "Je cherche un stage en entreprise, côté fabrication. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eÀ propos\u003c/a\u003e.",
+     "texte": "Je cherche un stage en entreprise, côté fabrication. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eCV\u003c/a\u003e.",
      "courriel": true,
      "reseaux": true,
      "cv": true
@@ -209,17 +294,47 @@ window.PORTFOLIO = {
      "type": "projets",
      "variante": "grille",
      "titre": "",
-     "categorie": "",
+     "categorie": "Projet éditorial, Mise en page, Couverture, Stage",
      "vedettes": false,
      "limite": 0
     }
    ]
   },
   {
+   "id": "p_rdv",
+   "titre": "Rendez-vous",
+   "adresse": "rendez-vous",
+   "description": "Salons et conférences : les comptes rendus de Clovis Guignard.",
+   "masquee": false,
+   "blocs": [
+    {
+     "id": "b_rdv_titre",
+     "type": "titre",
+     "variante": "page",
+     "surtitre": "",
+     "titre": "Rendez-vous",
+     "texte": "Les salons et les conférences des deux années : ce que j’y ai vu, ce que j’en retiens.",
+     "fond": "",
+     "masque": false
+    },
+    {
+     "id": "b_rdv_liste",
+     "type": "projets",
+     "variante": "sommaire",
+     "titre": "",
+     "categorie": "Rendez-vous",
+     "vedettes": false,
+     "limite": 0,
+     "fond": "",
+     "masque": false
+    }
+   ]
+  },
+  {
    "id": "p_apropos",
-   "titre": "À propos",
-   "adresse": "a-propos",
-   "description": "Le parcours de Clovis Guignard : BTS Édition à l’École Estienne, stage au service fabrication du Groupe Delcourt.",
+   "titre": "CV",
+   "adresse": "cv",
+   "description": "Le CV de Clovis Guignard : BTS Édition à l’École Estienne, stage au service fabrication du Groupe Delcourt, tableau de synthèse des expériences.",
    "masquee": false,
    "blocs": [
     {
@@ -227,21 +342,88 @@ window.PORTFOLIO = {
      "type": "titre",
      "variante": "page",
      "surtitre": "",
-     "titre": "À propos",
+     "titre": "CV",
      "texte": "Étudiant en BTS Édition à l’École Estienne, je m’oriente vers la fabrication : le moment où un fichier devient un objet."
     },
     {
-     "id": "b_ap_texte",
-     "type": "texte",
-     "corps": "chapo",
-     "colonnes": 1,
-     "largeur": "normale",
+     "id": "b_ap_portrait",
+     "type": "duo",
+     "cote": "droite",
+     "proportion": "tiers",
+     "presentation": "nue",
+     "fond": "",
+     "masque": false,
+     "image": {
+      "src": "medias/portrait-clovis-guignard.webp",
+      "l": 347,
+      "h": 347,
+      "mini": "",
+      "alt": "Portrait de Clovis Guignard.",
+      "couleur": "#3f3531"
+     },
      "html": "\u003cp\u003ePassionné par l’univers du livre et de l’édition, je veux acquérir les compétences nécessaires pour contribuer à la conception et à la diffusion des ouvrages.\u003c/p\u003e\u003cp\u003eJe pratique le kung-fu depuis l’enfance — ceinture noire, médaillé aux championnats de France. C’est de là que vient mon projet professionnel, \u003ca href=\"projet:j_contrechamp\"\u003eContre-champ\u003c/a\u003e : le combat connu de l’intérieur, regardé avec un œil de graphiste.\u003c/p\u003e"
+    },
+    {
+     "id": "b_cv_synthese",
+     "type": "tableau",
+     "titre": "Tableau de synthèse des expériences",
+     "fond": "",
+     "masque": false,
+     "colonnes": [
+      "Expérience",
+      "Structure",
+      "Période",
+      "Ce que j’y ai fait"
+     ],
+     "lignes": [
+      {
+       "c1": "Stage au service fabrication",
+       "c2": "Groupe Delcourt, Paris",
+       "c3": "Du 4 mai au 7 juillet 2026",
+       "c4": "Devis et bons de commande, vérification d’épreuves et de bonnes feuilles, réassorts et calculs de réimpression.",
+       "c5": ""
+      },
+      {
+       "c1": "Projet professionnel : Contre-champ",
+       "c2": "École Estienne, BTS Édition",
+       "c3": "2026 — 2027",
+       "c4": "Conception d’un essai illustré de 208 pages : étude de marché, concept éditorial, descriptif technique, économie du projet.",
+       "c5": ""
+      },
+      {
+       "c1": "Salon du livre et de la presse jeunesse",
+       "c2": "Montreuil",
+       "c3": "Du 26 novembre au 1er décembre 2025",
+       "c4": "Visite et compte rendu.",
+       "c5": ""
+      },
+      {
+       "c1": "Conférences professionnelles",
+       "c2": "École Estienne",
+       "c3": "Première année",
+       "c4": "Editis et l’empreinte carbone ; l’édition indépendante, avec Olivier Bessard-Banquy.",
+       "c5": ""
+      },
+      {
+       "c1": "Stage de troisième",
+       "c2": "Groupe Delcourt",
+       "c3": "",
+       "c4": "Découverte des métiers de l’édition et de la chaîne du livre.",
+       "c5": ""
+      },
+      {
+       "c1": "Babysitting",
+       "c2": "",
+       "c3": "Expériences régulières",
+       "c4": "Autonomie et sens des responsabilités.",
+       "c5": ""
+      }
+     ]
     },
     {
      "id": "b_ap_parcours",
      "type": "parcours",
-     "titre": "Parcours",
+     "titre": "Formation et expériences",
      "etapes": [
       {
        "periode": "2025 — 2027",
@@ -348,6 +530,45 @@ window.PORTFOLIO = {
      "reseaux": true,
      "cv": true,
      "fond": "teinte"
+    }
+   ]
+  },
+  {
+   "id": "p_attestations",
+   "titre": "Attestations",
+   "adresse": "attestations",
+   "description": "",
+   "masquee": true,
+   "blocs": [
+    {
+     "id": "b_att_titre",
+     "type": "titre",
+     "variante": "page",
+     "surtitre": "",
+     "titre": "Attestations",
+     "texte": "Attestations de stage et de participation.",
+     "fond": "",
+     "masque": false
+    },
+    {
+     "id": "b_att_stage",
+     "type": "document",
+     "titre": "Attestation de stage — Groupe Delcourt",
+     "texte": "",
+     "fichier": "",
+     "apercu": null,
+     "fond": "",
+     "masque": false
+    },
+    {
+     "id": "b_att_salon",
+     "type": "document",
+     "titre": "Attestation de participation",
+     "texte": "",
+     "fichier": "",
+     "apercu": null,
+     "fond": "",
+     "masque": false
     }
    ]
   }
@@ -1265,6 +1486,132 @@ window.PORTFOLIO = {
      ]
     }
    ]
+  },
+  {
+   "id": "j_montreuil",
+   "titre": "Salon de Montreuil",
+   "adresse": "salon-de-montreuil",
+   "sousTitre": "Le Salon du livre et de la presse jeunesse en Seine-Saint-Denis",
+   "annee": "2025",
+   "categories": [
+    "Rendez-vous"
+   ],
+   "cadre": "Compte rendu de visite, première année",
+   "resume": "",
+   "couverture": null,
+   "fiche": [
+    {
+     "libelle": "Lieu",
+     "valeur": "Montreuil"
+    },
+    {
+     "libelle": "Dates",
+     "valeur": "Du 26 novembre au 1er décembre 2025"
+    },
+    {
+     "libelle": "Nature",
+     "valeur": "Compte rendu de visite"
+    }
+   ],
+   "masque": false,
+   "vedette": false,
+   "blocs": [
+    {
+     "id": "b_montreuil_texte",
+     "type": "texte",
+     "html": "\u003ch3\u003ePrésentation du salon\u003c/h3\u003e\u003cp\u003eLe Salon du livre et de la presse jeunesse de Montreuil est un événement annuel majeur consacré à la littérature jeunesse. Il rassemble de nombreux éditeurs, auteurs, illustrateurs et professionnels du livre. Ce salon permet de découvrir des nouveautés éditoriales, d’assister à des rencontres, des conférences, des dédicaces, ainsi que de mieux comprendre les métiers liés au monde de l’édition. Il s’adresse aussi bien aux enfants qu’aux adolescents et aux adultes, notamment aux étudiants intéressés par les domaines du graphisme, de l’illustration, de l’édition ou de la communication visuelle.\u003c/p\u003e\u003ch3\u003eCe que j’ai vu lors du salon\u003c/h3\u003e\u003cp\u003eLors de ma visite, j’ai pu observer une grande diversité de stands d’éditeurs, allant des grandes maisons d’édition aux éditeurs indépendants. Beaucoup de livres illustrés, bandes dessinées, mangas, albums jeunesse et romans étaient exposés. J’ai également vu des expositions mettant en avant le travail graphique et artistique autour du livre.\u003c/p\u003e\u003ch3\u003eCe que j’en ai retiré\u003c/h3\u003e\u003cp\u003eCette visite m’a permis de mieux comprendre l’importance du livre jeunesse dans le paysage culturel et éditorial. J’ai réalisé que le travail graphique est central dans ce domaine, que ce soit dans le choix des couleurs, de la typographie, de la mise en page ou du style d’illustration. Le salon m’a aussi permis de découvrir la variété des métiers du livre et de mieux visualiser les débouchés possibles dans ce secteur. C’était enrichissant de voir comment chaque éditeur développe une identité visuelle propre.\u003c/p\u003e\u003ch3\u003eCe qui m’a particulièrement intéressé\u003c/h3\u003e\u003cp\u003eCe qui m’a le plus marqué est la créativité présente dans les illustrations et les concepts graphiques. Certains livres proposaient des styles très originaux et des mises en page innovantes, ce qui montre que le livre jeunesse est un espace de grande liberté artistique. Les stands consacrés à la bande dessinée et au manga ont particulièrement retenu mon attention, notamment par la qualité des dessins et la diversité des univers proposés. Cela m’a donné envie d’approfondir mes connaissances dans ce domaine et de m’intéresser davantage à la conception graphique des livres.\u003c/p\u003e\u003ch3\u003eConclusion\u003c/h3\u003e\u003cp\u003eLe Salon du livre de Montreuil a été une expérience très enrichissante. Il m’a permis de découvrir de nouveaux ouvrages, d’approfondir ma compréhension du monde de l’édition et de confirmer mon intérêt pour les domaines artistiques et graphiques liés au livre. Cette visite a été à la fois culturelle et inspirante.\u003c/p\u003e",
+     "corps": "courant",
+     "colonnes": 1,
+     "largeur": "normale",
+     "fond": "",
+     "masque": false
+    }
+   ],
+   "ficheTitre": "Repères"
+  },
+  {
+   "id": "j_editis",
+   "titre": "Editis et l’empreinte carbone",
+   "adresse": "editis-et-l-empreinte-carbone",
+   "sousTitre": "Mesurer ce que pèse un livre",
+   "annee": "2026",
+   "categories": [
+    "Rendez-vous"
+   ],
+   "cadre": "Compte rendu de conférence, première année",
+   "resume": "",
+   "couverture": null,
+   "fiche": [
+    {
+     "libelle": "Intervenant",
+     "valeur": "Groupe Editis"
+    },
+    {
+     "libelle": "Sujet",
+     "valeur": "La démarche RSE et le bilan carbone d’un groupe d’édition"
+    },
+    {
+     "libelle": "Nature",
+     "valeur": "Compte rendu de conférence"
+    }
+   ],
+   "masque": false,
+   "vedette": false,
+   "blocs": [
+    {
+     "id": "b_editis_texte",
+     "type": "texte",
+     "html": "\u003cp\u003eLa conférence présentait le groupe Editis et sa manière d’intégrer les enjeux environnementaux dans le secteur de l’édition. Editis est un acteur important avec plusieurs dizaines de maisons d’édition, des milliers de collaborateurs et une production très importante de livres chaque année, ce qui implique forcément un impact environnemental significatif.\u003c/p\u003e\u003cp\u003eLe groupe est organisé autour de plusieurs activités complémentaires : l’édition, la diffusion et la distribution. Il couvre une grande diversité de segments, que ce soit le grand public ou l’éducation, et s’appuie sur de nombreuses maisons connues. Son fonctionnement repose aussi sur une organisation interne où la RSE occupe une place transversale, en lien avec différents services comme les ressources humaines, la communication ou encore les services généraux.\u003c/p\u003e\u003cp\u003eLa démarche RSE d’Editis s’est structurée récemment, en lien avec l’évolution des attentes sociétales. Elle repose sur trois grands axes : l’environnement, l’humain et les métiers. Cela se traduit par des actions concrètes, comme la réduction de l’empreinte environnementale, l’amélioration de l’accès à la lecture ou encore la sensibilisation des collaborateurs aux enjeux actuels.\u003c/p\u003e\u003cp\u003eUne grande partie de la conférence était consacrée au bilan carbone, qui permet de mesurer les émissions de gaz à effet de serre sur l’ensemble des activités. Cet outil sert à comprendre d’où viennent les émissions et à orienter les actions à mettre en place. Il prend en compte toute la chaîne de valeur, et pas seulement les activités directes de l’entreprise.\u003c/p\u003e\u003cp\u003eIl a été expliqué que la majorité des émissions provient des activités indirectes, notamment liées à la production des livres. La fabrication, en particulier le papier et l’impression, représente la part la plus importante, ce qui montre que l’impact environnemental est surtout lié aux choix de production.\u003c/p\u003e\u003cp\u003eLa réalisation d’un bilan carbone demande un travail conséquent, avec la collecte de nombreuses données et la mobilisation de plusieurs équipes sur plusieurs mois. Ce diagnostic permet ensuite de définir une stratégie de réduction et de suivre les progrès dans le temps.\u003c/p\u003e\u003cp\u003eEnfin, la conférence a montré que ces démarches s’inscrivent aussi dans un cadre réglementaire, avec des obligations pour les entreprises et une nécessité de communiquer sur leurs engagements climatiques.\u003c/p\u003e\u003cp\u003eEn conclusion, cette conférence met en évidence que le secteur de l’édition est fortement concerné par les enjeux environnementaux et que des outils comme le bilan carbone sont essentiels pour mieux comprendre son impact et engager des actions concrètes.\u003c/p\u003e",
+     "corps": "courant",
+     "colonnes": 1,
+     "largeur": "normale",
+     "fond": "",
+     "masque": false
+    }
+   ],
+   "ficheTitre": "Repères"
+  },
+  {
+   "id": "j_bessard",
+   "titre": "L’édition indépendante",
+   "adresse": "l-edition-independante",
+   "sousTitre": "Une conférence d’Olivier Bessard-Banquy",
+   "annee": "2026",
+   "categories": [
+    "Rendez-vous"
+   ],
+   "cadre": "Compte rendu de conférence, première année",
+   "resume": "",
+   "couverture": null,
+   "fiche": [
+    {
+     "libelle": "Intervenant",
+     "valeur": "Olivier Bessard-Banquy, universitaire et spécialiste de l’édition contemporaine"
+    },
+    {
+     "libelle": "Sujet",
+     "valeur": "Les petits éditeurs et la bibliodiversité"
+    },
+    {
+     "libelle": "Nature",
+     "valeur": "Compte rendu de conférence"
+    }
+   ],
+   "masque": false,
+   "vedette": false,
+   "blocs": [
+    {
+     "id": "b_bessard_texte",
+     "type": "texte",
+     "html": "\u003cp\u003eOlivier Bessard-Banquy est un universitaire, critique littéraire et spécialiste de l’édition contemporaine. Il s’intéresse particulièrement aux petites maisons d’édition, à leur rôle culturel et à leur place dans un paysage éditorial largement dominé par les grands groupes. Lors de cette conférence, il est venu présenter son travail et ses réflexions sur la diversité éditoriale, à l’indépendance des éditeurs et aux enjeux actuels du monde du livre.\u003c/p\u003e\u003ch3\u003eLe livre et les grands axes abordés\u003c/h3\u003e\u003cp\u003eLa conférence s’est inscrite dans le prolongement de ses recherches sur l’édition indépendante et la bibliodiversité. Olivier Bessard-Banquy a notamment évoqué Toussaint l’Ouverture, figure historique et symbolique, en lien avec la manière dont certains éditeurs redonnent vie à des textes, des figures ou des voix parfois marginalisées.\u003c/p\u003e\u003cp\u003eUn des axes centraux de son intervention a concerné la coexistence entre grandes maisons d’édition et petits éditeurs littéraires. Il a cité des institutions majeures comme la Bibliothèque de la Pléiade, symbole d’un patrimoine littéraire canonisé, mais aussi de nombreuses maisons indépendantes telles que Gallimard, Denoël, Tristram, ou encore Sabine Wespieser.\u003c/p\u003e\u003cp\u003eIl a également mentionné des collections et maisons plus confidentielles comme Sagittaire, Sirène ou Scorpion, ainsi que des figures éditoriales marquantes comme Jean-Jacques Pauvert, connu pour son audace éditoriale et son engagement en faveur de textes longtemps censurés.\u003c/p\u003e\u003ch3\u003eCe que j’ai retenu de la conférence\u003c/h3\u003e\u003cp\u003eCe qui est fortement ressorti de cette conférence, a été l’idée que les petits éditeurs ont joué un rôle essentiel dans la vitalité littéraire. Contrairement aux grandes maisons, souvent soumises à des impératifs économiques forts, les éditeurs indépendants ont pris davantage de risques, ont défendu des textes singuliers et ont accompagné les auteurs sur le long terme.\u003c/p\u003e\u003cp\u003eJ’ai également retenu l’importance de la bibliodiversité, c’est-à-dire la nécessité de préserver une pluralité de voix, de styles et de formes littéraires. Olivier Bessard-Banquy a montré que sans ces éditeurs indépendants, de nombreux textes n’auraient tout simplement pas existé dans l’espace public.\u003c/p\u003e\u003cp\u003eEnfin, la conférence a mis en lumière le travail souvent invisible de l’éditeur : sélection des manuscrits, accompagnement des auteurs, choix esthétiques et engagement personnel. Cela a donné une vision plus humaine et plus engagée du monde de l’édition, loin d’une logique uniquement commerciale.\u003c/p\u003e\u003ch3\u003eConclusion\u003c/h3\u003e\u003cp\u003eCette conférence m’a permis de mieux comprendre les enjeux du secteur éditorial et de mesurer l’importance des petites maisons d’édition dans la transmission de la littérature. Elle a montré que l’édition n’est pas seulement une industrie, mais aussi un acte culturel et intellectuel, porté par des choix, des convictions et une véritable passion pour les textes.\u003c/p\u003e",
+     "corps": "courant",
+     "colonnes": 1,
+     "largeur": "normale",
+     "fond": "",
+     "masque": false
+    }
+   ],
+   "ficheTitre": "Repères"
   }
  ],
  "introuvable": {

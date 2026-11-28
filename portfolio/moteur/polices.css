@@ -1,0 +1,49 @@
+/* Portfolio — les polices livrées avec le site.
+   Toutes sont libres (licence SIL Open Font License) et servies depuis le site
+   lui-même : aucune requête ne part chez un tiers. Sous-ensemble latin, qui
+   couvre le français (œ, guillemets, espaces fines comprises).
+   Un navigateur ne télécharge que les fichiers des polices réellement utilisées. */
+
+@font-face { font-family: "Bricolage Grotesque"; src: url("../polices/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "Newsreader"; src: url("../polices/newsreader.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../polices/newsreader-italique.woff2") format("woff2");
+  font-weight: 200 800; font-style: italic; font-display: swap; }
+
+@font-face { font-family: "Instrument Sans"; src: url("../polices/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("../polices/instrument-sans-italique.woff2") format("woff2");
+  font-weight: 400 700; font-style: italic; font-display: swap; }
+
+@font-face { font-family: "Young Serif"; src: url("../polices/young-serif.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "EB Garamond"; src: url("../polices/eb-garamond.woff2") format("woff2");
+  font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("../polices/eb-garamond-italique.woff2") format("woff2");
+  font-weight: 400 800; font-style: italic; font-display: swap; }
+
+@font-face { font-family: "Gloock"; src: url("../polices/gloock.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "Hanken Grotesk"; src: url("../polices/hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../polices/hanken-grotesk-italique.woff2") format("woff2");
+  font-weight: 100 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: "Big Shoulders Display"; src: url("../polices/big-shoulders-display.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "Work Sans"; src: url("../polices/work-sans.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Work Sans"; src: url("../polices/work-sans-italique.woff2") format("woff2");
+  font-weight: 100 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: "Courier Prime"; src: url("../polices/courier-prime.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../polices/courier-prime-gras.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../polices/courier-prime-italique.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap; }

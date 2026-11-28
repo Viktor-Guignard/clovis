@@ -98,7 +98,8 @@ window.PORTFOLIO = {
   "epreuve": true,
   "millesime": true,
   "negatif": "bouton",
-  "agrandir": true
+  "agrandir": true,
+  "volume": "toujours"
  },
  "mouvement": [
   {

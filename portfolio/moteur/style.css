@@ -268,6 +268,11 @@ html:not(.pf-pret) .pf-defile-barre { visibility: hidden; }
   html.pf-survol-apercu .pf-sommaire-vignette .pf-img { max-height: 46vh; object-fit: contain; background: var(--papier) !important; }
 }
 @keyframes pf-apercu { from { opacity: 0; scale: .92; } }
+/* quand le projet a un objet 3D, c'est lui qui suit le pointeur : sans cadre ni fond, posé sur son ombre */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  html.pf-survol-apercu .pf-sommaire-ligne:hover .pf-sommaire-vignette--volume { width: clamp(260px, 27vw, 430px); box-shadow: none; transform: translate3d(var(--px, -999px), var(--py, 0px), 0); }
+}
+.pf-sommaire-vignette .pf-volume--mini { display: block; background: none; }
 /* hors repérage : le titre se dédouble en cyan et magenta */
 html.pf-survol-reperage .pf-sommaire-titre { transition: text-shadow .25s cubic-bezier(.2, .7, .2, 1), color .15s; }
 html.pf-survol-reperage .pf-sommaire-ligne:hover .pf-sommaire-titre { color: inherit; text-shadow: -.045em .02em 0 rgba(0, 160, 227, .85), .04em -.025em 0 rgba(229, 0, 125, .8); }
@@ -434,9 +439,11 @@ html:not(.pf-pret) .pf-vues { display: none; }
   transform: translate3d(calc((var(--i) - var(--n) / 2) * var(--pas)), 0, calc(var(--s) * var(--prof))) rotateY(calc(var(--s) * var(--phi)));
 }
 .pf-v-recto, .pf-v-verso { inset: 0; }
-.pf-v-verso { transform: rotateY(180deg); background: #f4f1e8; --o: .26; }
+.pf-v-verso { transform: rotateY(180deg); background: #f4f1e8; }
 .pf-v-volet:nth-child(odd) .pf-v-recto { --o: var(--op); }
 .pf-v-volet:nth-child(even) .pf-v-recto { --o: var(--oi); }
+.pf-v-volet:nth-child(odd) .pf-v-verso { --o: var(--opv, .3); }
+.pf-v-volet:nth-child(even) .pf-v-verso { --o: var(--oiv, .3); }
 
 /* les commandes, sous la scène */
 .pf-v-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; font-family: var(--f-etiquette); font-size: var(--t-petit); line-height: 1.4; }

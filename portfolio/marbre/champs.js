@@ -298,8 +298,10 @@
 
   /* ───────── assemblage ───────── */
 
+  /* si : { cle, vaut } — ou une liste de conditions, toutes requises */
   function condition(si, base) {
     if (!si) return true;
+    if (Array.isArray(si)) return si.every(function (c) { return condition(c, base); });
     var v = N().lire(adr(base, si.cle));
     var attendu = Array.isArray(si.vaut) ? si.vaut : [si.vaut];
     return attendu.map(String).indexOf(String(v)) >= 0;

@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.2.0' };
+  var PF = { version: '0.3.0' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -341,7 +341,8 @@
     { cle: 'epreuve', type: 'bascule', libelle: 'Numéro d’épreuve et date de tirage', aide: 'Le numéro augmente tout seul à chaque publication.' },
     { cle: 'millesime', type: 'bascule', libelle: 'Année en cours dans le pied de page' },
     { cle: 'negatif', type: 'choix', libelle: 'Mode négatif', options: [['bouton', 'Un bouton pour le visiteur'], ['auto', 'Selon son appareil, et un bouton'], ['jamais', 'Jamais']] },
-    { cle: 'agrandir', type: 'bascule', libelle: 'Agrandir une image au clic' }
+    { cle: 'agrandir', type: 'bascule', libelle: 'Agrandir une image au clic' },
+    { cle: 'volume', type: 'bascule', libelle: 'Projets en 3D', aide: 'Un bouton « En 3D » sur les projets qui ont un objet : livre, cahier ou dépliant. L’objet se règle dans la fiche du projet.' }
   ];
 
   var APPARENCE = [
@@ -385,7 +386,26 @@
       { cle: 'libelle', type: 'texte', libelle: 'Caractéristique' }, { cle: 'valeur', type: 'texte', libelle: 'Valeur' }] },
     { cle: 'adresse', type: 'adresse', libelle: 'Adresse de la page' },
     { cle: 'vedette', type: 'bascule', libelle: 'Projet vedette' },
-    { cle: 'masque', type: 'bascule', libelle: 'Masquer ce projet' }
+    { cle: 'masque', type: 'bascule', libelle: 'Masquer ce projet' },
+    { groupe: 'En 3D', champs: [
+      { cle: 'volume.objet', type: 'choix', libelle: 'L’objet', options: [['', 'Aucun'], ['livre', 'Livre'], ['cahier', 'Cahier'], ['depliant', 'Dépliant']],
+        aide: 'Le projet se manipule alors en volume. Livre : une couverture à plat, repliée autour de ses pages. Cahier : des pages qui se tournent. Dépliant : des volets en accordéon.' },
+      { cle: 'volume.images', type: 'images', libelle: 'Les images de l’objet', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] },
+        aide: 'Livre : la couverture à plat (quatrième, dos et première sur une même image) ; plusieurs images font plusieurs livres côte à côte. Cahier : les pages intérieures, dans l’ordre. Dépliant : les volets, un par image ou en bandes.' },
+      { cle: 'volume.dehors', type: 'image', libelle: 'L’extérieur du cahier, à plat', si: { cle: 'volume.objet', vaut: 'cahier' }, aide: 'Facultatif. La dernière page à gauche, la première à droite.' },
+      { cle: 'volume.pages', type: 'choix', libelle: 'Chaque image est', options: [['doubles', 'Une double page'], ['simples', 'Une page seule']], si: { cle: 'volume.objet', vaut: 'cahier' } },
+      { cle: 'volume.debut', type: 'choix', libelle: 'La première image est', options: [['gauche', 'Une page de gauche'], ['droite', 'Une page de droite']], si: [{ cle: 'volume.objet', vaut: 'cahier' }, { cle: 'volume.pages', vaut: 'simples' }] },
+      { cle: 'volume.largeur', type: 'nombre', libelle: 'Largeur d’une page ou d’un volet', min: 0, max: 600, pas: 1, unite: 'mm', si: { cle: 'volume.objet', vaut: ['livre', 'depliant'] } },
+      { cle: 'volume.hauteur', type: 'nombre', libelle: 'Hauteur d’un volet', min: 0, max: 600, pas: 1, unite: 'mm', si: { cle: 'volume.objet', vaut: 'depliant' }, aide: 'Avec la largeur, elle sert à découper une bande en volets. À 0 : un volet par image.' },
+      { cle: 'volume.epaisseur', type: 'nombre', libelle: 'Épaisseur du dos', min: 0, max: 120, pas: 1, unite: 'mm', si: { cle: 'volume.objet', vaut: 'livre' }, aide: 'Avec la largeur de la page, elle donne son épaisseur au livre. À 0 : c’est la largeur du dos sur l’image qui compte.' },
+      { cle: 'volume.x1', type: 'nombre', libelle: 'Repère : bord gauche', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] }, aide: 'Les repères se comptent en pour cent de l’image. Ils écartent les marges et les traits de coupe : l’objet ne garde que le format fini. Les flèches du clavier règlent au dixième.' },
+      { cle: 'volume.x2', type: 'nombre', libelle: 'Repère : début du dos', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: 'livre' }, aide: 'Égal au bord gauche s’il n’y a pas de quatrième sur l’image.' },
+      { cle: 'volume.x3', type: 'nombre', libelle: 'Repère : fin du dos', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: 'livre' }, aide: 'Égal au début du dos s’il n’y a pas de dos sur l’image.' },
+      { cle: 'volume.x4', type: 'nombre', libelle: 'Repère : bord droit', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
+      { cle: 'volume.y1', type: 'nombre', libelle: 'Repère : bord haut', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
+      { cle: 'volume.y2', type: 'nombre', libelle: 'Repère : bord bas', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
+      { cle: 'volume.ouverture', type: 'choix', libelle: 'En arrivant sur la page', options: [['plat', 'Montrer l’image'], ['volume', 'Montrer l’objet']], si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } }
+    ] }
   ];
   var CHAMPS_PAGE = [
     { cle: 'titre', type: 'texte', libelle: 'Nom de la page' },
@@ -422,13 +442,16 @@
     ] }
   ];
 
-  var DEFAUT_AUTOMATISMES = { typographie: true, folios: true, tri: 'manuel', filtres: true, suivant: true, epreuve: true, millesime: true, negatif: 'bouton', agrandir: true };
+  var DEFAUT_AUTOMATISMES = { typographie: true, folios: true, tri: 'manuel', filtres: true, suivant: true, epreuve: true, millesime: true, negatif: 'bouton', agrandir: true, volume: true };
   var DEFAUT_APPARENCE = {
     papier: '#ffffff', encre: '#000000', ton: '#e30613',
     negatif: { papier: '#0c0c0c', encre: '#f4f2ec', ton: '#ff4a3d' },
     duo: 'atelier', polices: [], echelle: 1, titres: 'francs', marges: 'normales', angles: 0,
     presentation: 'page', reperes: true, entete: 'fixe', css: ''
   };
+  /* L'objet 3D d'un projet. Les repères x1…y2 sont en pour cent de l'image. */
+  var DEFAUT_VOLUME = { objet: '', images: [], dehors: null, pages: 'doubles', debut: 'gauche', largeur: 0, hauteur: 0, epaisseur: 0,
+    x1: 0, x2: 50, x3: 50, x4: 100, y1: 0, y2: 100, ouverture: 'plat' };
   var DEFAUT_MOUVEMENT = [
     { quand: 'ouverture', alors: 'calage' },
     { quand: 'changement', alors: 'feuille' },
@@ -520,6 +543,8 @@
       completer(j, { titre: 'Projet', sousTitre: '', annee: '', categories: [], cadre: '', resume: '', couverture: null, ficheTitre: 'Fiche technique', fiche: [], masque: false, vedette: false });
       if (!Array.isArray(j.categories)) j.categories = [];
       if (!Array.isArray(j.fiche)) j.fiche = [];
+      j.volume = completer(j.volume && typeof j.volume === 'object' && !Array.isArray(j.volume) ? j.volume : {}, DEFAUT_VOLUME);
+      if (!Array.isArray(j.volume.images)) j.volume.images = [];
       j.blocs = blocs(j.blocs);
       var a = adresseDepuis(j.adresse || j.titre) || 'projet', base = a, n = 2;
       while (prisesProjets[a]) a = base + '-' + (n++);
@@ -976,9 +1001,11 @@
       { cle: 'categorie', type: 'texte', libelle: 'Seulement ces catégories', aide: 'Laisse vide pour tout montrer. Plusieurs catégories : sépare-les par des virgules.' },
       { cle: 'vedettes', type: 'bascule', libelle: 'Seulement les projets vedettes' },
       { cle: 'limite', type: 'nombre', libelle: 'Nombre maximum', min: 0, max: 60, pas: 1, aide: '0 = tous.' },
+      { cle: 'vue', type: 'choix', libelle: 'Montrer d’abord', options: [['plat', 'Les couvertures à plat'], ['volume', 'Les objets en 3D']], si: { cle: 'variante', vaut: 'grille' },
+        aide: 'Le visiteur peut toujours passer de l’un à l’autre. Seuls les projets qui ont un objet 3D changent.' },
       FOND
     ],
-    defaut: function () { return { variante: 'sommaire', titre: 'Sommaire', categorie: '', vedettes: false, limite: 0 }; },
+    defaut: function () { return { variante: 'sommaire', titre: 'Sommaire', categorie: '', vedettes: false, limite: 0, vue: 'plat' }; },
     rendre: function (b, ctx) {
       var site = ctx.site;
       var voulues = String(b.categorie || '').split(',').map(function (c) { return c.trim(); }).filter(Boolean);
@@ -989,7 +1016,11 @@
       });
       if (Number(b.limite) > 0) liste = liste.slice(0, Number(b.limite));
       var v = b.variante;
-      var h = ouvrir(ctx, b, 'pf-b-projets--' + attr(v)) + '<div class="pf-largeur">';
+      /* la grille peut montrer les objets 3D à la place des couvertures */
+      var minis = {}, aDesObjets = false;
+      if (v === 'grille') liste.forEach(function (j) { minis[j.id] = volume(ctx, j, { mini: true }); if (minis[j.id]) aDesObjets = true; });
+      var enVolume = aDesObjets && b.vue === 'volume';
+      var h = ouvrir(ctx, b, 'pf-b-projets--' + attr(v) + (enVolume ? ' pf-en-volume' : '')).replace(/>$/, aDesObjets ? ' data-vues="' + (enVolume ? 'volume' : 'plat') + '">' : '>') + '<div class="pf-largeur">';
       h += champ(ctx, 'h2', 'pf-intertitre', B(b, 'titre'), b.titre, 'texte', 'Titre');
 
       /* les filtres : fabriqués à partir des catégories réellement présentes */
@@ -1000,6 +1031,7 @@
         cats.forEach(function (c) { h += '<button type="button" class="pf-filtre" data-filtre="' + attr(c) + '" aria-pressed="false">' + ctx.t(c) + '</button>'; });
         h += '</div>';
       }
+      if (aDesObjets) h += vues(enVolume);
       if (!liste.length) return h + '<p class="pf-vide">' + (ctx.edition ? 'Aucun projet pour l’instant : crée le premier dans l’onglet Projets.' : 'Les projets arrivent.') + '</p></div></section>';
 
       var folio = function (j) { return site.automatismes.folios && ctx.folios.projets[j.id] ? ctx.folios.projets[j.id].debut : 0; };
@@ -1008,7 +1040,8 @@
       if (v === 'grille') {
         h += '<ul class="pf-cartes">';
         liste.forEach(function (j) {
-          h += '<li class="pf-carte"' + cat(j) + '><a href="projets/' + attr(j.adresse) + '/">'
+          h += '<li class="pf-carte' + (minis[j.id] ? ' pf-carte--volume' : '') + '"' + cat(j) + '><a href="projets/' + attr(j.adresse) + '/">'
+            + (minis[j.id] || '')
             + '<span class="pf-carte-image pf-cadre">' + (img(ctx, j.couverture, { sizes: '(min-width: 900px) 33vw, (min-width: 560px) 50vw, 100vw', alt: '' }) || '<span class="pf-carte-sans" aria-hidden="true">' + ctx.t(j.categories[0] || j.titre) + '</span>') + '</span>'
             + '<span class="pf-carte-titre">' + ctx.t(j.titre) + '</span>'
             + '<span class="pf-carte-meta">' + ctx.t(metaProjet(j)) + '</span></a></li>';
@@ -1216,6 +1249,218 @@
     return h;
   }
 
+  /* ═══════════════ LE VOLUME : LES PROJETS EN 3D ═══════════════
+
+     Un projet d'édition est un objet : on peut le montrer comme tel. Trois
+     objets, fabriqués avec les fichiers que l'on a déjà — rien n'est modélisé :
+
+       livre     une couverture à plat (quatrième, dos, première sur une seule
+                 image) repliée autour d'un bloc de pages ;
+       cahier    des pages qui se tournent : une feuille pliée, une double
+                 page, quelques pages intérieures ;
+       depliant  des volets en accordéon.
+
+     Tout est en CSS 3D : des rectangles orientés dans l'espace. Ce fichier
+     calcule la géométrie et découpe les images ; style.css pose les faces ;
+     site.js fait tourner l'objet sous le doigt.
+
+     Unités : la largeur d'une page (ou d'un volet) vaut 100. --sl et --sh disent
+     la place que prend la scène entière ; la taille réelle à l'écran est décidée
+     par la feuille de style, d'après la place libre. */
+
+  var OBJETS = { livre: 'livre', cahier: 'cahier', depliant: 'dépliant en accordéon' };
+  var PLI = 58;              // l'angle de pli de l'accordéon au repos, en degrés (0 : à plat ; 90 : refermé)
+
+  function nb(x) { return String(Math.round(x * 1000) / 1000); }
+
+  /* Les repères, ramenés à des fractions de l'image et remis dans l'ordre. */
+  function reperes(v) {
+    var f = function (x, repli) { x = Number(x); return isFinite(x) ? Math.min(100, Math.max(0, x)) / 100 : repli; };
+    var r = { x1: f(v.x1, 0), x4: f(v.x4, 1), y1: f(v.y1, 0), y2: f(v.y2, 1) };
+    if (r.x4 - r.x1 < 0.02) { r.x1 = 0; r.x4 = 1; }
+    if (r.y2 - r.y1 < 0.02) { r.y1 = 0; r.y2 = 1; }
+    r.x2 = Math.min(r.x4, Math.max(r.x1, f(v.x2, 0.5)));
+    r.x3 = Math.min(r.x4, Math.max(r.x2, f(v.x3, 0.5)));
+    return r;
+  }
+
+  /* Une image dont on ne montre qu'une zone (fractions 0–1) : elle est agrandie
+     et décalée dans sa face, qui la rogne. */
+  function decoupe(ctx, image, xa, xb, ya, yb, mini) {
+    var l = Math.max(0.001, xb - xa), h = Math.max(0.001, yb - ya);
+    return '<img class="pf-v-img" src="' + attr(ctx.url(mini && image.mini ? image.mini : image.src)) + '" alt="" draggable="false" loading="lazy" decoding="async"'
+      + ' style="width:' + nb(100 / l) + '%;height:' + nb(100 / h) + '%;left:' + nb(-100 * xa / l) + '%;top:' + nb(-100 * ya / h) + '%">';
+  }
+
+  function decrireLivre(v, r, images) {
+    var im = images[0];
+    var lf = (r.x4 - r.x3) * im.l, hf = (r.y2 - r.y1) * im.h;       // la première de couverture, en pixels de l'image
+    if (!(lf > 1 && hf > 1)) return null;
+    var surImage = r.x3 - r.x2 > 0.002;                             // l'image porte-t-elle un dos ?
+    var rapport = Number(v.largeur) > 0 && Number(v.epaisseur) > 0 ? Number(v.epaisseur) / Number(v.largeur)
+      : (surImage ? (r.x3 - r.x2) / (r.x4 - r.x3) : 0.06);
+    var e = 100 * Math.min(0.7, Math.max(0.012, rapport));
+    /* Le dos est montré à l'échelle de la première. Si l'image lui donne plus
+       de largeur que le livre n'a d'épaisseur, on n'en garde que le milieu :
+       un titre de dos ne doit jamais être écrasé. */
+    var dos = null;
+    if (surImage) {
+      var demi = Math.min((r.x3 - r.x2) / 2, (e / 100) * (r.x4 - r.x3) / 2), c = (r.x2 + r.x3) / 2;
+      dos = [c - demi, c + demi];
+    }
+    return { h: 100 * hf / lf, e: e, dos: dos, quatrieme: r.x2 - r.x1 > 0.01, images: images };
+  }
+
+  function decrireCahier(v, r, images) {
+    var doubles = v.pages !== 'simples', milieu = (r.x1 + r.x4) / 2, pages = [];
+    var dehors = v.dehors && v.dehors.src && v.dehors.l > 0 && v.dehors.h > 0 ? v.dehors : null;
+    var p = function (im, xa, xb) { return { im: im, xa: xa, xb: xb }; };
+    images.forEach(function (im) {
+      if (doubles) { pages.push(p(im, r.x1, milieu)); pages.push(p(im, milieu, r.x4)); }
+      else pages.push(p(im, r.x1, r.x4));
+    });
+    if (doubles || dehors || v.debut !== 'droite') {
+      /* les pages intérieures commencent à gauche : il leur faut une première
+         page devant et une dernière derrière — celles de l'extérieur, ou du blanc */
+      if (pages.length % 2) pages.push(null);
+      pages.unshift(dehors ? p(dehors, milieu, r.x4) : null);
+      pages.push(dehors ? p(dehors, r.x1, milieu) : null);
+    } else if (pages.length % 2) pages.push(null);
+    pages = pages.slice(0, 64);
+    var modele = pages.filter(Boolean)[0];
+    if (!modele) return null;
+    var feuillets = [];
+    for (var i = 0; i < pages.length; i += 2) feuillets.push([pages[i], pages[i + 1]]);
+    var n = feuillets.length;
+    var min = pages[0] ? 0 : 1, max = pages[pages.length - 1] ? n : n - 1;   // on ne s'arrête pas sur une page blanche
+    if (min > max) return null;
+    return { h: 100 * ((r.y2 - r.y1) * modele.im.h) / ((modele.xb - modele.xa) * modele.im.l), feuillets: feuillets, tournes: min, min: min, max: max };
+  }
+
+  function decrireDepliant(v, r, images, mini) {
+    var format = Number(v.largeur) > 0 && Number(v.hauteur) > 0 ? Number(v.hauteur) / Number(v.largeur) : 0, volets = [];
+    images.forEach(function (im) {
+      var l = (r.x4 - r.x1) * im.l, h = (r.y2 - r.y1) * im.h;
+      /* une bande porte plusieurs volets : on la découpe d'après le format du volet */
+      var n = format ? Math.max(1, Math.round(l / h * format)) : 1;
+      for (var k = 0; k < n; k++) volets.push({ im: im, xa: r.x1 + (r.x4 - r.x1) * k / n, xb: r.x1 + (r.x4 - r.x1) * (k + 1) / n });
+    });
+    if (volets.length < 2) return null;
+    volets = volets.slice(0, mini ? 7 : 40);
+    var a = volets[0];
+    return { h: format ? 100 * format : 100 * ((r.y2 - r.y1) * a.im.h) / ((a.xb - a.xa) * a.im.l), volets: volets };
+  }
+
+  /* La description de l'objet d'un projet, ou null s'il n'en a pas. */
+  function decrireVolume(site, j, mini) {
+    var v = j.volume;
+    if (!site.automatismes.volume || !v || !OBJETS[v.objet]) return null;
+    var images = (Array.isArray(v.images) ? v.images : []).filter(function (i) { return i && i.src && i.l > 0 && i.h > 0; });
+    var r = reperes(v), d = null;
+    if (v.objet === 'livre' && images.length) d = decrireLivre(v, r, images.slice(0, mini ? 1 : 4));
+    else if (v.objet === 'cahier') d = decrireCahier(v, r, images);
+    else if (v.objet === 'depliant' && images.length) d = decrireDepliant(v, r, images, mini);
+    if (d) { d.objet = v.objet; d.r = r; }
+    return d;
+  }
+
+  /* Ce que le cahier montre, en clair (aussi utilisé par site.js). */
+  function etatCahier(t, n) {
+    if (t <= 0) return 'Première de couverture';
+    if (t >= n) return 'Quatrième de couverture';
+    return n > 2 ? 'Double page ' + t + ' sur ' + (n - 1) : 'Double page';
+  }
+  /* La largeur occupée par l'accordéon plié à « pli » degrés (aussi utilisée par site.js). */
+  function largeurDepliant(n, pli) {
+    var a = pli * Math.PI / 180;
+    return n * 100 * Math.cos(a) + 60 * Math.sin(a) + 26;
+  }
+
+  function htmlLivre(ctx, d, im, mini, dx, premier) {
+    var r = d.r, f = function (classe, contenu) { return '<div class="pf-v-face pf-livre-' + classe + '">' + contenu + '</div>'; };
+    /* sans dos ou sans quatrième sur l'image : site.js relève la couleur du bord
+       de la première, côté dos, et la donne aux faces unies */
+    return '<div class="pf-v-objet pf-livre' + (premier ? ' pf-v-choisi' : '') + '" style="--vh:' + nb(d.h) + ';--ve:' + nb(d.e) + ';--dx:' + nb(dx) + ';--v-uni:' + couleurSure(im.couleur, '#d8d5cd') + '"'
+      + (!d.dos || !d.quatrieme ? ' data-uni="' + nb(r.x3) + '"' : '') + '>'
+      + f('1', decoupe(ctx, im, r.x3, r.x4, r.y1, r.y2, mini))
+      + f('4', d.quatrieme ? decoupe(ctx, im, r.x1, r.x2, r.y1, r.y2, mini) : '')
+      + f('dos', d.dos ? decoupe(ctx, im, d.dos[0], d.dos[1], r.y1, r.y2, mini) : '')
+      + '<div class="pf-v-face pf-v-tranche pf-livre-gouttiere"></div><div class="pf-v-face pf-v-tranche pf-livre-tete"></div><div class="pf-v-face pf-v-tranche pf-livre-queue"></div>'
+      + '</div>';
+  }
+
+  function htmlCahier(ctx, d, mini) {
+    var n = d.feuillets.length, t = d.tournes, y1 = d.r.y1, y2 = d.r.y2;
+    var page = function (p, cote) { return '<div class="pf-v-page pf-v-page--' + cote + '">' + (p ? decoupe(ctx, p.im, p.xa, p.xb, y1, y2, mini) : '') + '</div>'; };
+    var h = '<div class="pf-v-objet pf-cahier3d" style="--vh:' + nb(d.h) + '"><div class="pf-v-centre" style="--cx:' + (t <= 0 ? -50 : (t >= n ? 50 : 0)) + '">';
+    d.feuillets.forEach(function (f, i) {
+      h += '<div class="pf-v-feuillet' + (i === t - 1 || i === t ? '' : ' pf-v-cache') + '"' + (i < t ? ' data-tourne' : '') + ' style="--z:' + nb(-(i < t ? n - 1 - i : i) * 0.6) + 'px">' + page(f[0], 'recto') + page(f[1], 'verso') + '</div>';
+    });
+    return h + '</div></div>';
+  }
+
+  function htmlDepliant(ctx, d) {
+    var n = d.volets.length, a = PLI * Math.PI / 180;
+    var h = '<div class="pf-v-objet pf-depliant" style="--vh:' + nb(d.h) + ';--n:' + n + ';--phi:' + PLI + 'deg;--cos:' + nb(Math.cos(a)) + ';--sin:' + nb(Math.sin(a)) + '">';
+    d.volets.forEach(function (p, i) {
+      h += '<div class="pf-v-volet" style="--i:' + i + ';--s:' + (i % 2 ? -1 : 1) + '"><div class="pf-v-face pf-v-recto">' + decoupe(ctx, p.im, p.xa, p.xb, d.r.y1, d.r.y2, false) + '</div><div class="pf-v-face pf-v-verso"></div></div>';
+    });
+    return h + '</div>';
+  }
+
+  function commandesVolume(d) {
+    var h = '<div class="pf-v-commandes">';
+    if (d.objet === 'cahier' && d.max > d.min) {
+      h += '<button type="button" class="pf-v-b" data-v="precedent" aria-label="Page précédente">←</button>'
+        + '<span class="pf-v-etat" aria-live="polite">' + echapper(etatCahier(d.tournes, d.feuillets.length)) + '</span>'
+        + '<button type="button" class="pf-v-b" data-v="suivant" aria-label="Page suivante">→</button>';
+    }
+    if (d.objet === 'livre' && d.images.length > 1) {
+      /* plusieurs livres : sur un écran étroit, un seul à la fois, et de quoi passer de l'un à l'autre */
+      h += '<span class="pf-v-exemplaires" role="group" aria-label="Choisir le livre">';
+      d.images.forEach(function (im, k) { h += '<button type="button" class="pf-v-b" data-v="exemplaire" data-k="' + k + '" aria-pressed="' + (k ? 'false' : 'true') + '" aria-label="Livre ' + (k + 1) + ' sur ' + d.images.length + '">' + (k + 1) + '</button>'; });
+      h += '</span>';
+    }
+    if (d.objet === 'depliant') {
+      h += '<label class="pf-v-pli"><span>Replier</span><input type="range" min="0" max="100" step="1" value="50" data-v="pli" aria-label="Replier ou déplier l’accordéon"><span>Déplier</span></label>';
+    }
+    return h + '<button type="button" class="pf-v-b" data-v="retourner">Retourner</button>'
+      + '<p class="pf-v-aide">Glisser pour tourner l’objet.</p></div>';
+  }
+
+  /* L'objet 3D d'un projet : la scène, et ses commandes. '' si le projet n'en a pas.
+     options.mini : la petite scène des cartes de l'index, sans commandes. */
+  function volume(ctx, j, options) {
+    var mini = !!(options && options.mini), d = decrireVolume(ctx.site, j, mini);
+    if (!d) return '';
+    var dedans = '', vw, vh, seul = 0, donnees = '';
+    if (d.objet === 'livre') {
+      var n = d.images.length, pas = 100 + d.e * 0.6 + 26;
+      d.images.forEach(function (im, k) { dedans += htmlLivre(ctx, d, im, mini, (k - (n - 1) / 2) * pas, k === 0); });
+      vw = (n - 1) * pas + 100 + d.e * 0.9 + 14; vh = d.h + d.e * 0.25 + 8;
+      seul = 100 + d.e * 0.9 + 14;                                  // la place d'un seul livre : sur un écran étroit, on les montre un par un
+    } else if (d.objet === 'cahier') {
+      dedans = htmlCahier(ctx, d, mini);
+      vw = d.max > d.min || d.tournes > 0 ? 218 : 116; vh = d.h + 10;
+      donnees = ' data-tournes="' + d.tournes + '" data-min="' + d.min + '" data-max="' + d.max + '"';
+    } else {
+      dedans = htmlDepliant(ctx, d);
+      vw = largeurDepliant(d.volets.length, PLI); vh = d.h + 14;
+    }
+    var h = '<div class="pf-volume pf-volume--' + d.objet + (mini ? ' pf-volume--mini' : '') + '" data-volume="' + d.objet + '"' + donnees
+      + (mini ? ' aria-hidden="true"' : ' tabindex="0" role="group" aria-label="' + attr(sansBalises(j.titre) + ' en 3D : ' + OBJETS[d.objet] + '. Glisser, ou utiliser les flèches du clavier, pour le tourner.') + '"') + '>'
+      .replace('>', ' style="--sl:' + nb(vw) + ';--sh:' + nb(vh) + (seul ? ';--sl1:' + nb(seul) : '') + '">')
+      + '<div class="pf-v-scene"><div class="pf-v-monde">' + dedans + '</div></div></div>';
+    return mini ? h : h + commandesVolume(d);
+  }
+
+  /* Le choix « À plat / En 3D », au-dessus d'une couverture ou d'une grille. */
+  function vues(enVolume) {
+    return '<div class="pf-vues" role="group" aria-label="Présentation">'
+      + '<button type="button" class="pf-vue" data-vue="plat" aria-pressed="' + (enVolume ? 'false' : 'true') + '">À plat</button>'
+      + '<button type="button" class="pf-vue" data-vue="volume" aria-pressed="' + (enVolume ? 'true' : 'false') + '">En 3D</button></div>';
+  }
+
   /* ═══════════════ EN-TÊTE, PIED, PAGES ═══════════════ */
 
   function libelleMenu(site, m) {
@@ -1287,9 +1532,16 @@
       + (meta ? '<dl class="pf-projet-meta">' + meta + '</dl>' : '')
       + '</div></header>';
 
-    if ((j.couverture && j.couverture.src) || ctx.edition) {
-      h += '<div class="pf-bloc pf-projet-couverture' + (site.apparence.presentation === 'page' ? ' pf-feuille' : '') + '"><div class="pf-largeur">'
-        + figure(ctx, j.couverture, { adresse: P + 'couverture', sizes: '100vw', folio: f ? f.debut : 0 }) + '</div></div>';
+    var objet = volume(ctx, j), aCouverture = !!(j.couverture && j.couverture.src);
+    if (aCouverture || ctx.edition || objet) {
+      /* sans image de couverture, l'objet est seul : pas de choix à proposer */
+      var choix = objet && (aCouverture || ctx.edition), enVolume = !!objet && (!choix || j.volume.ouverture === 'volume');
+      h += '<div class="pf-bloc pf-projet-couverture' + (site.apparence.presentation === 'page' ? ' pf-feuille' : '')
+        + (objet ? ' pf-a-volume' + (enVolume ? ' pf-en-volume' : '') : '') + '"' + (choix ? ' data-vues="' + (enVolume ? 'volume' : 'plat') + '"' : '') + '><div class="pf-largeur">'
+        + (choix ? vues(enVolume) : '')
+        + figure(ctx, j.couverture, { adresse: P + 'couverture', sizes: '100vw', folio: f ? f.debut : 0 })
+        + (objet ? '<div class="pf-volume-bloc">' + objet + '</div>' : '')
+        + '</div></div>';
     }
 
     var fiche = ficheHtml(ctx, j.fiche, P + 'fiche');
@@ -1494,7 +1746,7 @@
   PF.routes = routes; PF.trouver = trouver; PF.adresse = adresse; PF.nettoyerChemin = nettoyerChemin;
   PF.projetsVisibles = projetsVisibles; PF.imagesDe = imagesDe; PF.folios = folios;
   PF.rendre = rendre; PF.variables = variables; PF.page = page; PF.construire = construire; PF.pastille = pastille;
-  PF.dateLongue = dateLongue;
+  PF.dateLongue = dateLongue; PF.etatCahier = etatCahier; PF.largeurDepliant = largeurDepliant; PF.decrireVolume = decrireVolume;
   PF.BLOCS = BLOCS; PF.DUOS = DUOS; PF.PAPIERS = PAPIERS; PF.MOUVEMENT = MOUVEMENT;
   PF.AUTOMATISMES = AUTOMATISMES; PF.APPARENCE = APPARENCE; PF.PROJET = CHAMPS_PROJET; PF.PAGE = CHAMPS_PAGE; PF.SITE = CHAMPS_SITE;
   PF.DEFAUTS = { apparence: DEFAUT_APPARENCE, automatismes: DEFAUT_AUTOMATISMES, mouvement: DEFAUT_MOUVEMENT };

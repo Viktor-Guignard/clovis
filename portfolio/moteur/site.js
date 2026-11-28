@@ -295,7 +295,7 @@
     };
     var obs = new IntersectionObserver(function (entrees) {
       entrees.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('pf-vu'); obs.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.06 });
+    }, { rootMargin: '0px 0px 6% 0px', threshold: 0.01 });   /* un rien avant l'entrée dans l'écran : jamais de trou blanc */
     regles('apparition').forEach(function (r) {
       $$(CIBLES[r.cible] || CIBLES.images).forEach(function (el) {
         if (el.classList.contains('pf-app') || el.closest('.pf-sommaire, .pf-chemin, .pf-cartes')) return;
@@ -581,8 +581,19 @@
   };
   PF.site = api;
 
+  /* écouteurs communs au site et à l'aperçu de l'éditeur */
+  doc.addEventListener('click', auClicImage);
+  doc.addEventListener('pointermove', auPointeur, { passive: true });
+  doc.addEventListener('pointerleave', function () { if (curseur) curseur.classList.remove('pf-visible'); });
+  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('.pf-menu--ouvert')) fermerMenu(); });
+  window.addEventListener('scroll', auDefilement, { passive: true });
+  var tr = null;
+  window.addEventListener('resize', function () { clearTimeout(tr); tr = setTimeout(function () { ajuster(); auDefilement(); }, 120); });
+  if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function () { ajuster(); });
+
   if (EDITION) {
-    /* L'éditeur prend la main : il enverra les données et le mode. */
+    /* L'éditeur prend la main : il enverra les données et le mode. La navigation
+       ne passe pas par l'historique du navigateur mais par l'éditeur. */
     html.classList.remove('pf-premiere');
     courant = routeInitiale();
     var s = doc.createElement('script');
@@ -601,13 +612,6 @@
 
   try { history.scrollRestoration = 'manual'; } catch (e) { }
   doc.addEventListener('click', auClic);
-  doc.addEventListener('click', auClicImage);
-  doc.addEventListener('pointermove', auPointeur, { passive: true });
-  doc.addEventListener('pointerleave', function () { if (curseur) curseur.classList.remove('pf-visible'); });
-  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('.pf-menu--ouvert')) fermerMenu(); });
-  window.addEventListener('scroll', auDefilement, { passive: true });
-  var tr = null;
-  window.addEventListener('resize', function () { clearTimeout(tr); tr = setTimeout(function () { ajuster(); auDefilement(); }, 120); });
   window.addEventListener('popstate', function () {
     var c = routeInitiale();
     if (c === courant) return;
@@ -625,5 +629,4 @@
   var parti = false;
   function partir() { if (parti) return; parti = true; monter(true); if (location.hash && MODE !== 'diese') defilerVers(location.hash, false); }
   if (doc.fonts && doc.fonts.ready) { doc.fonts.ready.then(partir); setTimeout(partir, 900); } else partir();
-  if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function () { ajuster(); });
 })();

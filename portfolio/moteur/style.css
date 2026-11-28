@@ -426,8 +426,8 @@ html.pf-negatif .pf-calage-couche { mix-blend-mode: screen; }
 .pf-entre.pf-vu { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 45ms); }
 
 /* apparitions au défilement (classes posées par site.js : sans lui, tout est visible) */
-.pf-app { transition: clip-path calc(.8s / var(--vitesse, 1)) cubic-bezier(.2, .7, .15, 1), opacity calc(.7s / var(--vitesse, 1)) ease, transform calc(.8s / var(--vitesse, 1)) cubic-bezier(.2, .7, .15, 1); }
-.pf-app--volet { clip-path: inset(100% 0 0 0); }
+.pf-app { transition: clip-path calc(.65s / var(--vitesse, 1)) cubic-bezier(.2, .7, .15, 1), opacity calc(.55s / var(--vitesse, 1)) ease, transform calc(.65s / var(--vitesse, 1)) cubic-bezier(.2, .7, .15, 1); }
+.pf-app--volet { clip-path: inset(0 0 100% 0); }
 .pf-app--fondu { opacity: 0; }
 .pf-app--montee { opacity: 0; transform: translateY(26px); }
 .pf-app--zoom { opacity: 0; transform: scale(1.045); }

@@ -19,6 +19,7 @@
     cle: 'defaut'          // identifie ce site dans le brouillon
   };
   var ecouteurs = [], passe = [], futur = [], LIMITE = 100;
+  var enLigneDepuisPeu = {};   // chemin → URL locale des fichiers publiés pendant cette session
   var derniereFusion = { cle: '', quand: 0 };
   var minuteur = null;
 
@@ -151,7 +152,9 @@
     etat.base = { commit: commit, contenu: contenu };
     etat.reference = figer();
     etat.modifications = 0;
-    Object.keys(etat.medias).forEach(function (c) { try { URL.revokeObjectURL(etat.medias[c].url); } catch (e) { } global.Marbre.brouillon.media.retirer(etat.cle, c); });
+    /* Les fichiers sont publiés, mais GitHub met une minute à les servir : l'aperçu
+       garde leur copie locale jusqu'à la fermeture de l'éditeur. */
+    Object.keys(etat.medias).forEach(function (c) { enLigneDepuisPeu[c] = etat.medias[c].url; global.Marbre.brouillon.media.retirer(etat.cle, c); });
     etat.medias = {};
     sauverBrouillon();
     prevenir('medias', {}); prevenir('statut', {});
@@ -433,8 +436,8 @@
       });
     },
     /* chemin → URL affichable (locale si le fichier n'est pas encore en ligne) */
-    url: function (chemin) { return etat.medias[chemin] ? etat.medias[chemin].url : chemin; },
-    urls: function () { var o = {}; Object.keys(etat.medias).forEach(function (c) { o[c] = etat.medias[c].url; }); return o; }
+    url: function (chemin) { return etat.medias[chemin] ? etat.medias[chemin].url : (enLigneDepuisPeu[chemin] || chemin); },
+    urls: function () { var o = {}; Object.keys(enLigneDepuisPeu).forEach(function (c) { o[c] = enLigneDepuisPeu[c]; }); Object.keys(etat.medias).forEach(function (c) { o[c] = etat.medias[c].url; }); return o; }
   };
 
   /* tous les chemins de médias cités par le contenu */

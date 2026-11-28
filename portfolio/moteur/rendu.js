@@ -184,7 +184,7 @@
 
   function sansBalises(html) {
     return String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/(p|h3|h4|li)>/gi, ' ').replace(/<[^>]+>/g, '')
-      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
       .replace(/\s+/g, ' ').trim();
   }
 
@@ -290,7 +290,7 @@
       nom: 'Quand un élément entre dans l’écran',
       cibles: [['images', 'les images'], ['titres', 'les titres'], ['textes', 'les textes'], ['blocs', 'tous les blocs']],
       effets: {
-        volet: { nom: 'Volet', description: 'L’élément se découvre de bas en haut, comme un cache qu’on retire.' },
+        volet: { nom: 'Volet', description: 'L’élément se découvre de haut en bas, comme un cache qu’on retire.' },
         fondu: { nom: 'Fondu', description: 'L’élément apparaît en douceur.' },
         montee: { nom: 'Montée', description: 'L’élément monte de quelques millimètres en apparaissant.' },
         zoom: { nom: 'Mise au point', description: 'L’élément arrive légèrement agrandi, puis se pose.' }

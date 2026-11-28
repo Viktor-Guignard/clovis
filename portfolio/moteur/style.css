@@ -217,6 +217,21 @@ html:not(.pf-pret) .pf-defile-barre { visibility: hidden; }
 .pf-fiche-ligne { display: grid; grid-template-columns: minmax(9ch, 36%) 1fr; gap: 1em; padding: .62em 0; border-bottom: 1px solid var(--filet); }
 .pf-fiche dt { color: var(--sourd); }
 
+/* ───────── tableau de synthèse ───────── */
+.pf-tableau { width: 100%; border-collapse: collapse; font-family: var(--f-etiquette); font-size: var(--t-petit); line-height: 1.45; }
+.pf-tableau th, .pf-tableau td { text-align: left; vertical-align: top; padding: .85em 1.4em .85em 0; border-bottom: 1px solid var(--filet); font-weight: 400; }
+.pf-tableau thead th { color: var(--sourd); font-weight: 600; border-bottom-color: var(--c-encre); padding-top: 0; white-space: nowrap; }
+.pf-tableau tbody th { font-family: var(--f-texte); font-size: 1.28em; font-weight: 600; line-height: 1.2; min-width: 11em; }
+.pf-tableau td:last-child, .pf-tableau th:last-child { padding-right: 0; }
+@media (max-width: 760px) {
+  .pf-tableau, .pf-tableau tbody, .pf-tableau tr, .pf-tableau th, .pf-tableau td { display: block; }
+  .pf-tableau thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pf-tableau tr { padding: .9em 0; border-bottom: 1px solid var(--filet); }
+  .pf-tableau th, .pf-tableau td { border: 0; padding: .15em 0; min-width: 0; }
+  .pf-tableau td::before { content: attr(data-colonne) " : "; color: var(--sourd); }
+  .pf-tableau td:empty { display: none; }
+}
+
 /* ───────── parcours, listes ───────── */
 .pf-parcours { list-style: none; padding: 0; }
 .pf-etape { display: grid; grid-template-columns: minmax(10ch, 22%) 1fr; gap: 1em var(--gouttiere); padding: 1.05em 0; border-bottom: 1px solid var(--filet); }
@@ -240,16 +255,19 @@ html:not(.pf-pret) .pf-defile-barre { visibility: hidden; }
 .pf-sommaire-folio { font-size: clamp(1.3rem, 2.6vw, 2.5rem); font-variant-numeric: tabular-nums; min-width: 2.1ch; text-align: right; line-height: 1; }
 .pf-sommaire-ligne:hover .pf-sommaire-titre, .pf-sommaire-ligne:focus-visible .pf-sommaire-titre { color: var(--c-ton); }
 .pf-sommaire-vignette { display: none; }
-/* aperçu volant : la couverture suit le pointeur (posée par site.js) */
+/* aperçu volant : la couverture suit le pointeur (posée par site.js).
+   La vignette n'existe à l'écran QUE pendant le survol : onze calques fixes,
+   transformés et ombrés en permanence, c'était du travail pour rien. */
 @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
-  html.pf-survol-apercu .pf-sommaire-vignette {
+  html.pf-survol-apercu .pf-sommaire-ligne:hover .pf-sommaire-vignette {
     display: block; position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; width: clamp(200px, 23vw, 380px);
-    opacity: 0; visibility: hidden; transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(-2.5deg) scale(.94);
-    transition: opacity .18s, visibility 0s .18s; box-shadow: 0 0 0 1px var(--filet), 0 30px 60px -24px color-mix(in srgb, var(--encre) 70%, transparent);
+    transform: translate3d(var(--px, -999px), var(--py, 0px), 0) rotate(-2.5deg);
+    animation: pf-apercu .2s cubic-bezier(.2, .7, .2, 1);
+    box-shadow: 0 0 0 1px var(--filet), 0 30px 60px -24px color-mix(in srgb, var(--encre) 70%, transparent);
   }
-  html.pf-survol-apercu .pf-sommaire-ligne:hover .pf-sommaire-vignette { opacity: 1; visibility: visible; transition-delay: 0s; }
   html.pf-survol-apercu .pf-sommaire-vignette .pf-img { max-height: 46vh; object-fit: contain; background: var(--papier) !important; }
 }
+@keyframes pf-apercu { from { opacity: 0; scale: .92; } }
 /* hors repérage : le titre se dédouble en cyan et magenta */
 html.pf-survol-reperage .pf-sommaire-titre { transition: text-shadow .25s cubic-bezier(.2, .7, .2, 1), color .15s; }
 html.pf-survol-reperage .pf-sommaire-ligne:hover .pf-sommaire-titre { color: inherit; text-shadow: -.045em .02em 0 rgba(0, 160, 227, .85), .04em -.025em 0 rgba(229, 0, 125, .8); }
@@ -275,6 +293,9 @@ html:not(.pf-pret) .pf-filtres { display: none; }
 .pf-carte-image { aspect-ratio: 4 / 3; background: var(--c-papier-2); display: grid; place-items: center; padding: 7%; box-shadow: none !important; }
 .pf-carte-image .pf-img { width: auto; max-width: 100%; max-height: 100%; height: auto; object-fit: contain; box-shadow: 0 0 0 1px var(--filet), 0 18px 34px -20px color-mix(in srgb, var(--encre) 65%, transparent); transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
 .pf-carte a:hover .pf-img { transform: translateY(-6px) rotate(-1deg); }
+/* pas d'image : le genre du projet, composé en grand, tient lieu de couverture */
+.pf-carte-sans { font-family: var(--f-titre); font-weight: var(--titre-graisse); font-stretch: calc(var(--titre-chasse) * 1%); text-transform: var(--titre-casse); font-size: clamp(1.6rem, 3.2vw, 3rem); line-height: .95; color: var(--filet); text-align: center; overflow-wrap: anywhere; }
+.pf-carte a:hover .pf-carte-sans { color: var(--c-ton); }
 .pf-carte-titre { display: block; margin-top: .55em; font-size: calc(clamp(1.35rem, 2.3vw, 2.1rem) * var(--force)); line-height: 1; }
 .pf-carte a:hover .pf-carte-titre { color: var(--c-ton); }
 .pf-carte-meta { display: block; margin-top: .35em; color: var(--sourd); }

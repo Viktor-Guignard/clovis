@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.5.8' };
+  var PF = { version: '0.5.9' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -1417,11 +1417,12 @@
     return h + '</div></div>';
   }
 
-  function htmlDepliant(ctx, d) {
+  function htmlDepliant(ctx, d, mini) {
     var n = d.volets.length, a = PLI * Math.PI / 180;
     var h = '<div class="pf-v-objet pf-depliant" style="--vh:' + nb(d.h) + ';--n:' + n + ';--phi:' + PLI + 'deg;--cos:' + nb(Math.cos(a)) + ';--sin:' + nb(Math.sin(a)) + '">';
     d.volets.forEach(function (p, i) {
-      var face = decoupe(ctx, p.im, p.xa, p.xb, d.r.y1, d.r.y2, false);
+      /* la petite scène (carte, aperçu du sommaire) prend la petite image et attend d'être affichée, comme le livre et le cahier */
+      var face = decoupe(ctx, p.im, p.xa, p.xb, d.r.y1, d.r.y2, mini);
       /* on n'a pas les images du verso : il reprend le recto, plutôt que de montrer du papier blanc */
       h += '<div class="pf-v-volet" style="--i:' + i + ';--s:' + (i % 2 ? -1 : 1) + '"><div class="pf-v-face pf-v-recto">' + face + '</div><div class="pf-v-face pf-v-verso">' + face + '</div></div>';
     });
@@ -1472,7 +1473,7 @@
       vw = d.max > d.min || d.tournes > 0 ? 218 : 116; vh = d.h + 10;
       donnees = ' data-tournes="' + d.tournes + '" data-min="' + d.min + '" data-max="' + d.max + '"';
     } else {
-      dedans = htmlDepliant(ctx, d);
+      dedans = htmlDepliant(ctx, d, mini);
       vw = largeurDepliant(d.volets.length, PLI); vh = d.h + 14;
     }
     var h = '<div class="pf-volume pf-volume--' + d.objet + (mini ? ' pf-volume--mini' : '') + '" data-volume="' + d.objet + '" data-tour="' + (d.complet ? 'libre' : 'face') + '"' + donnees

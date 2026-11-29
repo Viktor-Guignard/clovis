@@ -16,6 +16,7 @@
     reference: '',         // le contenu en ligne, normalisé, pour savoir si l'on a des modifications
     modifications: 0,      // depuis la dernière publication
     medias: {},            // chemin → { octets, type, url } : fichiers pas encore publiés
+    brouillonGarde: true,  // faux si le dernier enregistrement du brouillon a échoué
     cle: 'defaut'          // identifie ce site dans le brouillon
   };
   var ecouteurs = [], passe = [], futur = [], LIMITE = 100;
@@ -27,15 +28,28 @@
   function figer() { return JSON.stringify(etat.site); }
   function sale() { return !!etat.site && figer() !== etat.reference; }
 
+  /* Le brouillon part dans le navigateur. Si l'écriture échoue (base fermée, disque plein), etat.brouillonGarde passe à
+     false : l'éditeur le dit (app.js) et l'on réessaie un peu plus tard, quelques fois. */
+  var rates = 0;
+  function enregistrerBrouillon() {
+    if (!global.Marbre.brouillon) return Promise.resolve();
+    var p = sale()
+      ? global.Marbre.brouillon.ecrire(etat.cle, { site: etat.site, base: etat.base, modifications: etat.modifications, date: new Date().toISOString() })
+      : global.Marbre.brouillon.effacer(etat.cle);
+    return p.then(function () { rates = 0; etat.brouillonGarde = true; prevenir('statut', { brouillon: true }); }, function () {
+      etat.brouillonGarde = false; prevenir('statut', { brouillon: false });
+      if (++rates <= 3) setTimeout(function () { if (!minuteur) sauverBrouillon(); }, 4000);
+    });
+  }
   function sauverBrouillon() {
     clearTimeout(minuteur);
-    minuteur = setTimeout(function () {
-      if (!global.Marbre.brouillon) return;
-      var p = sale()
-        ? global.Marbre.brouillon.ecrire(etat.cle, { site: etat.site, base: etat.base, modifications: etat.modifications, date: new Date().toISOString() })
-        : global.Marbre.brouillon.effacer(etat.cle);
-      p.then(function () { prevenir('statut', { brouillon: true }); }, function () { prevenir('statut', { brouillon: false }); });
-    }, 450);
+    minuteur = setTimeout(function () { minuteur = null; enregistrerBrouillon(); }, 450);
+  }
+  /* sans attendre la fin de la frappe : l'onglet passe à l'arrière-plan, ou se ferme */
+  function sauverMaintenant() {
+    if (!minuteur) return Promise.resolve();
+    clearTimeout(minuteur); minuteur = null;
+    return enregistrerBrouillon();
   }
 
   /* ───────── adresses de champ ───────── */
@@ -456,7 +470,7 @@
   global.Marbre = global.Marbre || {};
   global.Marbre.noyau = {
     etat: etat, ecouter: function (f) { ecouteurs.push(f); }, prevenir: prevenir,
-    charger: charger, publie: publie, sale: sale,
+    charger: charger, publie: publie, sale: sale, sauverMaintenant: sauverMaintenant,
     modifier: modifier, ecrire: ecrire, lire: lire, resoudre: resoudre,
     annuler: annuler, retablir: retablir, peutAnnuler: function () { return passe.length > 0; }, peutRetablir: function () { return futur.length > 0; },
     aller: aller, porteur: porteur, selectionner: selectionner, cheminDe: cheminDe, parId: parId,

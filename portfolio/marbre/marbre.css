@@ -28,6 +28,7 @@ ul, ol { padding: 0; list-style: none; }
 .m-ressort { flex: 1; min-width: 0; }
 .m-statut { color: #b9b9b4; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .m-statut--sale { color: #ffd24a; }
+.m-statut--alerte { color: #ff8f80; font-weight: 600; }
 @media (max-width: 1250px) { .m-statut { display: none; } }
 @media (max-width: 980px) { .m-appareils { display: none; } .m-barre .m-selecteur { max-width: 150px; } }
 

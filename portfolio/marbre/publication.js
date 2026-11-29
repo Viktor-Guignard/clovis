@@ -105,8 +105,15 @@
     site.meta.tireLe = new Date().toISOString();
     site.meta.par = 'Marbre ' + VERSION;
     PF.normaliser(site);
-    return Promise.all([lireEnLigne('moteur/gabarit.html'), lireEnLigne('moteur/pages.json')]).then(function (r) {
+    return Promise.all([lireEnLigne('moteur/gabarit.html'), lireEnLigne('moteur/pages.json'), lireEnLigne('moteur/rendu.js')]).then(function (r) {
       if (!r[0]) throw new Error('Le gabarit des pages (moteur/gabarit.html) est introuvable.');
+      /* Les pages sont fabriquées par le moteur chargé dans CET onglet. S'il a été mis à jour en ligne depuis (l'onglet
+         est resté ouvert des jours), publier remettrait en ligne des pages d'un moteur périmé : on demande de recharger. */
+      var enLigne = /version:\s*'([^']+)'/.exec(r[2] || '');
+      if (enLigne && enLigne[1] !== PF.version) {
+        var garde = !M.brouillon.volatil && N.etat.brouillonGarde !== false;
+        throw new Error('Le site a été mis à jour depuis l’ouverture de cet onglet. ' + (garde ? 'Recharge la page — ton brouillon est gardé — puis publie.' : 'Exporte d’abord ton contenu (Réglages), puis recharge la page.'));
+      }
       var fabriques = PF.construire(site, r[0], {});
       var fichiers = fabriques.map(function (f) { return { chemin: f.chemin, texte: f.contenu }; });
       var texteContenu = D.ecrireContenu(site);

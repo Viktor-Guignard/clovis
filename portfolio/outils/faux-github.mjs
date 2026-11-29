@@ -12,6 +12,8 @@
    …  gh.url  gh.lire('a.txt')  gh.tete()  gh.journal  await gh.fermer()            */
 import http from 'node:http'
 import crypto from 'node:crypto'
+import fs from 'node:fs'
+import { pathToFileURL } from 'node:url'
 
 const sha1 = (...morceaux) => {
   const h = crypto.createHash('sha1')
@@ -273,7 +275,8 @@ export async function creerFauxGitHub(options = {}) {
 }
 
 /* Lancé seul : un faux GitHub sur le port demandé, pour essayer l'éditeur à la main. */
-if (import.meta.url === `file://${process.argv[1]}`) {
+const LANCE_SEUL = (() => { try { return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href } catch { return false } })()
+if (LANCE_SEUL) {
   const port = Number(process.argv[2] || 8799)
   const gh = await creerFauxGitHub({ port, depot: process.argv[3] || 'Essai/portfolio' })
   console.log(`Faux GitHub : ${gh.url}  (dépôt ${gh.depot}, jeton « ${gh.jeton} »)`)

@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.6.0' };
+  var PF = { version: '0.6.1' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -91,10 +91,12 @@
       .replace(/ ([—–]) /g, INSEC + '$1 ');
   }
 
-  /* Même chose sur du HTML : on ne touche qu'au texte, jamais aux balises. */
+  /* Même chose sur du HTML : on ne touche qu'au texte, jamais aux balises — ni aux entités (&amp; &lt; &#8217;…), dont
+     le point-virgule n'est pas une ponctuation : « Texte &amp; image » devenait « Texte & ; image ». */
+  var ENTITE = /^&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);$/i;
   function typoRiche(html) {
-    return String(html || '').split(/(<[^>]+>)/).map(function (m) {
-      return m.charAt(0) === '<' ? m : typo(m.replace(/&nbsp;/g, INSEC));
+    return String(html || '').replace(/&nbsp;/g, INSEC).split(/(<[^>]+>|&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);)/i).map(function (m) {
+      return m.charAt(0) === '<' || ENTITE.test(m) ? m : typo(m);
     }).join('');
   }
 
@@ -105,12 +107,25 @@
   var A_VIDER = { script: 1, style: 1, iframe: 1, object: 1, embed: 1, svg: 1, math: 1, template: 1, noscript: 1, head: 1, title: 1 };
   var SYNONYMES = { div: 'p', h1: 'h3', h2: 'h3', h5: 'h4', h6: 'h4', strike: 's', del: 's' };
 
-  function lienSur(href) {
+  /* Une adresse web ou électronique tapée sans son « https:// » ou son « mailto: » (« www.exemple.fr »,
+     « exemple.fr/page », « prenom@exemple.fr ») : prise pour un chemin du site, elle menait à une page introuvable.
+     externe : la cible ne peut pas être une page du site (un réseau) — ce qui ne ressemble pas à une adresse est écarté. */
+  var FICHIER_CONNU = /\.(html?|pdf|jpe?g|png|webp|gif|svg|avif|ico|mp4|webm|mov|mp3|wav|zip|docx?|xlsx?|pptx?|txt|md|js|css|json|xml|woff2?|ttf|otf)$/i;
+  function avecSchema(h, externe) {
+    if (/^[^\s\/@?#]+@[^\s\/@?#]+\.[a-z]{2,}$/i.test(h)) return 'mailto:' + h;
+    var premier = h.split(/[\/?#]/)[0];
+    var domaine = /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(premier) && !FICHIER_CONNU.test(premier);
+    if (/^www\./i.test(h) || domaine) return 'https://' + h;
+    return externe ? '' : h;
+  }
+
+  function lienSur(href, externe) {
     var h = String(href || '').replace(/[\u0000-\u0020]+/g, '').trim();
     if (!h) return '';
-    if (/^(https?:|mailto:|tel:|page:|projet:)/i.test(h)) return String(href).trim();
+    if (/^(https?:\/{0,2}|mailto:|tel:)$/i.test(h)) return '';      // le schéma seul (« https:// » laissé tel quel) : pas d'adresse
+    if (/^(https?:|mailto:|tel:|page:|projet:)/i.test(h)) return externe && /^(page|projet):/i.test(h) ? '' : String(href).trim();
     if (/^[a-z][a-z0-9+.-]*:/i.test(h)) return '';          // javascript:, data:, vbscript:…
-    return String(href).trim();                             // chemin relatif, ancre
+    return avecSchema(String(href).trim(), externe);        // chemin relatif, ancre — ou adresse tapée sans son schéma
   }
 
   function lireAttribut(balise, nom) {
@@ -540,7 +555,7 @@
       id(p, 'p');
       completer(p, { titre: 'Page', description: '', masquee: false, dossier: '' });
       p.blocs = blocs(p.blocs);
-      if (p.adresse === '' && !accueilVu) { accueilVu = true; return; }
+      if (p.adresse === '' && !accueilVu) { accueilVu = true; p.masquee = false; return; }      // l'accueil ne se masque pas
       var a = adresseDepuis(p.adresse || p.titre) || 'page', base = a, n = 2;
       while (prises[a] || ADRESSES_RESERVEES.indexOf(a) >= 0) a = base + '-' + (n++);
       prises[a] = 1; p.adresse = a;
@@ -576,10 +591,13 @@
     return liste;
   }
 
-  function routes(site) {
-    var r = [];
-    site.pages.forEach(function (p) { if (!p.masquee) r.push({ chemin: p.adresse, type: 'page', id: p.id }); });
-    projetsVisibles(site).forEach(function (j) { r.push({ chemin: 'projets/' + j.adresse, type: 'projet', id: j.id }); });
+  /* Les pages du site. options.masques : celles qui sont masquées aussi — l'éditeur doit pouvoir les ouvrir, pour les
+     retoucher ou les démasquer ; le site publié, lui, ne les fabrique pas.
+     L'accueil ne se masque jamais : sans lui la racine du site n'existe plus (index.html était supprimé à la publication). */
+  function routes(site, options) {
+    var r = [], tout = !!(options && options.masques);
+    site.pages.forEach(function (p) { if (tout || !p.masquee || p.adresse === '') r.push({ chemin: p.adresse, type: 'page', id: p.id }); });
+    (tout ? site.projets : projetsVisibles(site)).forEach(function (j) { r.push({ chemin: 'projets/' + j.adresse, type: 'projet', id: j.id }); });
     if (site.automatismes.dossier) r.push({ chemin: 'dossier', type: 'dossier', id: 'dossier' });
     return r;
   }
@@ -588,9 +606,9 @@
     return String(chemin || '').replace(/[?#].*$/, '').replace(/index\.html$/, '').replace(/^\/+|\/+$/g, '');
   }
 
-  function trouver(site, chemin) {
+  function trouver(site, chemin, options) {
     var c = nettoyerChemin(chemin);
-    var liste = routes(site);
+    var liste = routes(site, options);
     for (var i = 0; i < liste.length; i++) if (liste[i].chemin === c) return liste[i];
     return null;
   }
@@ -604,8 +622,9 @@
       var m = /^(page|projet):(.+)$/.exec(lien);
       lien = m ? { type: m[1], cible: m[2] } : { type: 'url', cible: lien };
     }
-    if (lien.type === 'page') { var p = parId(site.pages, lien.cible); return p ? (p.adresse ? p.adresse + '/' : './') : ''; }
-    if (lien.type === 'projet') { var j = parId(site.projets, lien.cible); return j ? 'projets/' + j.adresse + '/' : ''; }
+    /* une page ou un projet masqué n'est pas fabriqué : pas d'adresse, donc pas de lien vers une page introuvable */
+    if (lien.type === 'page') { var p = parId(site.pages, lien.cible); return p && (!p.masquee || p.adresse === '') ? (p.adresse ? p.adresse + '/' : './') : ''; }
+    if (lien.type === 'projet') { var j = parId(site.projets, lien.cible); return j && !j.masque ? 'projets/' + j.adresse + '/' : ''; }
     if (lien.type === 'courriel') return lien.cible ? 'mailto:' + lien.cible : '';
     return lienSur(lien.cible);
   }
@@ -657,6 +676,10 @@
       var h = nettoyer(html, mode);
       if (ctx.typographie) h = typoRiche(h);
       if (ctx.edition) return h;
+      /* un lien vers une page ou un projet supprimé, ou masqué : le texte reste, le lien tombe */
+      h = h.replace(/<a href="((?:page|projet):[^"]*)"[^>]*>([\s\S]*?)<\/a>/g, function (m, href, dedans) {
+        return adresse(site, href.replace(/&amp;/g, '&')) ? m : dedans;
+      });
       /* liens internes « page:… » et « projet:… », liens sortants */
       return h.replace(/<a href="([^"]*)"/g, function (m, href) {
         var brut = href.replace(/&amp;/g, '&');
@@ -693,7 +716,9 @@
         ? '<span class="pf-image-vide"' + ctx.mi(options.adresse) + '>Dépose une image ici</span>' : '';
     }
     var src = ctx.url(image.src);
-    var srcset = image.mini ? ' srcset="' + attr(ctx.url(image.mini)) + ' ' + largeurMini(image) + 'w, ' + attr(src) + ' ' + (image.l || 1600) + 'w" sizes="' + attr(options.sizes || '100vw') + '"' : '';
+    /* À l'impression, pas de choix d'image selon la largeur de la fenêtre : le dossier prend toujours le grand fichier
+       (sa copie pour le PDF était sinon taillée sur l'écran — floue depuis une petite fenêtre ou un téléphone). */
+    var srcset = image.mini && !ctx.impression ? ' srcset="' + attr(ctx.url(image.mini)) + ' ' + largeurMini(image) + 'w, ' + attr(src) + ' ' + (image.l || 1600) + 'w" sizes="' + attr(options.sizes || '100vw') + '"' : '';
     var hate = !options.discrete && !options.cachee && ctx.premiereImage;
     if (!options.discrete && !options.cachee) ctx.premiereImage = false;
     return '<img class="pf-img' + (options.classe ? ' ' + options.classe : '') + '" src="' + attr(src) + '"' + srcset
@@ -715,9 +740,25 @@
   }
   function B(bloc, cle) { return 'bloc:' + bloc.id + '.' + cle; }
 
+  /* Le jour d'un instant (AAAA-MM-JJ), à l'heure de Paris. L'éditeur date un tirage en temps universel : lu tel quel,
+     un site publié le 29 à minuit et demi se disait « tiré le 28 ». Une date sans heure reste ce qu'elle est. */
+  function jourDe(iso) {
+    var s = String(iso || '');
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) {
+      try {
+        var d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          var p = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(p)) return p;
+        }
+      } catch (e) { }
+    }
+    return s.slice(0, 10);
+  }
+
   function dateLongue(iso) {
     var mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(jourDe(iso));
     if (!m) return '';
     var j = Number(m[3]);
     return (j === 1 ? '1er' : j) + ' ' + mois[Number(m[2]) - 1] + ' ' + m[1];
@@ -821,7 +862,8 @@
     rendre: function (b, ctx) {
       var f = figure(ctx, b.image, {
         adresse: B(b, 'image'), adresseLegende: B(b, 'legende'), legende: b.legende,
-        sizes: b.largeur === 'colonne' ? '(min-width: 800px) 720px, 100vw' : '100vw', folio: ctx.folioSuivant ? ctx.folioSuivant() : 0
+        /* un bloc Image encore vide ne prend pas de numéro : folios() ne compte que les images qui existent */
+        sizes: b.largeur === 'colonne' ? '(min-width: 800px) 720px, 100vw' : '100vw', folio: ctx.folioSuivant && b.image && b.image.src ? ctx.folioSuivant() : 0
       });
       if (!f) return '';
       return ouvrir(ctx, b, 'pf-b-image--' + attr(b.largeur) + classePresentation(ctx, b)) + '<div class="pf-largeur">' + f + '</div></section>';
@@ -1061,6 +1103,8 @@
         h += '<div class="pf-chemin" data-defile="chemin" tabindex="0" role="group" aria-label="Chemin de fer : toutes les pages du portfolio">';
         liste.forEach(function (j) {
           var f = ctx.folios.projets[j.id] ? ctx.folios.projets[j.id].debut : 0;
+          /* la première page d'un projet est sa page d'ouverture : sans couverture à y montrer, ses images commencent à la suivante */
+          if (!(j.couverture && j.couverture.src)) f += 1;
           var vues = (j.couverture && j.couverture.src ? [j.couverture] : []).concat(imagesDe(j.blocs)).slice(0, 9);
           h += '<a class="pf-cahier" href="projets/' + attr(j.adresse) + '/"><span class="pf-cahier-titre">' + ctx.t(j.titre) + '</span><span class="pf-cahier-pages">';
           vues.forEach(function (i, n) {
@@ -1121,7 +1165,8 @@
       }
       if (b.cv && id.cv) liens += '<li><a href="' + attr(ctx.url(id.cv)) + '" download>Télécharger le CV <span class="pf-lien-note">(PDF)</span></a></li>';
       if (b.reseaux) (id.reseaux || []).forEach(function (r) {
-        if (r && r.url && lienSur(r.url)) liens += '<li><a href="' + attr(lienSur(r.url)) + '" target="_blank" rel="noopener me">' + ctx.t(r.nom || r.url) + '</a></li>';
+        var u = r && r.url ? lienSur(r.url, true) : '';
+        if (u) liens += '<li><a href="' + attr(u) + '" target="_blank" rel="noopener me">' + ctx.t(r.nom || r.url) + '</a></li>';
       });
       if (liens) h += '<ul class="pf-contact-liens">' + liens + '</ul>';
       if (id.ville) h += '<p class="pf-contact-ville">' + ctx.t(id.ville) + '</p>';
@@ -1172,7 +1217,8 @@
 
   function videoIncorporee(url) {
     var u = String(url || '');
-    var y = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/.exec(u);
+    /* « v= » n'est pas toujours le premier paramètre (…/watch?app=desktop&v=…), et un direct s'écrit /live/… */
+    var y = /(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/.exec(u);
     if (y) return 'https://www.youtube-nocookie.com/embed/' + y[1] + '?autoplay=1';
     var v = /vimeo\.com\/(?:video\/)?(\d+)/.exec(u);
     if (v) return 'https://player.vimeo.com/video/' + v[1] + '?autoplay=1';
@@ -1626,7 +1672,7 @@
 
   function pied(ctx) {
     var site = ctx.site;
-    var annee = site.automatismes.millesime ? String(ctx.maintenant || '').slice(0, 4) : '';
+    var annee = site.automatismes.millesime ? jourDe(ctx.maintenant).slice(0, 4) : '';
     var nom = [site.identite.prenom, site.identite.nom].filter(Boolean).join(' ') || site.site.titre;
     var e = ligneEpreuve(ctx);
     return '<footer class="pf-pied"><div class="pf-largeur pf-pied-grille">'
@@ -1638,8 +1684,14 @@
       + '</div></footer>';
   }
 
+  /* En édition seulement : dire qu'une page ou un projet masqué n'est pas en ligne (le visiteur, lui, n'y arrive jamais). */
+  function noteMasque(ctx, texte) {
+    return ctx.edition ? '<section class="pf-bloc pf-note-masque"><div class="pf-largeur"><p class="pf-vide">' + texte + '</p></div></section>' : '';
+  }
+
   function corpsPage(ctx, page) {
     return '<main id="contenu" class="pf-page pf-page--' + (page.adresse === '' ? 'accueil' : 'ordinaire') + '" tabindex="-1">'
+      + (page.masquee ? noteMasque(ctx, 'Page masquée : elle n’est pas en ligne. Pour la publier, décoche « Masquer cette page » dans l’onglet Pages.') : '')
       + (rendreBlocs(ctx, page.blocs) || (ctx.edition ? '<section class="pf-bloc"><div class="pf-largeur"><p class="pf-vide">Page vide : ajoute un premier bloc.</p></div></section>' : ''))
       + '</main>';
   }
@@ -1657,7 +1709,8 @@
     if (j.categories.length) meta += '<div><dt>Nature</dt><dd>' + j.categories.map(function (c) { return ctx.t(c); }).join(', ') + '</dd></div>';
     if (f) meta += '<div><dt>Pages</dt><dd>' + f.debut + (f.fin > f.debut ? '\u00A0–\u00A0' + f.fin : '') + '</dd></div>';
 
-    var h = '<main id="contenu" class="pf-page pf-page--projet" tabindex="-1" data-projet="' + attr(j.titre) + '">';
+    var h = '<main id="contenu" class="pf-page pf-page--projet" tabindex="-1" data-projet="' + attr(j.titre) + '">'
+      + (j.masque ? noteMasque(ctx, 'Projet masqué : il n’est pas en ligne. Pour le publier, décoche « Masquer ce projet » dans sa fiche (onglet Projets).') : '');
     h += '<header class="pf-bloc pf-projet-entete"><div class="pf-largeur">'
       + '<p class="pf-fil"><a href="./">Sommaire</a></p>'
       + champ(ctx, 'h1', 'pf-titre-page', P + 'titre', j.titre, 'texte', 'Titre du projet')
@@ -1726,7 +1779,7 @@
   /* LE rendu d'une page. chemin inconnu → la page introuvable. */
   function rendre(site, chemin, options) {
     var ctx = contexte(site, chemin, options);
-    var route = trouver(site, ctx.chemin);
+    var route = trouver(site, ctx.chemin, { masques: ctx.edition });      // en édition, une page masquée s'ouvre quand même
     var titreSite = site.site.titre, r;
     if (!route) {
       ctx.type = 'introuvable';
@@ -1798,8 +1851,14 @@
 
   /* ═══════════════ FICHIERS ═══════════════ */
 
+  /* Les n premiers caractères d'un texte, entiers : un émoji tient sur deux unités, et le couper en deux faisait
+     échouer toute la fabrication des pages (« URI malformed »). Une demi-paire isolée est écartée. */
+  function premiers(texte, n) {
+    return (String(texte === undefined || texte === null ? '' : texte).match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]/g) || []).slice(0, n).join('');
+  }
+
   function pastille(site) {
-    var lettres = String(site.site.pastille || ((site.identite.prenom || '').charAt(0) + (site.identite.nom || '').charAt(0)) || site.site.titre.charAt(0)).slice(0, 3);
+    var lettres = premiers(site.site.pastille || (premiers(site.identite.prenom, 1) + premiers(site.identite.nom, 1)) || premiers(site.site.titre, 1), 3);
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + couleurSure(site.apparence.ton, '#e30613') + '"/>'
       + '<text x="32" y="43" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="' + (lettres.length > 2 ? 24 : 30) + '" text-anchor="middle" fill="' + (contraste(site.apparence.ton, '#ffffff') >= 3 ? '#ffffff' : '#000000') + '">' + echapper(lettres.toUpperCase()) + '</text></svg>';
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
@@ -1876,7 +1935,7 @@
     fichiers.push({ chemin: '404.html', contenu: page(site, '', gabarit, o404) });
     var abs = racineAbsolue(site);
     if (abs && site.site.indexation) {
-      var jour = String(site.meta.tireLe || '').slice(0, 10);
+      var jour = jourDe(site.meta.tireLe);
       fichiers.push({
         chemin: 'sitemap.xml',
         contenu: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

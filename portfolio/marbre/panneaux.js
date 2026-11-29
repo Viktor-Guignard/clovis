@@ -29,7 +29,8 @@
             U.confirmer('Supprimer la page « ' + p.titre + ' » ?', 'Ses blocs seront supprimés avec elle. Tu pourras annuler (⌘Z) tant que tu n’as pas quitté l’éditeur.', 'Supprimer', true).then(function (ok) { if (ok) N.page.supprimer(p.id); });
           })));
       liste.appendChild(li);
-      if (ouvertes[p.id]) liste.appendChild(h('li', { class: 'm-rangee-detail' }, form(PF.PAGE, 'page:' + p.id, { adresse: { prefixe: '/', accueil: p.adresse === '', renommer: function (a) { N.page.renommerAdresse(p.id, a); } } })));
+      /* l'accueil ne se masque pas : sans lui la racine du site n'existe plus */
+      if (ouvertes[p.id]) liste.appendChild(h('li', { class: 'm-rangee-detail' }, form(PF.PAGE, 'page:' + p.id, { ignorer: p.adresse === '' ? ['masquee'] : null, adresse: { prefixe: '/', accueil: p.adresse === '', renommer: function (a) { N.page.renommerAdresse(p.id, a); } } })));
     });
     c.appendChild(liste);
 
@@ -51,7 +52,11 @@
     ajout.appendChild(h('option', { value: 'lien', text: 'Un lien vers un autre site…' }));
     ajout.addEventListener('change', function () {
       var v = ajout.value; ajout.value = '';
-      if (v === 'lien') U.demander('Lien du menu', 'Adresse du site', 'https://', 'Ajouter').then(function (u) { if (u) N.menu.ajouter({ type: 'lien', url: u, libelle: u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') }); });
+      if (v === 'lien') U.demander('Lien du menu', 'Adresse du site', 'https://', 'Ajouter').then(function (u) {
+        u = String(u || '').trim();
+        if (!u || /^https?:\/{0,2}$/i.test(u)) return;                 // rien de saisi : pas d'entrée vide dans le menu
+        N.menu.ajouter({ type: 'lien', url: u, libelle: u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') });
+      });
       else if (v) N.menu.ajouter({ type: 'page', cible: v.slice(5) });
     });
     c.appendChild(ajout);

@@ -146,6 +146,45 @@ async function site() {
     await p.click('.pf-negatif-bouton')
   })
 
+  /* l'outil de construction, lancé depuis un chemin qui porte un espace et un accent, et passe par un lien */
+  await essai('construire depuis un dossier au nom composé', async () => {
+    const { execFileSync } = await import('node:child_process'), os = await import('node:os')
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pf essai é-')), lien = path.join(tmp, 'BTS Édition')
+    fs.symlinkSync(path.join(PORTFOLIO, '..'), lien)
+    let sortie = ''
+    try { sortie = execFileSync('node', [path.join(lien, 'portfolio/outils/construire.mjs'), '--verifier'], { encoding: 'utf8' }) } catch (e) { sortie = 'code ' + e.status + ' ' + (e.stdout || '') }
+    fs.rmSync(tmp, { recursive: true, force: true })
+    ok(/À jour : \d+ fichiers/.test(sortie), 'construire.mjs répond aussi quand le dossier a un espace ou un accent dans son nom (il ne faisait rien, sans le dire)', JSON.stringify(sortie.slice(0, 80)))
+  })
+
+  /* Le moteur devant des saisies qu'un auteur fera un jour : rien ne doit casser le site ni la fabrication des pages. */
+  await essai('moteur : saisies limites', async () => {
+    await p.goto(BASE + '?fige=1'); await p.waitForTimeout(200)
+    const r = await p.evaluate(async () => {
+      const neuf = () => JSON.parse(JSON.stringify(window.PORTFOLIO)), corps = (s, c) => PF.rendre(PF.normaliser(s), c, {}).corps
+      const gabarit = await (await fetch('moteur/gabarit.html')).text(), o = {}
+      { const s = neuf(); s.pages[0].blocs.find((x) => x.type === 'titre').texte = 'Texte &amp; image'; o.esperluette = /Texte &amp; image/.test(corps(s, '')) }
+      { const s = neuf(); s.identite.reseaux = [{ nom: 'A', url: 'www.exemple.fr/a' }, { nom: 'B', url: 'exemple.fr' }, { nom: 'C', url: '@pseudo' }]; const h = corps(s, '')
+        o.reseaux = /href="https:\/\/www\.exemple\.fr\/a"/.test(h) && /href="https:\/\/exemple\.fr"/.test(h) && !/pseudo"/.test(h)
+        o.liens = ['prenom@exemple.fr', 'medias/cv.pdf', 'cv/', '#contact', 'exemple.fr/page'].map((c) => PF.nettoyer('<a href="' + c + '">x</a>', 'ligne').replace(/<a href="([^"]*)".*/, '$1')).join(' ') }
+      { const s = neuf(); s.pages.find((x) => x.adresse === '').masquee = true; o.accueil = PF.construire(PF.normaliser(s), gabarit, {}).some((f) => f.chemin === 'index.html') }
+      { const s = neuf(); s.site.pastille = '📚📚'; try { PF.construire(PF.normaliser(s), gabarit, {}); o.emoji = 'passe' } catch (e) { o.emoji = String(e.message) } }
+      { const s = neuf(); s.pages.find((x) => x.adresse === 'cv').masquee = true; const n = PF.normaliser(s)
+        o.masquee = !/href="cv\//.test(PF.rendre(n, '', {}).corps) && !PF.trouver(n, 'cv') && !!PF.trouver(n, 'cv', { masques: true }) && PF.rendre(n, 'cv', { edition: true }).type === 'page' && PF.rendre(n, 'cv', {}).type === 'introuvable' }
+      { const s = neuf(), j = s.projets.find((x) => x.id === 'j_contrechamp'), plein = j.blocs.find((b) => b.type === 'image' && b.image && b.image.src), lire = (x) => (corps(x, 'projets/' + j.adresse).match(/data-folio="\d+"/g) || []).join(' ')
+        const avant = lire(neuf()); j.blocs.splice(j.blocs.indexOf(plein), 0, { id: 'b_vide_essai', type: 'image', image: null, legende: '' }); o.folios = !!plein && lire(s) === avant }
+      o.date = PF.dateLongue('2026-11-28T23:30:00.000Z') + ' | ' + PF.dateLongue('2026-11-28')
+      return o
+    })
+    ok(r.esperluette, 'la typographie laisse les entités tranquilles : « Texte & image » ne devient pas « Texte & ; image »')
+    ok(r.reseaux && r.liens === 'mailto:prenom@exemple.fr medias/cv.pdf cv/ #contact https://exemple.fr/page', 'une adresse tapée sans « https:// » ou « mailto: » reçoit son schéma ; un chemin du site reste un chemin', r.liens)
+    ok(r.accueil, 'masquer l’accueil ne supprime pas la racine du site : index.html est toujours fabriqué')
+    ok(r.emoji === 'passe', 'un émoji dans les lettres de l’icône d’onglet ne fait pas échouer la fabrication', r.emoji)
+    ok(r.masquee, 'une page masquée : plus de lien vers elle sur le site, mais l’éditeur peut encore l’ouvrir')
+    ok(r.folios, 'un bloc Image encore vide ne décale pas les numéros de page')
+    ok(r.date === '29 novembre 2026 | 28 novembre 2026', 'la date de tirage se lit à l’heure de Paris', r.date)
+  })
+
   /* les projets en 3D : le livre, le cahier, le dépliant, la grille */
   const scene = () => p.locator('.pf-volume:not(.pf-volume--mini)')
   const angle = (nom) => p.evaluate((n) => parseFloat(document.querySelector('.pf-volume:not(.pf-volume--mini)').style.getPropertyValue(n)), nom)
@@ -243,6 +282,77 @@ async function site() {
     await p.mouse.click(carte.x + carte.width / 2, carte.y + carte.height / 2); await p.waitForTimeout(400)
     ok(/\/projets\/[a-z0-9-]+\/$/.test(p.url().replace(/\?.*$/, '')), 'un clic sur la carte l’ouvre', p.url())
   })
+  /* des gestes qui laissaient l'objet 3D dans un état bancal (animations en marche : pas de ?fige) */
+  await essai('3D : gestes limites', async () => {
+    await p.goto(BASE + 'projets/abecedaire-du-kung-fu/'); await p.waitForTimeout(1300)
+    await scene().scrollIntoViewIfNeeded()
+    const v = await p.locator('.pf-v-volet').nth(3).boundingBox()
+    await p.mouse.click(v.x + v.width / 2, v.y + v.height / 2); await p.waitForTimeout(1300)
+    await p.click('[data-v="ensemble"]'); await p.waitForTimeout(120)
+    await p.click('[data-v="retourner"]'); await p.waitForTimeout(3200)
+    const tourne = await angle('--ry')
+    ok(tourne > 170 && tourne < 230, 'dépliant : « Retourner » cliqué pendant le retour à la vue d’ensemble est bien exécuté', String(tourne))
+    await p.goto(BASE + 'projets/contre-champ/'); await p.waitForTimeout(900)
+    await scene().scrollIntoViewIfNeeded()
+    const b = await scene().boundingBox()
+    await p.mouse.move(b.x + 20, b.y + b.height / 2); await p.mouse.down()
+    await p.mouse.move(b.x - 80, b.y + b.height / 2)            // d'un seul mouvement, hors de la scène
+    await p.mouse.up(); await p.waitForTimeout(250)
+    const a1 = await angle('--ry'); await p.waitForTimeout(600); const a2 = await angle('--ry')
+    await p.click('[data-v="retourner"]'); await p.waitForTimeout(1800)
+    ok(a1 !== a2 && Math.abs((await angle('--ry')) - 206) < 3, 'souris enfoncée puis sortie d’un trait : la saisie ne reste pas collée (le balancement continue, « Retourner » répond)', a1 + ' ' + a2 + ' → ' + await angle('--ry'))
+  })
+  /* sur téléphone : le retour arrière, le menu, la visionneuse, le doigt sur l'objet 3D */
+  await essai('téléphone : retour arrière et gestes', async () => {
+    const c4 = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    const m = await c4.newPage(); suivre(m, erreurs)
+    const defile = async () => { await m.evaluate(() => window.scrollTo(0, 400)); await m.waitForTimeout(120); return m.evaluate(() => ({ y: window.scrollY, verrou: document.body.style.overflow })) }
+    await m.goto(BASE + '?fige=1'); await m.waitForTimeout(300)
+    await m.locator('.pf-sommaire-ligne').first().click(); await m.waitForTimeout(400)
+    await m.click('.pf-menu-bouton'); await m.waitForTimeout(150)
+    await m.goBack(); await m.waitForTimeout(400)
+    const apresRetour = await defile()
+    ok(apresRetour.verrou === '' && apresRetour.y > 100 && await m.locator('.pf-menu--ouvert').count() === 0, 'menu ouvert puis retour arrière : la page précédente défile toujours', JSON.stringify(apresRetour))
+    await m.evaluate(() => window.scrollTo(0, 0)); await m.click('.pf-menu-bouton'); await m.waitForTimeout(150)
+    await m.setViewportSize({ width: 1000, height: 700 }); await m.waitForTimeout(400)
+    const apresRotation = await defile()
+    ok(apresRotation.verrou === '' && apresRotation.y > 100, 'menu ouvert puis écran élargi (téléphone tourné) : le défilement n’est pas resté verrouillé', JSON.stringify(apresRotation))
+    await m.setViewportSize({ width: 390, height: 844 })
+    /* la visionneuse : on arrive sur le projet par un lien (sans rechargement), on ouvre une image, on revient en arrière */
+    await m.goto(BASE + '?fige=1'); await m.waitForTimeout(250)
+    await m.locator('.pf-sommaire-ligne').first().click(); await m.waitForTimeout(450)
+    const cadres = m.locator('#contenu .pf-figure .pf-cadre')
+    const premier = (await cadres.evaluateAll((l) => l.map((c) => c.getClientRects().length > 0))).indexOf(true)
+    await cadres.nth(premier).scrollIntoViewIfNeeded(); await cadres.nth(premier).click(); await m.waitForTimeout(250)
+    const ouverte = await m.locator('.pf-visionneuse').isVisible()
+    await m.goBack(); await m.waitForTimeout(450)
+    ok(ouverte && m.url().replace(/\?.*$/, '') === BASE && !(await m.locator('.pf-visionneuse').isVisible()) && (await m.evaluate(() => document.body.style.overflow)) === '', 'visionneuse ouverte puis retour arrière : elle ne reste pas par-dessus une autre page', ouverte + ' ' + m.url())
+    /* une adresse d'entrée au paramètre mal formé */
+    await m.goto(BASE + 'projets/contre-champ/?nom=Andr%E9&promo=50%'); await m.waitForTimeout(500)
+    ok(await m.evaluate(() => document.documentElement.classList.contains('pf-pret')) && await m.locator('.pf-volume[data-volume]').first().evaluate((s) => s.style.getPropertyValue('--rx') !== ''), 'un pour-cent mal formé dans l’adresse n’arrête pas le script (menu, 3D et navigation restent en marche)')
+    /* le doigt part de l'objet 3D pour faire défiler la page : l'objet ne doit pas s'incliner */
+    await m.goto(BASE + 'projets/contre-champ/'); await m.waitForTimeout(1000)
+    const sc = await m.locator('.pf-volume:not(.pf-volume--mini)').boundingBox()
+    const cdp = await c4.newCDPSession(m), x = sc.x + sc.width / 2, y0 = Math.min(780, sc.y + sc.height * 0.75)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] })
+    for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + i, y: y0 - i * 24 }] }); await m.waitForTimeout(16) }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await m.waitForTimeout(450)
+    const pose = () => m.evaluate(() => { const s = document.querySelector('.pf-volume:not(.pf-volume--mini)').style; return { rx: parseFloat(s.getPropertyValue('--rx')), ry: parseFloat(s.getPropertyValue('--ry')), y: window.scrollY } })
+    const p1 = await pose(); await m.waitForTimeout(600); const p2 = await pose()
+    ok(p1.y > 60 && p1.rx < -6 && p1.rx > -12 && p1.ry !== p2.ry, 'faire défiler la page en partant de l’objet 3D ne l’incline pas et n’arrête pas son balancement', JSON.stringify([p1, p2]))
+    await c4.close()
+    /* un lien cliqué avant l'arrivée des polices : la page suivante ne doit pas être montée deux fois */
+    const c5 = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    const l = await c5.newPage(); suivre(l, erreurs)
+    await l.route('**/*.woff2', async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue().catch(() => { }) })
+    await l.goto(BASE, { waitUntil: 'commit' })
+    await l.waitForSelector('html.pf-pret', { timeout: 6000 })
+    await l.locator('.pf-sommaire-ligne').first().click({ force: true })
+    await l.waitForTimeout(2000)
+    await l.click('.pf-menu-bouton'); await l.waitForTimeout(250)
+    ok(/\/projets\//.test(l.url()) && await l.locator('.pf-menu--ouvert').count() === 1 && (await l.getAttribute('.pf-menu-bouton', 'aria-expanded')) === 'true', 'un lien cliqué avant l’arrivée des polices : le menu de la page suivante s’ouvre (elle n’est pas montée deux fois)', l.url())
+    await c5.close()
+  })
   /* la visionneuse : une image en grand, les autres aux flèches — seulement celles que la page montre */
   await essai('visionneuse', async () => {
     await p.goto(BASE + 'projets/contre-champ/?fige=1'); await p.waitForTimeout(400)
@@ -317,6 +427,62 @@ async function editeur() {
     ok(await F().locator('[data-bloc]').count() >= 3, 'l’aperçu affiche les blocs de l’accueil, éditables')
     ok(!(await etat()).sale, 'à l’ouverture, rien à publier')
     ok(await p.locator('.m-rangee').count() >= 3, 'le panneau Blocs liste les blocs de la page')
+  })
+
+  /* Passer d'un texte à un autre : la page ne doit pas se redessiner sous le curseur (le champ où l'on vient de
+     cliquer disparaissait, et Retour arrière, hors de tout champ, supprimait le bloc sélectionné). */
+  await essai('d’un texte à l’autre', async () => {
+    const un = F().locator('.pf-signature'), deux = F().locator('[data-bloc="b_bref"] dd[data-m], [data-bloc="b_bref"] [data-m]').first()
+    const blocs = await F().locator('[data-bloc]').count()
+    const adresse = await deux.getAttribute('data-m'), avant = await lire(adresse)
+    await un.click(); await p.waitForTimeout(80)
+    await deux.click(); await p.waitForTimeout(300)
+    const foyer = () => p.frame({ url: /marbre=1/ }).evaluate(() => { const a = document.activeElement, c = a && a.closest ? a.closest('[data-m]') : null; return c ? c.getAttribute('data-m') : (a ? a.tagName : '') })
+    ok((await foyer()) === adresse, 'cliquer d’un texte à un autre : le curseur reste dans le second', await foyer())
+    await p.keyboard.press('End'); await p.keyboard.type('Zq'); await p.waitForTimeout(200)
+    ok((await lire(adresse)) === avant + 'Zq', 'et la frappe y arrive', JSON.stringify(await lire(adresse)))
+    /* la page se redessine pendant qu'on écrit (une image importée arrive, par exemple) : le curseur doit rester où il est */
+    await p.keyboard.press('ArrowLeft')
+    await p.evaluate(() => Marbre.apercu.rafraichir()); await p.waitForTimeout(250)
+    await p.keyboard.type('w'); await p.waitForTimeout(200)
+    ok((await foyer()) === adresse && (await lire(adresse)) === avant + 'Zwq', 'si la page se redessine pendant la frappe, le curseur reste à sa place', JSON.stringify(await lire(adresse)))
+    await p.keyboard.press('End'); await p.keyboard.press('Backspace')
+    await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); await p.waitForTimeout(300)
+    ok(await F().locator('[data-bloc]').count() === blocs && (await lire(adresse)) === avant, 'Retour arrière y efface des lettres, pas le bloc', (await F().locator('[data-bloc]').count()) + ' blocs, ' + JSON.stringify(await lire(adresse)))
+    /* sorti du texte (Échap), Retour arrière ne doit pas davantage supprimer le bloc : on vient d'écrire, pas de le choisir */
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150)
+    await p.keyboard.press('Backspace'); await p.waitForTimeout(300)
+    ok(await F().locator('[data-bloc]').count() === blocs, 'sorti du texte par Échap, Retour arrière ne supprime pas le bloc qu’on écrivait', (await F().locator('[data-bloc]').count()) + ' blocs')
+    await p.locator('.m-panneau-titre').click(); await p.waitForTimeout(200)
+    await p.evaluate(() => { while (Marbre.noyau.peutAnnuler()) Marbre.noyau.annuler() }); await p.waitForTimeout(250)
+  })
+
+  /* masquer : l'accueil ne se masque pas ; une page ou un projet masqué s'ouvre encore dans l'éditeur (pour le démasquer) */
+  await essai('pages et projets masqués', async () => {
+    await p.locator('.m-onglet', { hasText: 'Pages' }).click(); await p.waitForTimeout(200)
+    const reglages = async (nom) => { await p.locator('.m-rangee', { hasText: nom }).first().locator('.m-rangee-actions button').first().click(); await p.waitForTimeout(200); return p.locator('.m-rangee-detail', { hasText: 'Masquer cette page' }).count() }
+    const surAccueil = await reglages('Accueil')
+    await p.locator('.m-rangee', { hasText: 'Accueil' }).first().locator('.m-rangee-actions button').first().click(); await p.waitForTimeout(150)
+    const surCV = await reglages('CV')
+    await p.locator('.m-rangee', { hasText: 'CV' }).first().locator('.m-rangee-actions button').first().click(); await p.waitForTimeout(150)
+    const force = await p.evaluate(() => { Marbre.noyau.ecrire('page:p_accueil.masquee', true); return Marbre.noyau.etat.site.pages[0].masquee })
+    ok(surAccueil === 0 && surCV === 1 && force === false, 'l’accueil ne se masque pas : la bascule n’y est pas proposée, et le contenu la refuse', surAccueil + ' ' + surCV + ' ' + force)
+    await p.evaluate(() => Marbre.noyau.aller('attestations')); await p.waitForTimeout(350)
+    ok((await etat()).chemin === 'attestations' && await p.evaluate(() => Marbre.noyau.porteur().objet.id) === 'p_attestations' && await F().locator('.pf-note-masque').count() === 1 && await F().locator('[data-bloc]').count() >= 1,
+      'une page masquée s’ouvre dans l’éditeur, avec ses blocs et la mention « pas en ligne »', JSON.stringify(await etat()))
+    await p.evaluate(() => { Marbre.noyau.aller('projets/contre-champ') }); await p.waitForTimeout(350)
+    await p.evaluate(() => { Marbre.noyau.ecrire('projet:j_contrechamp.masque', true) }); await p.waitForTimeout(350)
+    ok((await etat()).chemin === 'projets/contre-champ' && await p.evaluate(() => Marbre.noyau.porteur().objet.id) === 'j_contrechamp' && await F().locator('.pf-note-masque').count() === 1 && (await F().locator('h1').textContent()).length > 3,
+      'un projet qu’on vient de masquer reste ouvert dans l’éditeur : on peut encore le démasquer', JSON.stringify(await etat()))
+    await p.evaluate(() => { Marbre.noyau.annuler() }); await p.waitForTimeout(300)
+    ok(await F().locator('.pf-note-masque').count() === 0, 'démasqué, la mention disparaît')
+    /* annuler la création d'une page : l'éditeur ne reste pas sur une adresse qui n'existe plus */
+    await p.evaluate(() => { Marbre.noyau.page.creer('Essai de page', 'vide', false) }); await p.waitForTimeout(350)
+    const cree = (await etat()).chemin
+    await p.evaluate(() => { Marbre.noyau.annuler() }); await p.waitForTimeout(350)
+    ok(cree === 'essai-de-page' && (await etat()).chemin === '' && await F().locator('.pf-page--accueil').count() === 1, 'annuler la création d’une page ramène à l’accueil, pas sur une « page blanche »', cree + ' → ' + JSON.stringify((await etat()).chemin))
+    await p.evaluate(() => { while (Marbre.noyau.peutAnnuler()) Marbre.noyau.annuler() }); await p.waitForTimeout(250)
+    await p.locator('.m-onglet', { hasText: 'Blocs' }).click(); await p.waitForTimeout(150)
   })
 
   await essai('écrire dans la page', async () => {
@@ -558,8 +724,58 @@ async function editeur() {
     ok(!(await etat()).sale, 'la retouche annulée, il n’y a de nouveau rien à publier')
   })
 
+  const publier = async () => {
+    await p.locator('.m-barre .m-b--premier', { hasText: 'Publier' }).click()
+    await p.locator('dialog .m-b--premier', { hasText: 'Publier l’épreuve' }).click()
+    await p.locator('dialog').waitFor({ state: 'detached', timeout: 15000 }); await p.waitForTimeout(250)
+  }
+  /* Une page supprimée doit quitter le dépôt à la publication suivante, même si le site servi est en retard sur lui
+     (ici il l'est toujours : le serveur d'essai sert le disque, où la page « Lectures » n'a jamais existé). */
+  await essai('supprimer une page publiée', async () => {
+    ok(gh.fichiers().includes('portfolio/lectures/index.html'), 'la page créée plus haut est dans le dépôt')
+    await p.evaluate(() => { const l = Marbre.noyau.etat.site.pages.find((x) => x.adresse === 'lectures'); Marbre.noyau.page.supprimer(l.id) }); await p.waitForTimeout(300)
+    await publier()
+    ok(!gh.fichiers().includes('portfolio/lectures/index.html') && !/lectures/.test(gh.texte('portfolio/moteur/pages.json')), 'supprimée puis publiée, la page quitte le dépôt (la liste des pages est lue dans le dépôt, pas sur le site servi)')
+    ok(gh.fichiers().includes('portfolio/index.html') && gh.fichiers().includes('portfolio/404.html'), 'l’accueil et la page introuvable, eux, ne sont jamais retirés')
+  })
+
+  /* Deux images importées l'une après l'autre au même endroit : seule la seconde part à la publication. La première
+     doit rester en attente — « annuler » peut la rappeler dans le contenu, et il lui faudra son fichier. */
+  await essai('image remplacée avant de publier, puis rappelée par « annuler »', async () => {
+    const image = (nom, couleur) => p.evaluate(async ([n, c]) => { const k = document.createElement('canvas'); k.width = 1200; k.height = 800; const x = k.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1200, 800); x.fillStyle = '#fff'; x.fillRect(100, 100, 300, 200); const b = await new Promise((r) => k.toBlob(r, 'image/png')); return { name: n, mimeType: 'image/png', buffer: Array.from(new Uint8Array(await b.arrayBuffer())) } }, [nom, couleur])
+    const remplacer = async (nom, couleur) => {
+      const fichier = await image(nom, couleur), choix = p.waitForEvent('filechooser')
+      await p.locator('.m-ligne', { hasText: 'Image de couverture' }).locator('.m-b', { hasText: 'Remplacer' }).click()
+      await (await choix).setFiles({ name: fichier.name, mimeType: fichier.mimeType, buffer: Buffer.from(fichier.buffer) })
+      await p.waitForFunction((n) => (Marbre.noyau.lire('projet:j_contrechamp.couverture').src || '').includes(n), nom.replace('.png', ''), { timeout: 8000 }); await p.waitForTimeout(300)
+    }
+    await p.evaluate(() => Marbre.noyau.aller('projets/contre-champ')); await p.waitForTimeout(350)
+    await p.locator('.m-onglet', { hasText: 'Projets' }).click(); await p.waitForTimeout(200)
+    await remplacer('premiere.png', '#1f6feb'); await remplacer('seconde.png', '#2da44e')
+    await publier()
+    const enAttente = await p.evaluate(() => Object.keys(Marbre.noyau.etat.medias))
+    ok(gh.fichiers().some((f) => /medias\/seconde-/.test(f)) && !gh.fichiers().some((f) => /medias\/premiere-/.test(f)) && enAttente.some((c) => /premiere-/.test(c)) && !enAttente.some((c) => /seconde-/.test(c)),
+      'seule l’image citée part au dépôt ; l’autre reste en attente dans l’éditeur', enAttente.join(' '))
+    ok(!(await etat()).sale, 'et il n’y a plus rien à publier')
+    await p.evaluate(() => { Marbre.noyau.annuler() }); await p.waitForTimeout(300)
+    const rappelee = (await lire('projet:j_contrechamp.couverture')).src
+    await publier()
+    ok(/premiere-/.test(rappelee) && gh.fichiers().includes('portfolio/' + rappelee) && gh.texte('portfolio/contenu.js').includes(rappelee), '« annuler » rappelle la première image : republiée, son fichier part avec elle (plus d’image cassée en ligne)', rappelee)
+  })
+
+  /* la légende d'une image, corrigée dans le panneau : sans perdre sa mise en forme, et sans écrire de HTML brut */
+  await essai('légendes dans le panneau', async () => {
+    await p.evaluate(() => { Marbre.noyau.aller('projets/contre-champ'); Marbre.noyau.ecrire('bloc:b_cc_etude.images.1.legende', '<i>Contre-champ</i>, couverture &amp; dos'); Marbre.noyau.selectionner('b_cc_etude'); Marbre.app.ouvrir('blocs') }); await p.waitForTimeout(400)
+    const legendes = p.locator('.m-images input[placeholder="Légende"]')
+    ok(await legendes.count() === 2 && await legendes.nth(1).isDisabled() && !(await legendes.nth(0).isDisabled()) && (await legendes.nth(1).inputValue()) === 'Contre-champ, couverture & dos', 'une légende mise en forme ne se retape pas dans le panneau (elle y perdrait son italique)')
+    await legendes.nth(0).fill('Mesure : a < b & c'); await p.waitForTimeout(250)
+    ok((await lire('bloc:b_cc_etude.images.0.legende')) === 'Mesure : a &lt; b &amp; c' && (await lire('bloc:b_cc_etude.images.1.legende')) === '<i>Contre-champ</i>, couverture &amp; dos', 'une légende sans mise en forme s’y corrige, et « < » y reste du texte', JSON.stringify(await lire('bloc:b_cc_etude.images.0.legende')))
+    await p.evaluate(() => { Marbre.noyau.annuler(); Marbre.noyau.annuler() }); await p.waitForTimeout(300)
+    ok(!(await etat()).sale, 'les deux retouches annulées, rien à publier')
+  })
+
   await essai('conflit', async () => {
-    gh.pousserAilleurs({ 'portfolio/contenu.js': gh.texte('portfolio/contenu.js').replace('"epreuve": 2', '"epreuve": 7') }, 'Publié depuis un autre poste')
+    gh.pousserAilleurs({ 'portfolio/contenu.js': gh.texte('portfolio/contenu.js').replace(/"epreuve": \d+/, '"epreuve": 77') }, 'Publié depuis un autre poste')
     await p.evaluate(() => Marbre.noyau.ecrire('site.signature', 'Une signature changée ici'))
     const avant = gh.nombreDeCommits()
     await p.locator('.m-barre .m-b--premier', { hasText: 'Publier' }).click()

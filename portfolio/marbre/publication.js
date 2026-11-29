@@ -99,13 +99,28 @@
     return lignes;
   }
 
+  /* La liste des pages fabriquées à la publication précédente, pour retirer celles qui n'existent plus. On la lit dans
+     le DÉPÔT : le site servi a une minute de retard sur lui (davantage quand un déploiement échoue), et une page
+     supprimée juste après une publication serait restée en ligne pour de bon. Sans jeton, on se rabat sur le site servi. */
+  function pagesPrecedentes() {
+    if (!relier()) return lireEnLigne('moteur/pages.json');
+    var d = depot();
+    return d.tete().then(function (sha) { return d.lireTexte('moteur/pages.json', sha); }).then(function (t) { return t || lireEnLigne('moteur/pages.json'); }, function () { return lireEnLigne('moteur/pages.json'); });
+  }
+  /* les fichiers en attente que le contenu cite : ce sont eux, et eux seuls, qui partent à la publication */
+  function mediasAPublier(site) {
+    var cites = N.mediasCites(site || N.etat.site);
+    return Object.keys(N.etat.medias).filter(function (c) { return cites.indexOf(c) >= 0; });
+  }
+
   function preparer() {
-    var site = JSON.parse(JSON.stringify(N.etat.site));
+    var source = JSON.stringify(N.etat.site);                 // ce qu'on publie, pour savoir ensuite si le contenu a bougé pendant l'envoi
+    var site = JSON.parse(source);
     site.meta.epreuve = (Number(site.meta.epreuve) || 0) + 1;
     site.meta.tireLe = new Date().toISOString();
     site.meta.par = 'Marbre ' + VERSION;
     PF.normaliser(site);
-    return Promise.all([lireEnLigne('moteur/gabarit.html'), lireEnLigne('moteur/pages.json'), lireEnLigne('moteur/rendu.js')]).then(function (r) {
+    return Promise.all([lireEnLigne('moteur/gabarit.html'), pagesPrecedentes(), lireEnLigne('moteur/rendu.js')]).then(function (r) {
       if (!r[0]) throw new Error('Le gabarit des pages (moteur/gabarit.html) est introuvable.');
       /* Les pages sont fabriquées par le moteur chargé dans CET onglet. S'il a été mis à jour en ligne depuis (l'onglet
          est resté ouvert des jours), publier remettrait en ligne des pages d'un moteur périmé : on demande de recharger. */
@@ -115,21 +130,25 @@
         throw new Error('Le site a été mis à jour depuis l’ouverture de cet onglet. ' + (garde ? 'Recharge la page — ton brouillon est gardé — puis publie.' : 'Exporte d’abord ton contenu (Réglages), puis recharge la page.'));
       }
       var fabriques = PF.construire(site, r[0], {});
+      var nouveaux = fabriques.map(function (f) { return f.chemin; });
+      /* garde-fou : un site sans page d'accueil ne se publie pas (sa racine répondrait « introuvable ») */
+      if (nouveaux.indexOf('index.html') < 0) throw new Error('La page d’accueil manque : rien n’a été envoyé. Vérifie, onglet Pages, que la première page a bien l’adresse d’accueil.');
       var fichiers = fabriques.map(function (f) { return { chemin: f.chemin, texte: f.contenu }; });
       var texteContenu = D.ecrireContenu(site);
       fichiers.push({ chemin: 'contenu.js', texte: texteContenu });
       /* les fichiers en attente… mais seulement ceux que le contenu cite encore */
-      var cites = N.mediasCites(site), medias = 0;
-      Object.keys(N.etat.medias).forEach(function (c) {
-        if (cites.indexOf(c) < 0) return;
-        fichiers.push({ chemin: c, octets: new Uint8Array(N.etat.medias[c].octets) }); medias++;
-      });
-      /* les pages fabriquées la fois précédente qui n'existent plus */
+      var envoyes = mediasAPublier(site);
+      envoyes.forEach(function (c) { fichiers.push({ chemin: c, octets: new Uint8Array(N.etat.medias[c].octets) }); });
+      /* les pages fabriquées la fois précédente qui n'existent plus — des pages seulement, jamais l'accueil ni la page introuvable */
       var anciens = [];
       try { anciens = JSON.parse(r[1] || '[]'); } catch (e) { anciens = []; }
-      var nouveaux = fabriques.map(function (f) { return f.chemin; });
-      anciens.forEach(function (c) { if (typeof c === 'string' && /^[\w./-]+$/.test(c) && c.indexOf('..') < 0 && nouveaux.indexOf(c) < 0) fichiers.push({ chemin: c, supprimer: true }); });
-      return { site: site, fichiers: fichiers, contenu: texteContenu, medias: medias, pages: fabriques.filter(function (f) { return /\.html$/.test(f.chemin); }).length };
+      if (!Array.isArray(anciens)) anciens = [];
+      anciens.forEach(function (c) {
+        if (typeof c !== 'string' || !/^[\w./-]+$/.test(c) || c.indexOf('..') >= 0 || nouveaux.indexOf(c) >= 0) return;
+        if (c === 'index.html' || c === '404.html' || !/(\/index\.html|^sitemap\.xml)$/.test(c)) return;
+        fichiers.push({ chemin: c, supprimer: true });
+      });
+      return { site: site, source: source, fichiers: fichiers, contenu: texteContenu, envoyes: envoyes, medias: envoyes.length, pages: fabriques.filter(function (f) { return /\.html$/.test(f.chemin); }).length };
     });
   }
 
@@ -176,7 +195,8 @@
 
   function publier() {
     if (!relier()) { M.app.ouvrir('reglages'); connexion(); return Promise.resolve(false); }
-    if (!N.sale() && !Object.keys(N.etat.medias).length) { U.toast('Rien à publier : le site en ligne est à jour.'); return Promise.resolve(false); }
+    if (N.etat.imports > 0) { U.toast('Des images sont encore en cours d’import : encore un instant, puis publie.'); return Promise.resolve(false); }
+    if (!N.sale() && !mediasAPublier().length) { U.toast('Rien à publier : le site en ligne est à jour.'); return Promise.resolve(false); }
     var reference = N.etat.reference ? JSON.parse(N.etat.reference) : N.etat.site;
     var lignes = resume(reference, N.etat.site);
     var prochaine = (Number(N.etat.site.meta.epreuve) || 0) + 1;
@@ -206,9 +226,11 @@
               return envoyer(lot, message, function (p) {
                 suivi.textContent = p.etape === 'envoi' && p.total ? 'Envoi des fichiers… ' + Math.min(p.total, (p.fait || 0) + 1) + ' / ' + p.total : (ETAPES[p.etape] || '');
               }).then(function (r) {
-                /* ce qui est publié devient la référence : le numéro d'épreuve passe dans le contenu */
-                N.etat.site = lot.site;
-                N.publie(r.sha, lot.contenu);
+                /* Ce qui est publié devient la référence : le numéro d'épreuve passe dans le contenu. Si le contenu a bougé
+                   pendant l'envoi (une image dont l'import s'achevait), on garde ce qui est là : il reste « à publier ». */
+                if (JSON.stringify(N.etat.site) === lot.source) N.etat.site = lot.site;
+                else { N.etat.site.meta.epreuve = lot.site.meta.epreuve; N.etat.site.meta.tireLe = lot.site.meta.tireLe; N.etat.site.meta.par = lot.site.meta.par; }
+                N.publie(r.sha, lot.contenu, lot.envoyes, JSON.stringify(lot.site));
                 N.prevenir('site', { etiquette: 'Publié', structure: true, source: 'publication' });
                 fermer(true);
                 U.toast('Épreuve nº ' + lot.site.meta.epreuve + ' publiée : en ligne d’ici une minute (jusqu’à dix si la page était déjà ouverte).', 'succes', 9000);
@@ -269,12 +291,15 @@
   /* ───────── versions, export, import ───────── */
 
   function remplacer(nouveau, etiquette) {
+    /* complété AVANT d'être posé : un contenu sans « meta » (un vieux fichier, un fichier retouché à la main) levait une
+       exception au milieu du remplacement, et laissait le site remplacé sans entrée d'annulation */
+    var copie = PF.normaliser(JSON.parse(JSON.stringify(nouveau)));
     return N.modifier(etiquette, function (site) {
-      var garde = { publication: site.publication, meta: site.meta };
+      var publication = site.publication, epreuve = site.meta ? site.meta.epreuve : 1;
       Object.keys(site).forEach(function (k) { delete site[k]; });
-      Object.assign(site, JSON.parse(JSON.stringify(nouveau)));
-      site.publication = garde.publication;          // on ne change pas de dépôt en reprenant une version
-      site.meta.epreuve = garde.meta.epreuve;
+      Object.assign(site, copie);
+      site.publication = publication;                // on ne change pas de dépôt en reprenant une version
+      site.meta.epreuve = epreuve;
     });
   }
 

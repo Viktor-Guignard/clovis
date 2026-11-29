@@ -10,7 +10,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -66,7 +66,9 @@ export function creerServeur(options = {}) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+/* lancé seul (et non importé) — comparaison qui tient aussi quand le chemin porte un espace, un accent ou un lien */
+const LANCE_SEUL = (() => { try { return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href } catch { return false } })()
+if (LANCE_SEUL) {
   const ici = path.dirname(fileURLToPath(import.meta.url))
   const domaine = process.argv.includes('--domaine')
   const port = Number(process.argv.find((a) => /^\d+$/.test(a)) || 8765)

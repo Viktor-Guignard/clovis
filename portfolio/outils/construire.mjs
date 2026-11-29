@@ -11,9 +11,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+/* Ce fichier est-il le programme lancé ? On compare deux adresses fabriquées de la même façon : comparer à la main
+   « file:// » + le chemin échouait dès que le dossier portait un espace ou un accent (« BTS Édition »), ou passait
+   par un lien — et le script ne faisait alors RIEN, sans un mot : on croyait avoir reconstruit. */
+const LANCE_SEUL = (() => { try { return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href } catch { return false } })()
 const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8')
 
 /* Charge contenu.js et rendu.js comme le ferait un navigateur. */
@@ -47,7 +51,7 @@ export function fabriquer(racine = RACINE) {
   return { PF, site, fichiers }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (LANCE_SEUL) {
   const verifier = process.argv.includes('--verifier')
   const { site, fichiers } = fabriquer()
   let anciens = []

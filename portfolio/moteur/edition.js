@@ -14,6 +14,34 @@
   var site = null, chemin = '', urls = {};
   var selection = null;        // id du bloc sélectionné
   var barre = null, barreTexte = null, plus = null;
+  var suppressionArmee = false;  // Retour arrière ne supprime le bloc que si l'on vient de le CHOISIR, pas d'y écrire
+
+  /* le champ de texte qui a le focus, s'il y en a un ; et : est-on en train d'y écrire ? */
+  function champFocalise() { var a = doc.activeElement; return a && a.closest ? a.closest('[data-m]') : null; }
+  function enSaisie() { return !!(mode && doc.hasFocus() && champFocalise()); }
+
+  /* Le curseur d'un champ, compté en caractères depuis son début — pour le remettre après un rendu, qui remplace
+     tous les éléments de la page. */
+  function lireCurseur(el) {
+    var s = window.getSelection();
+    if (!s || !s.rangeCount || !el.contains(s.anchorNode)) return null;
+    var r = s.getRangeAt(0), avant = r.cloneRange();
+    avant.selectNodeContents(el); avant.setEnd(r.startContainer, r.startOffset);
+    var debut = avant.toString().length;
+    return { debut: debut, fin: debut + r.toString().length };
+  }
+  function poserCurseur(el, c) {
+    var marcheur = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, vu = 0, r = doc.createRange(), commence = false;
+    r.selectNodeContents(el); r.collapse(false);                       // à défaut : à la fin du champ
+    while ((n = marcheur.nextNode())) {
+      var l = n.nodeValue.length;
+      if (!commence && c.debut <= vu + l) { r.setStart(n, c.debut - vu); r.collapse(true); commence = true; }
+      if (commence && c.fin <= vu + l) { r.setEnd(n, c.fin - vu); break; }
+      vu += l;
+    }
+    var s = window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+  }
 
   function dire(type, detail) { hote.postMessage(Object.assign({ marbre: 1, type: type }, detail || {}), '*'); }
   function $(s, c) { return (c || doc).querySelector(s); }
@@ -58,9 +86,20 @@
   /* ───────── rendu ───────── */
 
   function rendre(garder) {
+    /* Le rendu remplace tous les éléments de la page, donc aussi le champ où l'on écrit : on retient lequel, et où est
+       le curseur, pour y revenir. Sans cela la frappe suivante tomberait dans le vide (et Retour arrière, hors de tout
+       champ, visait le bloc sélectionné). */
+    var champ = enSaisie() ? champFocalise() : null;
+    var adresse = champ ? champ.getAttribute('data-m') : '', curseur = champ ? lireCurseur(champ) : null;
     PF.site.afficher(site, chemin, { edition: mode, medias: media, garderDefilement: garder !== false });
     html.classList.toggle('pf-edition', mode);
     if (mode) armer();
+    if (adresse && mode) {
+      var neuf = $$('[data-m]').filter(function (x) { return x.getAttribute('data-m') === adresse; })[0];
+      if (neuf) {
+        try { neuf.focus({ preventScroll: true }); if (curseur) poserCurseur(neuf, curseur); } catch (e) { }
+      }
+    }
     marquerSelection();
     placerBarre();
   }
@@ -211,10 +250,16 @@
     barreTexte.hidden = true;
     /* on laisse le focus arriver ailleurs avant de dire que la saisie est finie */
     setTimeout(function () {
-      if (doc.activeElement && doc.activeElement.closest && doc.activeElement.closest('[data-m]') === el) return;
+      var champ = champFocalise();
+      if (champ === el) return;        // c'est la fenêtre qui a perdu le focus, pas le champ : rien n'est fini
+      /* D'un champ à l'autre, la saisie continue. Dire « fini » ferait redessiner la page : le champ où l'on vient de
+         cliquer disparaîtrait sous le curseur, et la frappe suivante tomberait dans le vide. On le dira en sortant du dernier. */
+      if (champ) return;
       dire('texte-fin', { adresse: el.getAttribute('data-m') });
     }, 0);
   }, true);
+  /* dès qu'on écrit dans un texte, Retour arrière efface des lettres — plus jamais le bloc */
+  doc.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest('[data-m]')) suppressionArmee = false; }, true);
 
   doc.addEventListener('selectionchange', function () { if (mode) placerBarreTexte(); });
 
@@ -236,7 +281,9 @@
     else if (cmd && e.key.toLowerCase() === 'y') c = 'retablir';
     else if (cmd && e.key.toLowerCase() === 's') c = 'enregistrer';
     else if (cmd && e.key.toLowerCase() === 'd' && selection) c = 'dupliquer';
-    else if ((e.key === 'Delete' || e.key === 'Backspace') && selection && mode) c = 'supprimer';
+    /* supprimer le bloc : seulement si l'on vient de le choisir (un clic hors de ses textes). Après une frappe, le
+       focus peut avoir quitté le champ sans qu'on l'ait voulu : Retour arrière ne doit alors rien supprimer. */
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && selection && mode && suppressionArmee) c = 'supprimer';
     else if (e.altKey && e.key === 'ArrowUp' && selection) c = 'monter';
     else if (e.altKey && e.key === 'ArrowDown' && selection) c = 'descendre';
     else if (e.key === 'Escape') { if (selection) selectionner(null, true); return; }
@@ -262,8 +309,9 @@
     if (u.href.indexOf(PF.site.racine) !== 0) return null;
     var reste = u.href.slice(PF.site.racine.length).replace(/[?#].*$/, '');
     if (/\.[a-z0-9]{2,5}$/i.test(reste) && !/(^|\/)index\.html$/i.test(reste)) return null;
-    var c = PF.nettoyerChemin(decodeURI(reste));
-    return PF.trouver(site, c) ? c : null;
+    try { reste = decodeURI(reste); } catch (e) { return null; }
+    var c = PF.nettoyerChemin(reste);
+    return PF.trouver(site, c, { masques: true }) ? c : null;
   }
 
   doc.addEventListener('click', function (e) {
@@ -282,6 +330,7 @@
     if (!mode) return;
     var img = e.target.closest('[data-mi]');
     var b = e.target.closest('[data-bloc]');
+    suppressionArmee = !!b && !e.target.closest('[data-m]');      // le bloc lui-même a été cliqué, pas un de ses textes
     if (b) selectionner(b.getAttribute('data-bloc'), true);
     else {
       var zone = e.target.closest('.pf-projet-entete, .pf-projet-couverture, .pf-projet-intro') ? 'projet'

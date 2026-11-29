@@ -106,8 +106,12 @@
       c.addEventListener('change', function () { var f = Array.prototype.slice.call(c.files || []); c.remove(); resoudre(f); });
       doc.body.appendChild(c);
       c.click();
-      /* si l'utilisateur referme la fenêtre de choix, rien ne se passe : on nettoie au prochain focus */
-      global.addEventListener('focus', function nettoyer() { global.removeEventListener('focus', nettoyer); setTimeout(function () { if (c.parentNode) { c.remove(); resoudre([]); } }, 1500); });
+      /* la fenêtre de choix refermée sans rien choisir : le navigateur le dit (événement « cancel ») */
+      c.addEventListener('cancel', function () { c.remove(); resoudre([]); });
+      /* Pour les navigateurs qui ne le disent pas, on nettoie longtemps après le retour du focus — pas au bout d'une
+         seconde et demie comme avant : un fichier d'iCloud ou une grosse image peut mettre plus que cela à arriver,
+         et le choix était alors écarté sans un mot. */
+      global.addEventListener('focus', function nettoyer() { global.removeEventListener('focus', nettoyer); setTimeout(function () { if (c.parentNode) { c.remove(); resoudre([]); } }, 300000); });
     });
   }
 

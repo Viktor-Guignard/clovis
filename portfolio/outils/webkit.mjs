@@ -5,7 +5,8 @@
      node portfolio/outils/webkit.mjs <dossier de sortie> <largeur> <hauteur> <page[:action]>…
 
    page    : accueil, projets-en-images, projets/contre-champ, dossier, editeur…
-   action  : retourner, suivant, mi-vol (une page en train de tourner), lire (un volet du dépliant), agrandir
+   action  : retourner, suivant, mi-vol (une page en train de tourner), lire (un volet du dépliant), agrandir,
+             cartes (projets-en-images : chaque couverture tient-elle dans le cadre de sa carte ?)
    Pour chaque page : une capture PNG et quelques mesures (la scène 3D, une face, les images chargées).
 
    WebKitGTK n'est pas Safari : même moteur de rendu, mais pas le même assemblage des calques.
@@ -101,7 +102,24 @@ for (const p of pages) {
         base.images = [].slice.call(s.querySelectorAll('img')).filter(function (i) { return i.complete && i.naturalWidth > 0 }).length + '/' + s.querySelectorAll('img').length;
         return base;`)
   console.log(p.padEnd(44), JSON.stringify(mesures))
-  if (chemin !== 'editeur' && chemin !== 'dossier' && action !== 'mi-vol') { await js('var s = document.querySelector(".pf-volume:not(.pf-volume--mini)") || document.querySelector(".pf-b-projets"); if (s) window.scrollTo(0, Math.max(0, s.getBoundingClientRect().top + scrollY - 60))'); await dormir(600) }
+  if (action === 'cartes') {
+    /* chaque couverture de la grille doit tenir dans son cadre, centrée, sans être déformée (une couverture en hauteur
+       en dépassait, coupée en bas) : on fait défiler pour que les images paresseuses arrivent, puis on mesure */
+    for (let k = 0; k < 14; k++) { await js('window.scrollBy(0, 500)'); await dormir(150) }
+    await dormir(1500)
+    const cartes = await js(`return [].slice.call(document.querySelectorAll('.pf-carte-image')).filter(function (c) { return c.getClientRects().length; }).map(function (c) {
+        var i = c.querySelector('.pf-img'), t = c.parentNode.querySelector('.pf-carte-titre').textContent;
+        if (!i) return 'sans image  ' + t;
+        var a = c.getBoundingClientRect(), b = i.getBoundingClientRect(), m = a.width * 0.07 - 1;
+        var dedans = b.left - a.left >= m && a.right - b.right >= m && b.top - a.top >= m && a.bottom - b.bottom >= m;
+        var centree = Math.abs((b.left - a.left) - (a.right - b.right)) <= 1 && Math.abs((b.top - a.top) - (a.bottom - b.bottom)) <= 1;
+        var juste = i.naturalWidth > 0 && Math.abs(b.width / b.height - i.naturalWidth / i.naturalHeight) < 0.01;
+        return (dedans && centree && juste ? 'ok          ' : 'DÉFAUT      ') + t + ' : ' + Math.round(b.width) + ' x ' + Math.round(b.height) + ' dans ' + Math.round(a.width) + ' x ' + Math.round(a.height)
+          + (i.naturalWidth ? '' : ' (pas chargée)') + (dedans ? '' : ' (dépasse)') + (centree ? '' : ' (décentrée)');
+      })`)
+    console.log('  cartes →\n    ' + cartes.join('\n    '))
+    await js('var c = [].slice.call(document.querySelectorAll(".pf-carte-image")).filter(function (c) { return c.getClientRects().length; })[0]; if (c) window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + scrollY - 120))'); await dormir(600)
+  } else if (chemin !== 'editeur' && chemin !== 'dossier' && action !== 'mi-vol') { await js('var s = document.querySelector(".pf-volume:not(.pf-volume--mini)") || document.querySelector(".pf-b-projets"); if (s) window.scrollTo(0, Math.max(0, s.getBoundingClientRect().top + scrollY - 60))'); await dormir(600) }
   fs.writeFileSync(path.join(sortie, 'wk-' + p.replace(/[^a-z0-9]+/gi, '_') + '-' + L + '.png'), Buffer.from(await appel('GET', S + '/screenshot'), 'base64'))
 }
 await Promise.race([appel('DELETE', S).catch(() => { }), dormir(3000)])

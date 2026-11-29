@@ -173,6 +173,12 @@ async function site() {
         o.masquee = !/href="cv\//.test(PF.rendre(n, '', {}).corps) && !PF.trouver(n, 'cv') && !!PF.trouver(n, 'cv', { masques: true }) && PF.rendre(n, 'cv', { edition: true }).type === 'page' && PF.rendre(n, 'cv', {}).type === 'introuvable' }
       { const s = neuf(), j = s.projets.find((x) => x.id === 'j_contrechamp'), plein = j.blocs.find((b) => b.type === 'image' && b.image && b.image.src), lire = (x) => (corps(x, 'projets/' + j.adresse).match(/data-folio="\d+"/g) || []).join(' ')
         const avant = lire(neuf()); j.blocs.splice(j.blocs.indexOf(plein), 0, { id: 'b_vide_essai', type: 'image', image: null, legende: '' }); o.folios = !!plein && lire(s) === avant }
+      /* au dossier imprimé, les vignettes perdaient leur légende, et avec elle le crédit d'un dessin « d'après » */
+      { const s = neuf(), j = s.projets.find((x) => !x.masque && x.couverture && x.couverture.src)
+        j.blocs.unshift({ id: 'b_leg_essai1', type: 'image', image: { src: 'medias/essai-bloc.webp', l: 300, h: 200, alt: 'a' }, legende: 'Photographie : <i>Essai</i>', largeur: 'large', presentation: '' },
+          { id: 'b_leg_essai2', type: 'galerie', disposition: 'mosaique', colonnes: 2, titre: '', presentation: '', images: [{ src: 'medias/essai-galerie.webp', l: 300, h: 200, alt: 'b', legende: 'D’après <i>Essai</i>, de Quelqu’un.' }] })
+        const d = corps(s, 'dossier')
+        o.legendes = [/essai-bloc\.webp[^>]*><figcaption>[^<]*<i>Essai<\/i>[^<]*<\/figcaption><\/figure>/, /essai-galerie\.webp[^>]*><figcaption>[^<]*<i>Essai<\/i>[^<]*Quelqu’un\.<\/figcaption><\/figure>/].map((x) => x.test(d)).join(' ') }
       o.date = PF.dateLongue('2026-11-28T23:30:00.000Z') + ' | ' + PF.dateLongue('2026-11-28')
       return o
     })
@@ -183,6 +189,7 @@ async function site() {
     ok(r.masquee, 'une page masquée : plus de lien vers elle sur le site, mais l’éditeur peut encore l’ouvrir')
     ok(r.folios, 'un bloc Image encore vide ne décale pas les numéros de page')
     ok(r.date === '29 novembre 2026 | 28 novembre 2026', 'la date de tirage se lit à l’heure de Paris', r.date)
+    ok(r.legendes === 'true true', 'au dossier, chaque vignette garde sa légende (souvent un crédit), qu’elle vienne d’un bloc Image ou d’une galerie', r.legendes)
   })
 
   /* les projets en 3D : le livre, le cahier, le dépliant, la grille */
@@ -276,6 +283,20 @@ async function site() {
     const minis = () => p.locator('.pf-volume--mini').evaluateAll((l) => l.filter((x) => x.getBoundingClientRect().width > 0).length)
     ok(await p.locator('.pf-b-projets').evaluate((b) => b.classList.contains('pf-en-volume')) && await minis() >= 6 && await p.locator('.pf-vues').count() === 0, 'la grille des projets est en 3D : chaque carte montre son objet, sans version à plat')
     ok(!(await p.locator('.pf-carte--volume .pf-carte-image').first().isVisible()) && await p.locator('.pf-carte:not(.pf-carte--volume) .pf-carte-image').first().isVisible(), 'seul un projet sans objet garde son image')
+    /* une couverture en hauteur dépassait de son cadre, coupée en bas : on en pose une de 1 sur 3 dans la première carte à image, quel que soit le contenu du moment */
+    await p.mouse.move(2, 2)                                   // pas de survol : il soulève et incline l'image
+    const haute = await p.evaluate(async () => {
+      const i = [].slice.call(document.querySelectorAll('.pf-carte-image .pf-img')).filter((x) => x.getClientRects().length)[0]
+      i.removeAttribute('srcset'); i.loading = 'eager'
+      await new Promise((r) => { i.onload = i.onerror = r; i.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="600"><rect width="200" height="600" fill="#333"/></svg>') })
+      const a = i.closest('.pf-carte-image').getBoundingClientRect(), b = i.getBoundingClientRect(), blanc = a.width * 0.07 - 1
+      return {
+        dedans: b.top - a.top >= blanc && a.bottom - b.bottom >= blanc && b.left - a.left >= blanc && a.right - b.right >= blanc,
+        centree: Math.abs((b.top - a.top) - (a.bottom - b.bottom)) <= 1 && Math.abs((b.left - a.left) - (a.right - b.right)) <= 1,
+        rapport: b.width / b.height, part: b.height / a.height
+      }
+    })
+    ok(haute.dedans && haute.centree && Math.abs(haute.rapport - 1 / 3) < 0.01 && haute.part > 0.7, 'une couverture en hauteur tient dans le cadre de sa carte, centrée, sans être déformée', JSON.stringify(haute))
     const carte = await p.locator('.pf-carte--volume .pf-volume--mini').first().boundingBox()
     await p.mouse.move(carte.x + 30, carte.y + carte.height / 2); await p.mouse.down(); await p.mouse.move(carte.x + 170, carte.y + carte.height / 2, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200)
     ok(p.url().includes('projets-en-images'), 'faire tourner l’objet d’une carte n’ouvre pas le projet')
@@ -686,13 +707,15 @@ async function editeur() {
     await p.locator('dialog .m-b--premier', { hasText: 'Tester et enregistrer' }).click()
     await p.locator('dialog').waitFor({ state: 'detached', timeout: 6000 })
     const avant = gh.nombreDeCommits()
+    /* l'épreuve en ligne, plus une : le contenu du moment n'en est pas forcément à sa première */
+    const suivante = Number((gh.texte('portfolio/contenu.js').match(/"epreuve": (\d+)/) || [])[1]) + 1
     await p.locator('.m-barre .m-b--premier', { hasText: 'Publier' }).click()
-    ok((await p.locator('.m-publier-no').textContent()) === 'Épreuve nº 2', 'le bon à tirer annonce l’épreuve nº 2')
+    ok((await p.locator('.m-publier-no').textContent()) === 'Épreuve nº ' + suivante, 'le bon à tirer annonce l’épreuve suivante', 'attendu : Épreuve nº ' + suivante)
     await p.locator('dialog .m-b--premier', { hasText: 'Publier l’épreuve' }).click()
     await p.locator('dialog').waitFor({ state: 'detached', timeout: 15000 })
     ok(gh.nombreDeCommits() === avant + 1, 'une publication = un seul commit')
     const publie = gh.texte('portfolio/contenu.js')
-    ok(/"epreuve": 2/.test(publie), 'contenu.js publié porte l’épreuve nº 2')
+    ok(new RegExp('"epreuve": ' + suivante + '\\b').test(publie), 'contenu.js publié porte l’épreuve suivante', 'attendu : ' + suivante)
     ok(gh.fichiers().includes('portfolio/lectures/index.html'), 'la page créée est fabriquée et publiée')
     ok(gh.texte('portfolio/projets/la-magie-de-l-espace/index.html').includes('data-volume="livre"'), 'les pages publiées portent les objets 3D')
     ok(gh.fichiers().some((f) => /^portfolio\/medias\/ma-couverture-d-essai-/.test(f)), 'l’image importée est publiée')

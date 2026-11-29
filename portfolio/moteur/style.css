@@ -283,6 +283,8 @@ html.pf-survol-reperage .pf-sommaire-ligne:hover .pf-sommaire-titre { color: inh
   .pf-sommaire-ligne { grid-template-columns: 62px 1fr auto; grid-template-areas: "v t f" "v m m"; align-items: center; row-gap: 2px; padding-block: 12px; }
   .pf-sommaire-vignette { display: block; grid-area: v; align-self: start; box-shadow: 0 0 0 1px var(--filet); }
   .pf-sommaire-vignette .pf-img { aspect-ratio: 1; object-fit: cover; }
+  /* l'objet 3D en vignette : une petite scène carrée, sur son fond */
+  .pf-sommaire-vignette--volume .pf-volume--mini { aspect-ratio: 1; background: var(--c-papier-2); }
   .pf-sommaire-titre { grid-area: t; } .pf-sommaire-folio { grid-area: f; align-self: start; }
   .pf-sommaire-meta { grid-area: m; text-align: left; max-width: none; }
   .pf-sommaire-conduite { display: none; }
@@ -491,7 +493,7 @@ html:not(.pf-pret) .pf-vues { display: none; }
 }
 
 /* sur les cartes de l'index : la petite scène prend la place de la couverture */
-.pf-volume--mini { display: none; height: auto; aspect-ratio: 4 / 3; min-height: 120px; cursor: pointer; }   /* min-height : un filet de sécurité si aspect-ratio n'était pas honoré */
+.pf-volume--mini { display: none; height: auto; aspect-ratio: 4 / 3; cursor: pointer; }   /* pas de hauteur minimale : elle élargirait la boîte (essayé : la vignette du sommaire débordait sur les titres) */
 .pf-en-volume .pf-carte--volume .pf-volume--mini { display: block; }
 .pf-en-volume .pf-carte--volume .pf-carte-image { display: none; }
 

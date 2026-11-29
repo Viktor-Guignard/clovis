@@ -52,6 +52,8 @@ async function site() {
     ok(await p.evaluate(() => document.querySelector('base').href) === BASE, '<base> figée sur la racine absolue')
     ok(await p.locator('.pf-sommaire-ligne').count() >= 3, 'le sommaire liste les projets')
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('.pf-nom')).fontFamily.includes('Bricolage')), 'la police de titrage est chargée')
+    await p.focus('.pf-evitement'); await p.keyboard.press('Enter'); await p.waitForTimeout(150)
+    ok(await p.evaluate(() => document.activeElement.id) === 'contenu' && p.url().replace(/#.*$/, '') === BASE + '?fige=1', '« Aller au contenu » porte le focus sur le contenu : au clavier, le menu est sauté')
   })
   await essai('navigation', async () => {
     await p.click('.pf-sommaire-ligne >> nth=1'); await p.waitForTimeout(350)
@@ -81,8 +83,22 @@ async function site() {
   await essai('introuvable', async () => {
     attendu404 = true
     const r = await p.goto(BASE + 'nexiste-pas/'); await p.waitForTimeout(150)
-    attendu404 = false
     ok(r.status() === 404, 'adresse inconnue → 404')
+    /* GitHub Pages ne sert que le 404.html de la RACINE du site : celui du portfolio prend donc son service le jour où
+       le portfolio a son propre dépôt (ou son nom de domaine). On l'essaie ainsi, servi à la racine. */
+    const seul = creerServeur({ racine: PORTFOLIO, prefixe: '/', cache: false })
+    const racine = (await seul.ecouter(0)).url
+    const q = await ctx.newPage(); suivre(q, erreurs)
+    const r2 = await q.goto(racine + 'nexiste-pas/?fige=1'); await q.waitForTimeout(300)
+    ok(r2.status() === 404 && await q.locator('.pf-page--introuvable').count() === 1 && await q.evaluate(() => getComputedStyle(document.body).fontFamily.includes('Newsreader')),
+      'à la racine de son site, le portfolio a sa propre page introuvable, mise en forme')
+    /* servie à n'importe quelle adresse, elle ne peut pas écrire la sienne : ses ancres restent sur place */
+    const adresse = q.url()
+    ok(!(await r2.text()).includes('\u0000') && (await q.getAttribute('.pf-evitement', 'href')) === '#contenu', 'elle ne porte aucune adresse fabriquée')
+    await q.focus('.pf-evitement'); await q.keyboard.press('Enter'); await q.waitForTimeout(200)
+    ok(q.url() === adresse && await q.evaluate(() => document.activeElement.id) === 'contenu', '« Aller au contenu » y saute le menu sans quitter la page')
+    await q.close(); await seul.fermer()
+    attendu404 = false
   })
   await essai('sans JavaScript', async () => {
     const c2 = await nav.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } })

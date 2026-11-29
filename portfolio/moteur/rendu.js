@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.5.7' };
+  var PF = { version: '0.5.8' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -665,7 +665,8 @@
         return m;
       });
     };
-    ctx.ancre = function (id) { return (ctx.chemin ? ctx.chemin + '/' : './') + '#' + id; };
+    /* une ancre de la page courante. La page introuvable est servie à n'importe quelle adresse : « #id » tout court. */
+    ctx.ancre = function (id) { return ctx.type === 'introuvable' ? '#' + id : (ctx.chemin ? ctx.chemin + '/' : './') + '#' + id; };
     ctx.folios = folios(site);
     return ctx;
   }

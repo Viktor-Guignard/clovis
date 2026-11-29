@@ -148,6 +148,9 @@
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest ? e.target.closest('a[href]') : null;
     if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    /* « #ancre » tout court : sur cette page, quoi qu'en dise <base> (c'est le cas de la page introuvable) */
+    var brut = a.getAttribute('href');
+    if (brut.charAt(0) === '#' && !/^#\//.test(brut)) { e.preventDefault(); defilerVers(brut, true); viserAncre(brut); return; }
     var u;
     try { u = new URL(a.href); } catch (err) { return; }
     if (u.href.indexOf(RACINE) !== 0) return;
@@ -158,8 +161,13 @@
     if (!PF.trouver(site, chemin)) return;                 // adresse inconnue : le navigateur fera son travail
     e.preventDefault();
     var menu = $('.pf-menu--ouvert'); if (menu) fermerMenu();
-    if (chemin === courant) { defilerVers(ancre, true); return; }
+    if (chemin === courant) { defilerVers(ancre, true); viserAncre(ancre); return; }
     aller(chemin, { ancre: ancre });
+  }
+  /* Le focus suit l'ancre : « Aller au contenu » doit faire sauter le menu au clavier, pas seulement remonter la page. */
+  function viserAncre(ancre) {
+    var cible = doc.getElementById(String(ancre || '').replace(/^#/, ''));
+    if (cible && cible.hasAttribute('tabindex')) { try { cible.focus({ preventScroll: true }); } catch (e) { } }
   }
 
   /* ───────── comportements ───────── */

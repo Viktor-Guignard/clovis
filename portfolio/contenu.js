@@ -5,8 +5,8 @@
 window.PORTFOLIO = {
  "format": 1,
  "meta": {
-  "epreuve": 2,
-  "tireLe": "2026-11-29T10:37:13.121Z",
+  "epreuve": 3,
+  "tireLe": "2026-11-29T14:14:22.078Z",
   "par": "Claude",
   "relire": [
    "bloc:b_titre.texte",
@@ -48,7 +48,13 @@ window.PORTFOLIO = {
    "projet:j_dessins.resume",
    "projet:j_dessins.sousTitre",
    "bloc:b_ds_galerie.images.0.legende",
-   "bloc:b_ds_galerie.images.4.legende"
+   "bloc:b_ds_galerie.images.4.legende",
+   "site.description",
+   "projet:j_entretien.titre",
+   "projet:j_entretien.sousTitre",
+   "projet:j_entretien.fiche.0.valeur",
+   "projet:j_entretien.fiche.1.valeur",
+   "bloc:b_en_texte.html"
   ]
  },
  "publication": {
@@ -59,7 +65,7 @@ window.PORTFOLIO = {
  "site": {
   "titre": "Clovis Guignard",
   "signature": "Édition, fabrication, graphisme",
-  "description": "Portfolio de Clovis Guignard, étudiant en BTS Édition à l’École Estienne, à Paris : projets éditoriaux, maquettes, couvertures et fabrication.",
+  "description": "Portfolio de Clovis Guignard, étudiant en BTS Édition à l’École Estienne, à Paris. Il cherche une alternance en fabrication du livre dès septembre 2027.",
   "langue": "fr",
   "domaine": "",
   "partage": {
@@ -1717,7 +1723,8 @@ window.PORTFOLIO = {
       }
      ]
     }
-   ]
+   ],
+   "dossier": false
   },
   {
    "id": "j_delcourt",
@@ -1972,6 +1979,48 @@ window.PORTFOLIO = {
      "id": "b_bessard_texte",
      "type": "texte",
      "html": "\u003cp\u003eOlivier Bessard-Banquy est un universitaire, critique littéraire et spécialiste de l’édition contemporaine. Il s’intéresse particulièrement aux petites maisons d’édition, à leur rôle culturel et à leur place dans un paysage éditorial largement dominé par les grands groupes. Lors de cette conférence, il est venu présenter son travail et ses réflexions sur la diversité éditoriale, à l’indépendance des éditeurs et aux enjeux actuels du monde du livre.\u003c/p\u003e\u003ch3\u003eLe livre et les grands axes abordés\u003c/h3\u003e\u003cp\u003eLa conférence s’est inscrite dans le prolongement de ses recherches sur l’édition indépendante et la bibliodiversité. Olivier Bessard-Banquy a notamment évoqué Toussaint l’Ouverture, figure historique et symbolique, en lien avec la manière dont certains éditeurs redonnent vie à des textes, des figures ou des voix parfois marginalisées.\u003c/p\u003e\u003cp\u003eUn des axes centraux de son intervention a concerné la coexistence entre grandes maisons d’édition et petits éditeurs littéraires. Il a cité des institutions majeures comme la Bibliothèque de la Pléiade, symbole d’un patrimoine littéraire canonisé, mais aussi de nombreuses maisons indépendantes telles que Gallimard, Denoël, Tristram, ou encore Sabine Wespieser.\u003c/p\u003e\u003cp\u003eIl a également mentionné des collections et maisons plus confidentielles comme Sagittaire, Sirène ou Scorpion, ainsi que des figures éditoriales marquantes comme Jean-Jacques Pauvert, connu pour son audace éditoriale et son engagement en faveur de textes longtemps censurés.\u003c/p\u003e\u003ch3\u003eCe que j’ai retenu de la conférence\u003c/h3\u003e\u003cp\u003eCe qui est fortement ressorti de cette conférence, a été l’idée que les petits éditeurs ont joué un rôle essentiel dans la vitalité littéraire. Contrairement aux grandes maisons, souvent soumises à des impératifs économiques forts, les éditeurs indépendants ont pris davantage de risques, ont défendu des textes singuliers et ont accompagné les auteurs sur le long terme.\u003c/p\u003e\u003cp\u003eJ’ai également retenu l’importance de la bibliodiversité, c’est-à-dire la nécessité de préserver une pluralité de voix, de styles et de formes littéraires. Olivier Bessard-Banquy a montré que sans ces éditeurs indépendants, de nombreux textes n’auraient tout simplement pas existé dans l’espace public.\u003c/p\u003e\u003cp\u003eEnfin, la conférence a mis en lumière le travail souvent invisible de l’éditeur : sélection des manuscrits, accompagnement des auteurs, choix esthétiques et engagement personnel. Cela a donné une vision plus humaine et plus engagée du monde de l’édition, loin d’une logique uniquement commerciale.\u003c/p\u003e\u003ch3\u003eConclusion\u003c/h3\u003e\u003cp\u003eCette conférence m’a permis de mieux comprendre les enjeux du secteur éditorial et de mesurer l’importance des petites maisons d’édition dans la transmission de la littérature. Elle a montré que l’édition n’est pas seulement une industrie, mais aussi un acte culturel et intellectuel, porté par des choix, des convictions et une véritable passion pour les textes.\u003c/p\u003e",
+     "corps": "courant",
+     "colonnes": 2,
+     "largeur": "large",
+     "fond": "",
+     "masque": false
+    }
+   ],
+   "ficheTitre": "Repères"
+  },
+  {
+   "id": "j_entretien",
+   "titre": "Un entretien métier",
+   "adresse": "un-entretien-metier",
+   "sousTitre": "Pendant mon stage au Groupe Delcourt",
+   "annee": "2026",
+   "categories": [
+    "Rendez-vous"
+   ],
+   "cadre": "Compte rendu d’entretien, première année",
+   "resume": "",
+   "couverture": null,
+   "fiche": [
+    {
+     "libelle": "Intervenant",
+     "valeur": "[son poste ?]"
+    },
+    {
+     "libelle": "Sujet",
+     "valeur": "Le métier : compétences, défis, études"
+    },
+    {
+     "libelle": "Nature",
+     "valeur": "Compte rendu d’entretien"
+    }
+   ],
+   "masque": true,
+   "vedette": false,
+   "blocs": [
+    {
+     "id": "b_en_texte",
+     "type": "texte",
+     "html": "\u003cp\u003e[Trame préparée par un assistant d’IA (Claude) d’après ton carnet (J35) : rédige toi-même le compte rendu, avec tes mots, au lieu de retoucher cette trame. Même masqué, ce texte se lit dans le fichier public contenu.js : pas de nom, pas de chiffre de salaire, pas de poste précis qui ferait reconnaître la personne. Demande-lui son accord avant de publier.]\u003c/p\u003e\u003cp\u003e[à rédiger : qui tu as rencontré, quand, où, et pourquoi cet entretien]\u003c/p\u003e\u003ch3\u003eLes questions préparées\u003c/h3\u003e\u003col\u003e\u003cli\u003eQuelles sont les compétences les plus recherchées [?]\u003c/li\u003e\u003cli\u003e[?] quoi les progrès/défis du métier\u003c/li\u003e\u003cli\u003eVous cherchez comment ? En manga à publier ?\u003c/li\u003e\u003cli\u003eQuels genres fonctionnent mieux ?\u003c/li\u003e\u003cli\u003eQuelle étude avez-vous faite ?\u003c/li\u003e\u003cli\u003eSalaire\u003c/li\u003e\u003c/ol\u003e\u003ch3\u003eMes notes (à rédiger)\u003c/h3\u003e\u003cp\u003e[Tes notes de J35 telles que transcrites, dans l’ordre du carnet ; [?] = lecture incertaine.]\u003c/p\u003e\u003cul\u003e\u003cli\u003eEditeur → Contrat [?] → Réaliser → Auteur\u003c/li\u003e\u003cli\u003ecoordinateur édito\u003c/li\u003e\u003cli\u003eTrames [?] qui existe pas [?] → veut\u003c/li\u003e\u003cli\u003eduration : soit selon Trames [?]\u003c/li\u003e\u003cli\u003eEtudier même → faire une offre\u003c/li\u003e\u003cli\u003eGraphite l’attend Trames → intérieur\u003c/li\u003e\u003cli\u003eSe réveille chercher dans son [?]\u003c/li\u003e\u003cli\u003eVeille de fils etc coordinateur entre tout le monde. [?]\u003c/li\u003e\u003cli\u003eFiltrer les idées chez [?]\u003c/li\u003e\u003cli\u003eCEP = coût d’exploitation prévisionnel [à vérifier : le terme courant est « compte d’exploitation prévisionnel »]\u003c/li\u003e\u003cli\u003eAuteur → voir si prend le contrat [?]\u003c/li\u003e\u003cli\u003e[?] : relire xérographie [?] cahiers, les [?] numérique (Delcourt) couvert le début.\u003c/li\u003e\u003cli\u003e5) Loge, CV [?]\u003cbr\u003emission et métier des jeunes\u003cbr\u003eL’accès Prix / English / [?]\u003cbr\u003emétier édition.\u003c/li\u003e\u003cli\u003e1) – Vérifier faire de son projet personnel\u003cbr\u003emais rester sur publique. à publier\u003cbr\u003eque ce qu’on aime aussi type universelle [?]\u003cbr\u003econserver de la publique / auteur, Réajuster\u003cbr\u003erelation travail\u003c/li\u003e\u003cli\u003e– Créabilité au sens large, graphique relié\u003cbr\u003eréunis en gestion. Reste dans\u003c/li\u003e\u003cli\u003e– Son grand (délégier langues étrangères) Anglais\u003cbr\u003edans le formaction [?] Japonais → manga\u003c/li\u003e\u003cli\u003eSalaire : Assistant → année.\u003cbr\u003e[deux lignes de chiffres : non reprises, à ne pas publier]\u003c/li\u003e\u003cli\u003e[?] collect → % de vente\u003c/li\u003e\u003c/ul\u003e\u003cp\u003e[à rédiger : ses réponses, avec tes mots, d’après ces notes et tes souvenirs]\u003c/p\u003e\u003ch3\u003eCe que j’en retiens\u003c/h3\u003e\u003cp\u003e[à rédiger : ce que tu en retiens pour ton projet professionnel]\u003c/p\u003e\u003ch3\u003eConclusion\u003c/h3\u003e\u003cp\u003e[à rédiger : ta conclusion, en deux ou trois phrases]\u003c/p\u003e",
      "corps": "courant",
      "colonnes": 2,
      "largeur": "large",

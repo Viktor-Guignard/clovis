@@ -100,7 +100,7 @@
       liste.appendChild(h('li', { class: 'm-rangee' + (ici ? ' m-rangee--ici' : '') },
         h('button', { type: 'button', class: 'm-rangee-corps m-rangee-corps--image', onclick: function () { N.aller('projets/' + j.adresse); } },
           F.vignette(j.couverture, 40),
-          h('span', {}, h('span', { class: 'm-rangee-titre', text: j.titre }), h('span', { class: 'm-rangee-note', text: [j.annee, j.masque ? 'masqué' : ''].filter(Boolean).join(' — ') }))),
+          h('span', {}, h('span', { class: 'm-rangee-titre', text: j.titre }), h('span', { class: 'm-rangee-note', text: [j.annee, j.masque ? 'masqué' : (j.dossier ? '' : 'hors du dossier')].filter(Boolean).join(' — ') }))),
         h('span', { class: 'm-rangee-actions' },
           U.bouton('haut', 'Monter', function () { N.projet.deplacer(j.id, -1); }), U.bouton('bas', 'Descendre', function () { N.projet.deplacer(j.id, 1); }),
           U.bouton('double', 'Dupliquer', function () { N.projet.dupliquer(j.id); }),
@@ -118,7 +118,7 @@
   function blocs(c) {
     var porteur = N.porteur(), sel = N.etat.selection ? N.bloc.trouver(N.etat.selection) : null;
     if (porteur.dossier) {
-      c.appendChild(h('p', { class: 'm-aide', text: 'Le dossier à imprimer se compose tout seul, à partir des pages et des projets : rien ne s’y modifie directement. Change un texte dans sa page ou dans son projet, il changera ici. Les pages qui y figurent se choisissent dans l’onglet Pages (« Dans le dossier à imprimer »).' }));
+      c.appendChild(h('p', { class: 'm-aide', text: 'Le dossier à imprimer se compose tout seul, à partir des pages et des projets : rien ne s’y modifie directement. Change un texte dans sa page ou dans son projet, il changera ici. Ce qui y figure se règle par « Dans le dossier à imprimer » : dans l’onglet Pages pour une page ; pour un projet, ouvre-le, puis décoche la case dans sa fiche (onglet Projets). La liste des projets signale ceux qui sont « hors du dossier ».' }));
       c.appendChild(h('button', { type: 'button', class: 'm-b m-b--large', text: 'Revenir à l’accueil', onclick: function () { N.aller(''); } }));
       return;
     }

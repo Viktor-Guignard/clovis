@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.6.2' };
+  var PF = { version: '0.6.3' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -404,6 +404,8 @@
     { cle: 'adresse', type: 'adresse', libelle: 'Adresse de la page' },
     { cle: 'vedette', type: 'bascule', libelle: 'Projet vedette' },
     { cle: 'masque', type: 'bascule', libelle: 'Masquer ce projet' },
+    /* masqué, le projet n'est ni sur le site ni au dossier : la case n'y aurait aucun effet, on ne la propose pas */
+    { cle: 'dossier', type: 'bascule', libelle: 'Dans le dossier à imprimer', si: { cle: 'masque', vaut: false }, aide: 'Décoché, le projet reste sur le site, mais il n’est pas repris dans le PDF pour le jury.' },
     { groupe: 'En 3D', champs: [
       { cle: 'volume.objet', type: 'choix', libelle: 'L’objet', options: [['', 'Aucun'], ['livre', 'Livre'], ['cahier', 'Cahier'], ['depliant', 'Dépliant']],
         aide: 'Le projet se manipule alors en volume. Livre : une couverture à plat, repliée autour de ses pages. Cahier : des pages qui se tournent. Dépliant : des volets en accordéon.' },
@@ -563,7 +565,7 @@
     var prisesProjets = {};
     site.projets.forEach(function (j) {
       id(j, 'j');
-      completer(j, { titre: 'Projet', sousTitre: '', annee: '', categories: [], cadre: '', resume: '', couverture: null, ficheTitre: 'Fiche technique', fiche: [], masque: false, vedette: false });
+      completer(j, { titre: 'Projet', sousTitre: '', annee: '', categories: [], cadre: '', resume: '', couverture: null, ficheTitre: 'Fiche technique', fiche: [], masque: false, vedette: false, dossier: true });
       if (!Array.isArray(j.categories)) j.categories = [];
       if (!Array.isArray(j.fiche)) j.fiche = [];
       j.volume = completer(j.volume && typeof j.volume === 'object' && !Array.isArray(j.volume) ? j.volume : {}, DEFAUT_VOLUME);
@@ -1547,8 +1549,9 @@
      un PDF (Imprimer, puis « Enregistrer au format PDF »).
 
      Composition : la couverture et son sommaire ; les pages marquées « avant
-     les projets » (le CV) ; une feuille par projet visible, dans l'ordre du
-     site ; les pages marquées « après les projets » ; le colophon. */
+     les projets » (le CV) ; une feuille par projet visible et laissé « dans le
+     dossier à imprimer », dans l'ordre du site ; les pages marquées « après les
+     projets » ; le colophon. */
 
   var HORS_DOSSIER = { titre: 1, contact: 1, bouton: 1, projets: 1, video: 1, bandeau: 1, separateur: 1, code: 1, document: 1 };
 
@@ -1619,7 +1622,10 @@
     }
 
     site.pages.forEach(function (p) { if (!p.masquee && p.dossier === 'debut') page(p); });
-    projetsVisibles(site).forEach(projet);
+    /* Le papier a sa mesure — l'épreuve demande une douzaine de pages —, le site non : un projet décoché « Dans le dossier
+       à imprimer » ne prend ici ni feuille ni ligne au sommaire, mais il reste en ligne. D'où ce tri ici, et pas dans
+       projetsVisibles : sa page, sa carte, le sommaire de l'accueil et les folios du site ne bougent pas. */
+    projetsVisibles(site).filter(function (j) { return j.dossier; }).forEach(projet);
     site.pages.forEach(function (p) { if (!p.masquee && p.dossier === 'fin') page(p); });
 
     /* la couverture : le nom, les repères, le sommaire */
@@ -1641,7 +1647,7 @@
       + '</section>';
 
     return '<main id="contenu" class="pf-page pf-page--dossier" tabindex="-1">'
-      + '<div class="pf-largeur pf-d-barre"><p>Le portfolio en un seul document, composé à partir du site : ' + (feuilles.length + 1) + ' sections, prêtes à imprimer. Pour en faire un PDF, choisir « Enregistrer au format PDF » dans la fenêtre d’impression.</p>'
+      + '<div class="pf-largeur pf-d-barre"><p>Le portfolio en un seul document, composé à partir du site : ' + (feuilles.length + 1) + (feuilles.length ? ' sections, prêtes' : ' section, prête') + ' à imprimer. Pour en faire un PDF, choisir « Enregistrer au format PDF » dans la fenêtre d’impression.</p>'
       + '<button type="button" class="pf-bouton pf-bouton--plein" data-imprimer>Imprimer ou enregistrer en PDF</button></div>'
       + '<div class="pf-d">' + couv + feuilles.join('') + '</div></main>';
   }
@@ -1690,14 +1696,15 @@
       + '</div></footer>';
   }
 
-  /* En édition seulement : dire qu'une page ou un projet masqué n'est pas en ligne (le visiteur, lui, n'y arrive jamais). */
+  /* En édition seulement : dire qu'une page ou un projet masqué n'est pas sur le site (le visiteur, lui, n'y arrive jamais) —
+     mais pas qu'il est secret : son texte part avec tout le contenu, dans contenu.js, que chacun peut lire. */
   function noteMasque(ctx, texte) {
     return ctx.edition ? '<section class="pf-bloc pf-note-masque"><div class="pf-largeur"><p class="pf-vide">' + texte + '</p></div></section>' : '';
   }
 
   function corpsPage(ctx, page) {
     return '<main id="contenu" class="pf-page pf-page--' + (page.adresse === '' ? 'accueil' : 'ordinaire') + '" tabindex="-1">'
-      + (page.masquee ? noteMasque(ctx, 'Page masquée : elle n’est pas en ligne. Pour la publier, décoche « Masquer cette page » dans l’onglet Pages.') : '')
+      + (page.masquee ? noteMasque(ctx, 'Page masquée : elle n’est pas sur le site, mais son texte se lit dans le fichier public contenu.js. Pour la publier, décoche « Masquer cette page » dans l’onglet Pages.') : '')
       + (rendreBlocs(ctx, page.blocs) || (ctx.edition ? '<section class="pf-bloc"><div class="pf-largeur"><p class="pf-vide">Page vide : ajoute un premier bloc.</p></div></section>' : ''))
       + '</main>';
   }
@@ -1716,7 +1723,7 @@
     if (f) meta += '<div><dt>Pages</dt><dd>' + f.debut + (f.fin > f.debut ? '\u00A0–\u00A0' + f.fin : '') + '</dd></div>';
 
     var h = '<main id="contenu" class="pf-page pf-page--projet" tabindex="-1" data-projet="' + attr(j.titre) + '">'
-      + (j.masque ? noteMasque(ctx, 'Projet masqué : il n’est pas en ligne. Pour le publier, décoche « Masquer ce projet » dans sa fiche (onglet Projets).') : '');
+      + (j.masque ? noteMasque(ctx, 'Projet masqué : il n’est pas sur le site, mais son texte se lit dans le fichier public contenu.js. Pour le publier, décoche « Masquer ce projet » dans sa fiche (onglet Projets).') : '');
     h += '<header class="pf-bloc pf-projet-entete"><div class="pf-largeur">'
       + '<p class="pf-fil"><a href="./">Sommaire</a></p>'
       + champ(ctx, 'h1', 'pf-titre-page', P + 'titre', j.titre, 'texte', 'Titre du projet')

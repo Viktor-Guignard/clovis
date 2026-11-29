@@ -13,7 +13,7 @@ Site statique, **sans dépendance ni outil de construction**. Tout est dans `por
 ## Conventions
 
 - Scripts classiques dans des IIFE, style ES5, pour fonctionner aussi ouverts en `file://`. Identifiants en français sans accents ; commentaires en français, qui disent le pourquoi.
-- Safari ne peut pas être essayé ici : s'en tenir aux API présentes dans **Safari 16.4 et plus**.
+- Safari ne peut pas être essayé ici, mais son moteur oui : `outils/webkit.mjs` passe le site dans WebKitGTK (captures et mesures). **Toute retouche de la 3D se vérifie là** : une règle ajoutée à l'aveugle pour « durcir » Safari y a cassé le rendu, sans que Chromium ne bronche. S'en tenir aux API présentes dans **Safari 16.4 et plus**.
 - Les composants CSS n'utilisent jamais `--papier` / `--encre` directement mais leurs relais `--c-papier` / `--c-encre` (un fond « encre » les inverse).
 - Toute adresse émise est relative à la racine du site, sans barre initiale ; `<base>` est figée sur la racine absolue au démarrage.
 - Après un changement du moteur : monter `PF.version` (`rendu.js`) — c'est le casse-cache des pages. Après un changement de l'éditeur : monter `V` dans `editeur.html`.
@@ -38,7 +38,7 @@ node portfolio/outils/essai-depot.mjs           # 21 essais de publication (faux
 node portfolio/outils/verifier.mjs              # 127 essais de bout en bout dans Chromium (site | editeur)
 ```
 
-`outils/partage.mjs` refait l'image d'aperçu de partage (`medias/partage.jpg`). `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.
+`outils/webkit.mjs <dossier> <largeur> <hauteur> <page[:action]>…` montre le site dans le moteur de Safari (il faut `apt-get install webkit2gtk-driver xvfb`). `outils/partage.mjs` refait l'image d'aperçu de partage (`medias/partage.jpg`). `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.
 
 Le site est publié par GitHub Pages depuis `main`. Toujours reconstruire et relancer les essais avant de publier.
 

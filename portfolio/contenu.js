@@ -415,6 +415,13 @@ window.PORTFOLIO = {
        "c5": ""
       },
       {
+       "c1": "Exposition teamLab Planets",
+       "c2": "Tokyo, Japon",
+       "c3": "Avril 2026",
+       "c4": "Visite de l’exposition.",
+       "c5": ""
+      },
+      {
        "c1": "Stage de troisième",
        "c2": "Groupe Delcourt",
        "c3": "",

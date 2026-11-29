@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.4.2' };
+  var PF = { version: '0.4.4' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -693,8 +693,8 @@
     }
     var src = ctx.url(image.src);
     var srcset = image.mini ? ' srcset="' + attr(ctx.url(image.mini)) + ' ' + largeurMini(image) + 'w, ' + attr(src) + ' ' + (image.l || 1600) + 'w" sizes="' + attr(options.sizes || '100vw') + '"' : '';
-    var hate = !options.discrete && ctx.premiereImage;
-    if (!options.discrete) ctx.premiereImage = false;
+    var hate = !options.discrete && !options.cachee && ctx.premiereImage;
+    if (!options.discrete && !options.cachee) ctx.premiereImage = false;
     return '<img class="pf-img' + (options.classe ? ' ' + options.classe : '') + '" src="' + attr(src) + '"' + srcset
       + (image.l && image.h ? ' width="' + image.l + '" height="' + image.h + '"' : '')
       + ' alt="' + attr(options.alt !== undefined ? options.alt : (image.alt || '')) + '"'
@@ -1299,7 +1299,11 @@
      et décalée dans sa face, qui la rogne. */
   function decoupe(ctx, image, xa, xb, ya, yb, mini) {
     var l = Math.max(0.001, xb - xa), h = Math.max(0.001, yb - ya);
-    return '<img class="pf-v-img" src="' + attr(ctx.url(mini && image.mini ? image.mini : image.src)) + '" alt="" draggable="false" loading="lazy" decoding="async"'
+    /* la grande scène est en haut de la page d'un projet : ses images partent tout de suite, la première en tête ;
+       les petites scènes (cartes, aperçu du sommaire) attendent d'être affichées */
+    var attente = mini || ctx.volumeEnAttente, hate = !attente && ctx.premiereImage;
+    if (!attente) ctx.premiereImage = false;
+    return '<img class="pf-v-img" src="' + attr(ctx.url(mini && image.mini ? image.mini : image.src)) + '" alt="" draggable="false"' + (attente ? ' loading="lazy"' : (hate ? ' fetchpriority="high"' : '')) + ' decoding="async"'
       + ' style="width:' + nb(100 / l) + '%;height:' + nb(100 / h) + '%;left:' + nb(-100 * xa / l) + '%;top:' + nb(-100 * ya / h) + '%">';
   }
 
@@ -1652,14 +1656,21 @@
       + (meta ? '<dl class="pf-projet-meta">' + meta + '</dl>' : '')
       + '</div></header>';
 
-    var objet = volume(ctx, j), aCouverture = !!(j.couverture && j.couverture.src);
+    var aCouverture = !!(j.couverture && j.couverture.src), premiere = ctx.premiereImage;
+    /* au choix du visiteur, l'objet n'est pas forcément montré d'emblée : ses images attendent alors qu'on le demande */
+    ctx.volumeEnAttente = site.automatismes.volume === 'choix' && aCouverture && !(j.volume && j.volume.ouverture === 'volume');
+    var objet = volume(ctx, j);
+    ctx.volumeEnAttente = false;
+    /* l'objet prend-il seul la place ? alors l'image à plat, cachée, ne doit ni passer devant lui ni être chargée pour rien */
+    var cachee = !!objet && site.automatismes.volume !== 'choix' && !ctx.edition;
+    if (!cachee) ctx.premiereImage = premiere;
     if (aCouverture || ctx.edition || objet) {
       /* sans image de couverture, l'objet est seul : pas de choix à proposer */
       var choix = objet && site.automatismes.volume === 'choix' && (aCouverture || ctx.edition), enVolume = !!objet && (!choix || j.volume.ouverture === 'volume');
       h += '<div class="pf-bloc pf-projet-couverture' + (site.apparence.presentation === 'page' ? ' pf-feuille' : '')
         + (objet ? ' pf-a-volume' + (enVolume ? ' pf-en-volume' : '') : '') + '"' + (choix ? ' data-vues="' + (enVolume ? 'volume' : 'plat') + '"' : '') + '><div class="pf-largeur">'
         + (choix ? vues(enVolume) : '')
-        + figure(ctx, j.couverture, { adresse: P + 'couverture', sizes: '100vw', folio: f ? f.debut : 0 })
+        + figure(ctx, j.couverture, { adresse: P + 'couverture', sizes: '100vw', folio: f ? f.debut : 0, cachee: cachee })
         + (objet ? '<div class="pf-volume-bloc">' + objet + '</div>' : '')
         + '</div></div>';
     }

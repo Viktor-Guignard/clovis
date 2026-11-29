@@ -387,6 +387,7 @@ html:not(.pf-pret) .pf-vues { display: none; }
 /* la lecture d'un volet du dépliant : la scène grandit pour qu'il soit lisible */
 .pf-volume--depliant { cursor: zoom-in; }
 .pf-volume--depliant.pf-v-lit { height: min(88vh, 940px, 165vw); cursor: grab; }
+.pf-v-lit .pf-v-scene::before { display: none; }      /* de près, l'ombre portée n'est plus qu'une bande grise */
 .pf-volume--depliant.pf-volume--mini { cursor: pointer; }
 .pf-volume--cahier { --rx: -12deg; --ry: 20deg; }
 .pf-volume--depliant { --rx: -13deg; --ry: 18deg; }
@@ -412,9 +413,9 @@ html:not(.pf-pret) .pf-vues { display: none; }
 /* l'ombre de la face : un voile noir, plus ou moins dense selon son orientation */
 .pf-v-face::after, .pf-v-page::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #000; opacity: var(--o, 0); }
 .pf-v-tranche::after { opacity: calc(var(--o, 0) * .7); }      /* le papier reste clair, même à l'ombre */
-/* Safari ne cache pas, avec une face retournée, ce qu'elle contient et qu'il a placé sur un calque à part
-   (un voile en cours de fondu, par exemple) : chaque contenu d'une face se cache donc lui aussi de dos. */
-.pf-v-face::before, .pf-v-face::after, .pf-v-page::before, .pf-v-page::after, .pf-v-img { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+/* NE PAS donner backface-visibility aux images ni aux voiles des faces : dans WebKit (Safari), chacun devient
+   alors un calque à part, la face qui les contient n'est plus cachée de dos, et son fond vide passe devant
+   l'autre face — un volet sur deux apparaît blanc. Vérifié dans WebKitGTK 2.52 (outils/webkit.mjs). */
 .pf-v-img { position: absolute; max-width: none; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
 
 /* le livre : six faces autour d'un bloc de pages */

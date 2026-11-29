@@ -397,7 +397,8 @@ html:not(.pf-pret) .pf-vues { display: none; }
 .pf-v-scene::before {
   content: ''; position: absolute; left: 50%; top: calc(50% + var(--sh) * var(--u) * .5); width: calc(var(--sl) * var(--u) * .92); height: calc(var(--sh) * var(--u) * .1);
   transform: translate(-50%, -62%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--encre) 30%, transparent), transparent);
+  /* une ombre est sombre, même en mode négatif où l'encre est claire */
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .3), transparent);
 }
 .pf-v-monde { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
 .pf-v-objet {

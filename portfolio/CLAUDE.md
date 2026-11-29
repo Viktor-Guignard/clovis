@@ -6,7 +6,7 @@ Site statique, **sans dépendance ni outil de construction**. Tout est dans `por
 
 - **Une seule source : `contenu.js`** — `window.PORTFOLIO = <JSON strict>;`. On ne le régénère jamais : on le modifie en place (l'éditeur peut avoir publié entre-temps). `marbre/depot.js` sait le lire et l'écrire (`lireContenu`, `ecrireContenu`).
 - **Un rendu pur, `moteur/rendu.js`** (global `PF`) : données → HTML. Le même code tourne dans Node (pré-rendu), dans le navigateur du visiteur (navigation sans rechargement) et dans l'éditeur (aperçu, publication).
-- **Des pages pré-rendues**, avec de vraies adresses : `index.html`, `<adresse>/index.html`, `projets/<adresse>/index.html`, `dossier/index.html`, `404.html`. Elles portent l'empreinte du contenu (`data-tirage`) ; si elle ne correspond plus à `contenu.js`, la page se refait seule.
+- **Des pages pré-rendues**, avec de vraies adresses : `index.html`, `<adresse>/index.html`, `projets/<adresse>/index.html`, `dossier/index.html`, `404.html`. Elles portent l'empreinte du contenu (`data-tirage`) ; si elle ne correspond plus à `contenu.js`, la page se refait seule. (GitHub Pages ne sert que le `404.html` de la racine du site : celui-ci attend que le portfolio ait son propre dépôt.)
 - **`moteur/site.js`** ajoute ce qu'un fichier statique ne sait pas faire (navigation, animations, 3D, visionneuse). Rien de ce qu'il fait n'est nécessaire pour lire le site.
 - **Marbre** (`editeur.html`, `marbre/`) : l'éditeur. Aperçu = le vrai site dans une iframe (`?marbre=1`, pont `postMessage`, `moteur/edition.js`). Publication = un commit par l'API Git Data de GitHub.
 
@@ -35,7 +35,7 @@ L'éditeur ne connaît aucun réglage en dur : il lit les **registres** du moteu
 node portfolio/outils/construire.mjs            # refait les pages pré-rendues
 node portfolio/outils/construire.mjs --verifier # dit si elles sont à jour
 node portfolio/outils/essai-depot.mjs           # 21 essais de publication (faux GitHub)
-node portfolio/outils/verifier.mjs              # 135 essais de bout en bout dans Chromium (site | editeur)
+node portfolio/outils/verifier.mjs              # 139 essais de bout en bout dans Chromium (site | editeur)
 ```
 
 `outils/webkit.mjs <dossier> <largeur> <hauteur> <page[:action]>…` montre le site dans le moteur de Safari (il faut `apt-get install webkit2gtk-driver xvfb`). `outils/partage.mjs` refait l'image d'aperçu de partage (`medias/partage.jpg`). `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.

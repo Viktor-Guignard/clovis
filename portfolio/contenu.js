@@ -58,7 +58,14 @@ window.PORTFOLIO = {
   "description": "Portfolio de Clovis Guignard, étudiant en BTS Édition à l’École Estienne, à Paris : projets éditoriaux, maquettes, couvertures et fabrication.",
   "langue": "fr",
   "domaine": "",
-  "partage": null,
+  "partage": {
+   "src": "medias/partage.jpg",
+   "l": 1200,
+   "h": 630,
+   "mini": "",
+   "alt": "",
+   "couleur": "#ffffff"
+  },
   "pastille": "CG",
   "indexation": true
  },

@@ -76,6 +76,10 @@ Pour en faire un PDF : ouvre la page **dans Chrome**, clique « Imprimer ou enre
 
 La propagation des DNS prend de quelques minutes à quelques heures.
 
+## Quand tu partages le lien
+
+Un lien vers le site, collé dans WhatsApp, LinkedIn ou un mail, s'affiche avec une carte : le titre de la page, sa description et une image (ton nom, en grand). L'image se change dans Marbre, Réglages → « Image d'aperçu de partage » ; la description aussi. Un lien vers un projet montre la couverture du projet.
+
 ## Ce qu'il reste à faire, et les limites connues
 
 - **Reprendre les textes à relire** (voir plus haut).

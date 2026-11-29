@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /editeur.html
+Sitemap: https://viktor-guignard.github.io/clovis/portfolio/sitemap.xml

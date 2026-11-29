@@ -406,7 +406,9 @@ html:not(.pf-pret) .pf-vues { display: none; }
   --L: calc(100 * var(--u)); --H: calc(var(--vh) * var(--u)); --E: calc(var(--ve, 0) * var(--u));
   transform: translate3d(calc(var(--dx, 0) * var(--u)), 0, 0) rotateX(var(--rx)) rotateY(var(--ry));
 }
-.pf-v-face, .pf-v-page { position: absolute; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--v-uni, #e9e6df); }
+.pf-v-face, .pf-v-page { position: absolute; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--v-uni, #e9e6df);
+  /* un filet sur chaque arête : il dessine l'objet, même noir sur fond sombre, et marque les plis */
+  outline: 1px solid rgba(128, 128, 128, .26); outline-offset: -1px; }
 /* l'ombre de la face : un voile noir, plus ou moins dense selon son orientation */
 .pf-v-face::after, .pf-v-page::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #000; opacity: var(--o, 0); }
 .pf-v-tranche::after { opacity: calc(var(--o, 0) * .7); }      /* le papier reste clair, même à l'ombre */

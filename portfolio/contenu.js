@@ -237,7 +237,7 @@ window.PORTFOLIO = {
       },
       {
        "libelle": "Je cherche",
-       "valeur": "Un stage en fabrication"
+       "valeur": "Une alternance, pour préparer une licence de fabrication"
       }
      ]
     },
@@ -276,8 +276,8 @@ window.PORTFOLIO = {
     {
      "id": "b_contact_accueil",
      "type": "contact",
-     "titre": "Un stage en fabrication ?",
-     "texte": "Je cherche un stage en entreprise, côté fabrication. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eCV\u003c/a\u003e.",
+     "titre": "Une alternance en fabrication ?",
+     "texte": "Je cherche une alternance pour préparer une licence de fabrication. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eCV\u003c/a\u003e.",
      "courriel": true,
      "reseaux": true,
      "cv": true
@@ -546,7 +546,7 @@ window.PORTFOLIO = {
      "id": "b_ap_contact",
      "type": "contact",
      "titre": "Écrivons-nous",
-     "texte": "Pour un stage, un projet ou une question sur un travail.",
+     "texte": "Pour une alternance, un projet ou une question sur un travail.",
      "courriel": true,
      "reseaux": true,
      "cv": true,

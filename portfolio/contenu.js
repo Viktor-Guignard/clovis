@@ -43,7 +43,8 @@ window.PORTFOLIO = {
    "projet:j_montreuil.sousTitre",
    "projet:j_editis.sousTitre",
    "projet:j_bessard.sousTitre",
-   "pied.colophon"
+   "pied.colophon",
+   "dossier.mention"
   ]
  },
  "publication": {
@@ -99,7 +100,8 @@ window.PORTFOLIO = {
   "millesime": true,
   "negatif": "bouton",
   "agrandir": true,
-  "volume": "toujours"
+  "volume": "toujours",
+  "dossier": true
  },
  "mouvement": [
   {
@@ -523,6 +525,17 @@ window.PORTFOLIO = {
      }
     },
     {
+     "id": "b_ap_dossier",
+     "type": "bouton",
+     "libelle": "Le portfolio en un seul PDF",
+     "lien": {
+      "type": "url",
+      "cible": "dossier/"
+     },
+     "style": "contour",
+     "alignement": "gauche"
+    },
+    {
      "id": "b_ap_contact",
      "type": "contact",
      "titre": "Écrivons-nous",
@@ -532,7 +545,8 @@ window.PORTFOLIO = {
      "cv": true,
      "fond": "teinte"
     }
-   ]
+   ],
+   "dossier": "debut"
   },
   {
    "id": "p_attestations",
@@ -1829,5 +1843,8 @@ window.PORTFOLIO = {
  "pied": {
   "colophon": "Composé en Bricolage Grotesque et en Newsreader. Site édité avec Marbre, version bêta.",
   "mentions": "Travaux d’étudiant. Les images de tiers reproduites dans les exercices — photographies, illustrations, couvertures — restent la propriété de leurs auteurs."
+ },
+ "dossier": {
+  "mention": "BTS Édition, École Estienne — présentation des activités professionnelles"
  }
 };

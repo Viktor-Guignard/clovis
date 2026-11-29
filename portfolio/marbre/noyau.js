@@ -173,7 +173,9 @@
   function porteur() {
     var r = PF.trouver(etat.site, etat.chemin);
     if (!r) return { type: 'page', objet: etat.site.pages[0] };
-    return r.type === 'projet' ? { type: 'projet', objet: parId(etat.site.projets, r.id) } : { type: 'page', objet: parId(etat.site.pages, r.id) };
+    if (r.type === 'projet') return { type: 'projet', objet: parId(etat.site.projets, r.id) };
+    /* le dossier à imprimer n'est ni une page ni un projet : rien ne s'y édite */
+    return { type: 'page', objet: parId(etat.site.pages, r.id) || etat.site.pages[0], dossier: r.type === 'dossier' };
   }
   function selectionner(id) {
     id = id && trouverBloc(id) ? id : null;

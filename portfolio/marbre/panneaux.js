@@ -112,6 +112,11 @@
 
   function blocs(c) {
     var porteur = N.porteur(), sel = N.etat.selection ? N.bloc.trouver(N.etat.selection) : null;
+    if (porteur.dossier) {
+      c.appendChild(h('p', { class: 'm-aide', text: 'Le dossier à imprimer se compose tout seul, à partir des pages et des projets : rien ne s’y modifie directement. Change un texte dans sa page ou dans son projet, il changera ici. Les pages qui y figurent se choisissent dans l’onglet Pages (« Dans le dossier à imprimer »).' }));
+      c.appendChild(h('button', { type: 'button', class: 'm-b m-b--large', text: 'Revenir à l’accueil', onclick: function () { N.aller(''); } }));
+      return;
+    }
     if (sel) {
       var b = sel.bloc, def = PF.BLOCS[b.type];
       c.appendChild(h('button', { type: 'button', class: 'm-retour', html: U.icone('retour', 15) + ' Tous les blocs de la page', onclick: function () { N.selectionner(null); } }));
@@ -247,6 +252,10 @@
     c.appendChild(h('details', { class: 'm-replie' }, h('summary', { text: 'Où le site est publié' }),
       form([{ cle: 'publication.depot', type: 'texte', libelle: 'Dépôt GitHub', aide: 'Sous la forme Propriétaire/nom.' }, { cle: 'publication.branche', type: 'texte', libelle: 'Branche' }, { cle: 'publication.dossier', type: 'texte', libelle: 'Dossier du site dans le dépôt', aide: 'Vide si le site est à la racine.' }], '')));
     c.appendChild(form(PF.SITE, ''));
+    c.appendChild(h('button', { type: 'button', class: 'm-b m-b--large', text: 'Voir le dossier à imprimer', onclick: function () {
+      if (!PF.trouver(N.etat.site, 'dossier')) { U.toast('Le dossier à imprimer est coupé : onglet Mouvement, « Dossier à imprimer ».', 'erreur'); return; }
+      N.aller('dossier');
+    } }));
 
     c.appendChild(titre('À propos de Marbre'));
     c.appendChild(h('p', { class: 'm-aide', text: 'Marbre ' + P.version + ', version bêta. Un éditeur de portfolio : textes en place, blocs, pages, apparence, automatisations, publication. Une option te manque ?' }));

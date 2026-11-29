@@ -195,6 +195,7 @@ mark { background: color-mix(in srgb, var(--c-ton) 26%, transparent); color: inh
 .pf-b-galerie--feuilleteur .pf-img { width: auto; max-width: 100%; max-height: min(78vh, 900px); object-fit: contain; }
 .pf-b-galerie--feuilleteur .pf-legende { text-align: center; }
 .pf-defile-barre { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.pf-defile-barre[hidden] { display: none; }      /* un feuilleteur d'une seule image n'a pas de flèches */
 .pf-defile-barre button { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--c-encre); background: none; cursor: pointer; font-size: 1.1rem; line-height: 1; display: grid; place-items: center; transition: background .15s, color .15s; }
 .pf-defile-barre button:hover:not(:disabled) { background: var(--c-encre); color: var(--c-papier); }
 .pf-defile-barre button:disabled { opacity: .28; cursor: default; }

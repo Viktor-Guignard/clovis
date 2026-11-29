@@ -33,6 +33,9 @@
 
   var courant = '';            // la route affichée
   var enTransition = false;
+  var tour = 0;                // le numéro de la navigation en cours
+  var parti = false;           // la page a-t-elle été montée une première fois ?
+  var fermerVisionneuse = null;  // de quoi fermer la visionneuse, quand elle est ouverte
   var positions = {};          // défilement mémorisé par route, pour le retour arrière
   var nettoyages = [];         // ce qu'il faut défaire avant le prochain rendu
 
@@ -51,7 +54,11 @@
       if (/^#\//.test(u.hash)) return PF.nettoyerChemin(u.hash.slice(2));
     }
     if (u.href.indexOf(RACINE) !== 0) return null;
-    return PF.nettoyerChemin(decodeURI(u.href.slice(RACINE.length)));
+    /* Les paramètres et l'ancre s'en vont AVANT le décodage : un pour-cent mal formé dans un paramètre (« ?promo=50% »,
+       « ?nom=Andr%E9 ») levait une exception au démarrage, et tout le script s'arrêtait — plus de menu sur téléphone. */
+    var reste = u.href.slice(RACINE.length).replace(/[?#].*$/, '');
+    try { reste = decodeURI(reste); } catch (e) { }
+    return PF.nettoyerChemin(reste);
   }
   function urlDe(chemin) {
     if (MODE === 'diese') return location.href.replace(/#.*$/, '') + '#/' + chemin;
@@ -74,6 +81,10 @@
   function poser(chemin) {
     nettoyages.forEach(function (f) { try { f(); } catch (e) { } });
     nettoyages = [];
+    /* Ce que la page précédente a pu laisser ouvert : la visionneuse, et le menu, qui verrouille le défilement. Sans
+       cela, un retour arrière menu ouvert laissait une page qui ne défile plus, ou une image d'une autre page par-dessus. */
+    if (fermerVisionneuse) fermerVisionneuse();
+    doc.body.style.overflow = '';
     var r = PF.rendre(site, chemin, { edition: edition, medias: medias });
     var v = doc.getElementById('pf-variables');
     if (v) v.textContent = PF.variables(site, { medias: medias });
@@ -127,8 +138,15 @@
     if (enTransition) return;
     positions[courant] = window.scrollY;
     enTransition = true;
-    var termine = function () { enTransition = false; };
+    /* Un retour arrière pendant la transition lance une autre navigation : celle-ci ne doit plus rien poser, ni écrire
+       son adresse dans l'historique (on se retrouvait avec l'adresse d'une page et le contenu d'une autre). */
+    var mien = ++tour;
+    var termine = function () { if (mien === tour) enTransition = false; };
     transition(function () {
+      if (mien !== tour) return;
+      /* la page est montée ici : le démarrage différé (attente des polices) n'a plus à le refaire — il doublait les
+         écouteurs, et « Menu » s'ouvrait et se refermait dans le même clic */
+      parti = true;
       poser(chemin);
       if (options.historique !== false) {
         try {
@@ -156,7 +174,8 @@
     if (u.href.indexOf(RACINE) !== 0) return;
     var reste = u.href.slice(RACINE.length).replace(/#.*$/, '').replace(/\?.*$/, '');
     if (/\.[a-z0-9]{2,5}$/i.test(reste) && !/(^|\/)index\.html$/i.test(reste)) return;   // un fichier : PDF, image, éditeur…
-    var chemin = MODE === 'diese' && /^#\//.test(u.hash) ? PF.nettoyerChemin(u.hash.slice(2)) : PF.nettoyerChemin(decodeURI(reste));
+    try { reste = decodeURI(reste); } catch (err) { return; }      // adresse mal formée : le navigateur fera son travail
+    var chemin = MODE === 'diese' && /^#\//.test(u.hash) ? PF.nettoyerChemin(u.hash.slice(2)) : PF.nettoyerChemin(reste);
     var ancre = MODE === 'diese' && /^#\//.test(u.hash) ? '' : u.hash;
     if (!PF.trouver(site, chemin)) return;                 // adresse inconnue : le navigateur fera son travail
     e.preventDefault();
@@ -533,7 +552,8 @@
     function fermer() {
       vis.hidden = true; doc.body.style.overflow = '';
       doc.removeEventListener('keydown', touche, true);
-      if (origine && origine.focus) { try { origine.focus({ preventScroll: true }); } catch (e) { } }
+      fermerVisionneuse = null;
+      if (origine && origine.focus && origine.isConnected) { try { origine.focus({ preventScroll: true }); } catch (e) { } }
     }
     function touche(e) {
       if (e.key === 'Escape') { fermer(); e.preventDefault(); }
@@ -550,7 +570,9 @@
       else if (b && b.getAttribute('data-v') === 'apres') { i = (i + 1) % images.length; montrer(); }
       else if (b || e.target === img || e.target.classList.contains('pf-visionneuse-scene')) fermer();
     };
+    if (fermerVisionneuse) fermerVisionneuse();          // jamais deux écouteurs de clavier à la fois
     doc.addEventListener('keydown', touche, true);
+    fermerVisionneuse = fermer;
     vis.hidden = false; doc.body.style.overflow = 'hidden';
     montrer();
     $('[data-v="fermer"]', vis).focus();
@@ -689,7 +711,8 @@
         var av = e.avant, face = Math.round(av.ry / 360) * 360;
         e.pli = av.pli + (PLI_LECTURE - av.pli) * e.focus; e.ry = av.ry + (face - av.ry) * e.focus; e.rx = av.rx + (-3 - av.rx) * e.focus;
         if (e.focus !== e.focusCible || e.volet !== e.voletCible) encore = true;
-        if (e.focus === 0 && e.focusCible === 0) e.avant = null;
+        /* la lecture est finie : une image de plus, pour ce qui attendait (un « Retourner » cliqué pendant le retour) */
+        if (e.focus === 0 && e.focusCible === 0) { e.avant = null; encore = true; }
       }
       if (e.pliCible !== null && !lecture) {
         e.pli += (e.pliCible - e.pli) * 0.1;
@@ -703,7 +726,7 @@
     /* ── glisser pour tourner ── */
     scene.addEventListener('pointerdown', function (ev) {
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-      e.saisi = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, rx: e.rx, ry: e.ry, volet: e.volet, bouge: false, dx: 0, dy: 0, px: ev.clientX, py: ev.clientY };
+      e.saisi = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, rx: e.rx, ry: e.ry, volet: e.volet, touche: e.touche, bouge: false, dx: 0, dy: 0, px: ev.clientX, py: ev.clientY };
       e.vx = e.vy = 0;
     });
     scene.addEventListener('pointermove', function (ev) {
@@ -711,6 +734,9 @@
       if (s && ev.pointerId === s.id) {
         var dx = ev.clientX - s.x, dy = ev.clientY - s.y;
         if (!s.bouge && Math.abs(dx) + Math.abs(dy) > 6) {
+          /* Au doigt, un geste plutôt vertical fait défiler la page (touch-action: pan-y) : ce n'est pas une rotation.
+             Sans cela, chaque défilement parti de l'objet l'inclinait de quelques degrés et arrêtait son balancement. */
+          if (ev.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) return;
           s.bouge = true; e.touche = true; e.cible = null; scene.classList.add('pf-v-saisi');
           try { scene.setPointerCapture(s.id); } catch (err) { }
         }
@@ -736,6 +762,11 @@
       if (!s || (ev && ev.pointerId !== s.id)) return;
       e.saisi = null; scene.classList.remove('pf-v-saisi');
       try { scene.releasePointerCapture(s.id); } catch (err) { }
+      if (ev && ev.type === 'pointercancel' && s.bouge && !(e.focusCible > 0)) {
+        /* le navigateur a repris le geste (défilement de la page) : l'objet revient où il était, comme si rien ne s'était passé */
+        e.rx = s.rx; e.ry = s.ry; e.touche = s.touche; e.aBouge = false;
+        demander(); return;
+      }
       if (s.bouge && e.focusCible > 0) {
         /* on lâche : le volet le plus proche vient se caler, avec un peu d'avance dans le sens du geste */
         e.aBouge = true; setTimeout(function () { e.aBouge = false; }, 0);
@@ -749,7 +780,12 @@
     }
     scene.addEventListener('pointerup', lacher);
     scene.addEventListener('pointercancel', lacher);
-    scene.addEventListener('pointerleave', function () { if (mini && !e.saisi) { e.cible = { rx: POSE.rx, ry: POSE.ry }; demander(); } });
+    scene.addEventListener('pointerleave', function () {
+      /* Bouton enfoncé puis sortie d'un seul mouvement : le seuil n'a pas été vu, la capture pas posée, et le relâchement
+         tombera hors de la scène. Sans ceci la saisie restait collée : plus de balancement, « Retourner » sans effet. */
+      if (e.saisi && !e.saisi.bouge) { e.saisi = null; demander(); }
+      if (mini && !e.saisi) { e.cible = { rx: POSE.rx, ry: POSE.ry }; demander(); }
+    });
     /* un glissement n'est pas un clic : la carte ne s'ouvre pas, la page ne se tourne pas */
     scene.addEventListener('click', function (ev) { if (e.aBouge) { ev.preventDefault(); ev.stopPropagation(); } }, true);
     var lien = scene.closest('a');
@@ -880,7 +916,11 @@
       var curseur = $('[data-v="pli"]', commandes);
       if (curseur) {
         curseur.value = Math.round((86 - e.pli) / 0.56);
-        curseur.addEventListener('input', function () { e.touche = true; e.pliCible = null; e.pli = 86 - 0.56 * Number(curseur.value); retenir(); demander(); });
+        curseur.addEventListener('input', function () {
+          e.touche = true; e.pliCible = null; e.pli = 86 - 0.56 * Number(curseur.value);
+          if (e.avant) e.avant.pli = e.pli;          // pendant le retour d'une lecture, c'est ce pli-là qu'on retrouvera
+          retenir(); demander();
+        });
       }
     }
 
@@ -1040,7 +1080,16 @@
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('.pf-menu--ouvert')) fermerMenu(); });
   window.addEventListener('scroll', auDefilement, { passive: true });
   var tr = null;
-  window.addEventListener('resize', function () { clearTimeout(tr); tr = setTimeout(function () { ajuster(); auDefilement(); }, 120); });
+  window.addEventListener('resize', function () {
+    clearTimeout(tr);
+    tr = setTimeout(function () {
+      ajuster(); auDefilement();
+      /* le menu était ouvert et l'écran s'est élargi (téléphone tourné) : son bouton n'est plus là pour le refermer,
+         et le défilement resterait verrouillé */
+      var b = $('.pf-menu-bouton');
+      if ($('.pf-menu--ouvert') && b && getComputedStyle(b).display === 'none') fermerMenu();
+    }, 120);
+  });
   if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function () { ajuster(); });
 
   if (EDITION) {
@@ -1081,7 +1130,6 @@
   html.classList.add('pf-pret');
   /* On attend les polices (un instant au plus) pour que le nom soit mesuré et
      animé dans son vrai dessin. */
-  var parti = false;
   function partir() { if (parti) return; parti = true; monter(true); if (location.hash && MODE !== 'diese') defilerVers(location.hash, false); }
   if (doc.fonts && doc.fonts.ready) { doc.fonts.ready.then(partir); setTimeout(partir, 900); } else partir();
 })();

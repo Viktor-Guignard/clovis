@@ -17,6 +17,7 @@
     modifications: 0,      // depuis la dernière publication
     medias: {},            // chemin → { octets, type, url } : fichiers pas encore publiés
     brouillonGarde: true,  // faux si le dernier enregistrement du brouillon a échoué
+    imports: 0,            // images en cours d'import
     cle: 'defaut'          // identifie ce site dans le brouillon
   };
   var ecouteurs = [], passe = [], futur = [], LIMITE = 100;
@@ -140,7 +141,12 @@
     if (etat.selection && !trouverBloc(etat.selection)) etat.selection = null;
     derniereFusion = { cle: '', quand: 0 };
     sauverBrouillon();
+    /* La page affichée n'existe peut-être plus (on vient d'annuler sa création, ou un changement d'adresse) : on revient
+       à l'accueil, plutôt que de rester sur une « page blanche » pendant que le panneau montre les blocs d'une autre. */
+    var perdu = !PF.trouver(etat.site, etat.chemin, { masques: true });
+    if (perdu) etat.chemin = '';
     prevenir('site', { etiquette: 'Historique', structure: true, source: 'historique' });
+    if (perdu) prevenir('chemin', {});
     prevenir('selection', {});
   }
   function annuler() { if (!passe.length) return false; futur.push(figer()); restaurer(passe.pop()); etat.modifications = Math.max(0, etat.modifications - 1); return true; }
@@ -161,15 +167,20 @@
     prevenir('statut', {});
   }
 
-  /* après une publication réussie */
-  function publie(commit, contenu) {
+  /* Après une publication réussie. envoyes : les fichiers qui sont réellement partis ; reference : le contenu publié
+     (s'il diffère de ce qui est à l'écran, c'est que le contenu a bougé pendant l'envoi : il reste « à publier »). */
+  function publie(commit, contenu, envoyes, reference) {
     etat.base = { commit: commit, contenu: contenu };
-    etat.reference = figer();
-    etat.modifications = 0;
-    /* Les fichiers sont publiés, mais GitHub met une minute à les servir : l'aperçu
-       garde leur copie locale jusqu'à la fermeture de l'éditeur. */
-    Object.keys(etat.medias).forEach(function (c) { enLigneDepuisPeu[c] = etat.medias[c].url; global.Marbre.brouillon.media.retirer(etat.cle, c); });
-    etat.medias = {};
+    etat.reference = reference || figer();
+    etat.modifications = sale() ? Math.max(1, etat.modifications) : 0;
+    /* Les fichiers sont publiés, mais GitHub met une minute à les servir : l'aperçu garde leur copie locale jusqu'à la
+       fermeture de l'éditeur. Seuls ceux qui sont PARTIS quittent la file d'attente : une image importée puis remplacée
+       avant de publier n'a pas été envoyée, et ⌘Z peut la rappeler dans le contenu — il lui faudra son fichier. */
+    (envoyes || Object.keys(etat.medias)).forEach(function (c) {
+      if (!etat.medias[c]) return;
+      enLigneDepuisPeu[c] = etat.medias[c].url; global.Marbre.brouillon.media.retirer(etat.cle, c);
+      delete etat.medias[c];
+    });
     sauverBrouillon();
     prevenir('medias', {}); prevenir('statut', {});
   }
@@ -178,14 +189,15 @@
 
   function aller(chemin) {
     chemin = PF.nettoyerChemin(chemin);
-    if (!PF.trouver(etat.site, chemin)) chemin = '';
+    /* masqués compris : une page ou un projet masqué doit pouvoir s'ouvrir ici, ne serait-ce que pour le démasquer */
+    if (!PF.trouver(etat.site, chemin, { masques: true })) chemin = '';
     if (chemin === etat.chemin) return;
     etat.chemin = chemin; etat.selection = null;
     prevenir('chemin', {}); prevenir('selection', {});
   }
   /* la page ou le projet affiché : { type, objet } */
   function porteur() {
-    var r = PF.trouver(etat.site, etat.chemin);
+    var r = PF.trouver(etat.site, etat.chemin, { masques: true });
     if (!r) return { type: 'page', objet: etat.site.pages[0] };
     if (r.type === 'projet') return { type: 'projet', objet: parId(etat.site.projets, r.id) };
     /* le dossier à imprimer n'est ni une page ni un projet : rien ne s'y édite */
@@ -432,10 +444,12 @@
   var media = {
     /* une image : réduite, doublée d'une vignette → objet Image prêt à ranger dans le contenu */
     ajouter: function (fichier) {
+      etat.imports++;                                   // tant qu'un import est en cours, on ne publie pas
+      var fini = function () { etat.imports = Math.max(0, etat.imports - 1); };
       return global.Marbre.images.preparer(fichier).then(function (r) {
         return Promise.all(r.fichiers.map(function (f) { poserMedia(f); return global.Marbre.brouillon.media.mettre(etat.cle, f.chemin, f.octets, f.type); }))
           .then(function () { prevenir('medias', {}); return r.image; });
-      });
+      }).then(function (image) { fini(); return image; }, function (e) { fini(); throw e; });
     },
     /* un fichier tel quel (PDF, police) → son chemin */
     ajouterBrut: function (fichier, dossier) {
@@ -447,7 +461,12 @@
     /* au démarrage : on retrouve les fichiers en attente */
     restaurer: function () {
       return global.Marbre.brouillon.media.tous(etat.cle).then(function (tous) {
-        Object.keys(tous).forEach(function (c) { poserMedia({ chemin: c, octets: tous[c].octets, type: tous[c].type }); });
+        /* à l'ouverture, l'historique est vide : un fichier que le contenu ne cite plus ne servira jamais — on le retire */
+        var cites = mediasCites(etat.site);
+        Object.keys(tous).forEach(function (c) {
+          if (cites.indexOf(c) < 0) { global.Marbre.brouillon.media.retirer(etat.cle, c).catch(function () { }); return; }
+          poserMedia({ chemin: c, octets: tous[c].octets, type: tous[c].type });
+        });
         prevenir('medias', {});
       });
     },

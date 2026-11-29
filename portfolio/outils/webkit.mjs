@@ -55,6 +55,28 @@ for (const p of pages) {
   if (action === 'suivant') { await clic('[data-v="suivant"]'); await dormir(1500) }
   if (action === 'mi-vol') { await clic('[data-v="suivant"]'); await dormir(380) }
   if (action === 'lire') { await js('var s = document.querySelector(".pf-volume"); s.focus(); s.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))'); await dormir(1700) }
+  if (chemin === 'editeur' && action === 'champs') {
+    /* de vrais clics, d'un texte à un autre dans l'aperçu, puis une frappe et un retour arrière : le curseur doit
+       rester dans le second champ, et aucun bloc ne doit disparaître */
+    const cadre = await appel('POST', S + '/element', { using: 'css selector', value: '.m-iframe' })
+    await appel('POST', S + '/frame', { id: cadre })
+    const trouver = async (sel) => Object.values(await appel('POST', S + '/element', { using: 'css selector', value: sel }))[0]
+    const touche = async (v) => { await appel('POST', S + '/actions', { actions: [{ type: 'key', id: 'clavier', actions: [{ type: 'keyDown', value: v }, { type: 'keyUp', value: v }] }] }); await dormir(250) }
+    const un = await trouver('.pf-signature'), deux = await trouver('[data-bloc="b_bref"] [data-m]')
+    const blocs = () => js('return document.querySelectorAll("[data-bloc]").length')
+    const avant = await blocs()
+    await appel('POST', S + '/element/' + un + '/click', {}); await dormir(200)
+    await appel('POST', S + '/element/' + deux + '/click', {}); await dormir(450)
+    const foyer = await js('var a = document.activeElement, c = a && a.closest ? a.closest("[data-m]") : null; return c ? c.getAttribute("data-m") : (a ? a.tagName : "")')
+    await touche('Z')
+    const apresFrappe = await js('var c = document.querySelector(\'[data-bloc="b_bref"] [data-m]\'); return c ? c.textContent : null')
+    await touche('')
+    const apresRetour = await js('var c = document.querySelector(\'[data-bloc="b_bref"] [data-m]\'); return c ? c.textContent : null')
+    await touche(''); await touche('')               // Échap, puis Retour arrière hors du champ
+    const apres = await blocs()
+    await appel('POST', S + '/frame', { id: null })
+    console.log('  champs →', JSON.stringify({ foyer, apresFrappe, apresRetour, blocs: avant + ' → ' + apres }))
+  }
   if (chemin === 'editeur' && action === 'brouillon') {
     /* une modification, écrite tout de suite dans le brouillon, puis relue dans la base du navigateur */
     const r = await appel('POST', S + '/execute/async', { args: [], script: `var fin = arguments[arguments.length - 1];

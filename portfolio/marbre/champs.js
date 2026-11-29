@@ -169,8 +169,12 @@
         if (!im) return;
         var alt = h('input', { type: 'text', class: 'm-champ', value: im.alt || '', placeholder: 'Texte alternatif' });
         alt.addEventListener('input', function () { N().ecrire(a + '.' + i + '.alt', alt.value, { fusion: true, structure: false }); });
-        var leg = h('input', { type: 'text', class: 'm-champ', value: PF.sansBalises(im.legende || ''), placeholder: 'Légende' });
-        leg.addEventListener('input', function () { N().ecrire(a + '.' + i + '.legende', leg.value, { fusion: true }); });
+        /* La légende est un texte riche (italique, ton direct, lien posés dans la page). Ce champ, lui, n'écrit que du
+           texte nu : si elle porte une mise en forme, il ne la touche pas — la retaper ici l'effacerait sans prévenir. */
+        var miseEnForme = /<[a-z]/i.test(im.legende || '');
+        var leg = h('input', { type: 'text', class: 'm-champ', value: PF.sansBalises(im.legende || ''), placeholder: 'Légende', disabled: miseEnForme,
+          title: miseEnForme ? 'Cette légende a une mise en forme (italique, lien…) : elle se modifie dans la page, pour ne pas la perdre.' : null });
+        leg.addEventListener('input', function () { N().ecrire(a + '.' + i + '.legende', PF.echapper(leg.value), { fusion: true }); });
         boite.appendChild(h('div', { class: 'm-images-ligne' }, vignette(im, 52), h('div', { class: 'm-images-textes' }, alt, leg),
           h('div', { class: 'm-images-actions' },
             U.bouton('haut', 'Avancer', function () { N().liste.deplacer(a, i, i - 1); }),

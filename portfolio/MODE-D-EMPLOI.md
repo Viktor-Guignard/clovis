@@ -15,6 +15,9 @@ Ouvre l'éditeur. À gauche, les réglages ; à droite, le vrai site, modifiable
 - **Écrire** : clique dans un texte de la page et tape. Sélectionne des mots pour les passer en gras, en italique, au ton direct, ou en faire un lien.
 - **Les blocs** : une page est une pile de blocs (titre, texte, image, galerie, fiche, tableau, parcours, citation…). Clique un bloc pour le régler ; la petite barre qui apparaît dessus le monte, le descend, le duplique, le supprime. « Ajouter un bloc ici » en insère un nouveau.
 - **Les sept onglets** : Pages (créer, renommer, masquer, ranger dans le menu), Projets (la fiche de chaque projet), Blocs, Apparence (couleurs, polices, marges), Mouvement (les automatisations « Quand… alors… » et les automatismes), Médias, Réglages.
+- **Masquer** une page ou un projet le retire du site sans le supprimer : il reste ouvert et modifiable dans Marbre, avec la mention « pas en ligne », et se démasque au même endroit. L'accueil, lui, ne se masque pas.
+- **Supprimer un bloc** au clavier (Retour arrière ou Suppr) : seulement après avoir cliqué le bloc lui-même, hors de ses textes. Tant que tu écris, Retour arrière n'efface que des lettres.
+- **Les liens** : une adresse tapée sans « https:// » (`www.exemple.fr`) ou une adresse électronique sont complétées toutes seules.
 - **Annuler** : Cmd+Z, autant de fois qu'il faut.
 - **Le brouillon** reste dans ton navigateur, images comprises. Fermer l'onglet ne perd rien. Rien n'est en ligne tant que tu n'as pas publié.
 - **Publie quand même régulièrement.** Le brouillon n'existe que dans ce navigateur, sur cet ordinateur ; et un navigateur finit par effacer les données d'un site où l'on ne revient pas (Safari, au bout d'une semaine sans y passer). Si Marbre ne parvient pas à enregistrer le brouillon, il te le dit en rouge : publie, ou fais une copie (Réglages → « Exporter le contenu »), avant de fermer l'onglet.
@@ -85,7 +88,7 @@ Un lien vers le site, collé dans WhatsApp, LinkedIn ou un mail, s'affiche avec 
 
 - **Reprendre les textes à relire** (voir plus haut).
 - La consigne de l'épreuve suggère aussi **un entretien ou une rencontre** avec un professionnel : il n'y en a pas encore. Le plus simple est d'en faire un projet de la catégorie « Rendez-vous », comme les trois comptes rendus : il prendra sa place tout seul dans la rubrique et dans le dossier PDF.
-- **Safari lui-même n'a pas été essayé**, mais son moteur, WebKit, oui : le site, la 3D, le dossier et l'éditeur y ont été passés en revue (et un défaut de la 3D, invisible dans Chrome, y a été trouvé et corrigé). Les 168 essais automatiques tournent, eux, dans Chrome. Regarde quand même le site sur un iPhone et un Mac, et signale ce qui cloche.
+- **Safari lui-même n'a pas été essayé**, mais son moteur, WebKit, oui : le site, la 3D, le dossier et l'éditeur y ont été passés en revue (et un défaut de la 3D, invisible dans Chrome, y a été trouvé et corrigé). Les 203 essais automatiques tournent, eux, dans Chrome. Regarde quand même le site sur un iPhone et un Mac, et signale ce qui cloche.
 - La **page « introuvable »** du portfolio (une adresse mal tapée, un ancien lien) ne s'affiche pas encore : GitHub ne sert que celle qui est à la racine du dépôt, et le portfolio vit dans un sous-dossier. Elle prendra son service toute seule le jour où le portfolio aura son propre dépôt (voir « nom de domaine »). D'ici là, une adresse inconnue montre la page d'erreur de GitHub.
 - Le **portrait** est petit (347 pixels) : remplace-le par une photo plus grande — ouvre la page CV dans Marbre, clique le bloc du portrait, puis « Remplacer ».
 - L'**adresse électronique** est découpée dans les pages pour échapper aux robots, mais elle reste lisible dans le fichier de contenu, public lui aussi.

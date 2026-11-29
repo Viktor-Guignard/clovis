@@ -804,10 +804,47 @@
     $$('.pf-en-volume:not([data-vues]) .pf-volume').forEach(armerVolume);
   }
 
+  /* ───────── le dossier à imprimer ─────────
+     Le PDF que fabrique le navigateur garde un JPEG tel quel, mais recopie point
+     par point toute autre image : un dossier d'images WebP pèse vingt-cinq
+     mégaoctets. Chaque image du dossier reçoit donc une copie JPEG, à la taille
+     où elle sera imprimée ; le bouton « Imprimer » attend qu'elles soient prêtes. */
+  var dossierPret = null;
+  function monterDossier() {
+    var images = $$('.pf-d img'), adresses = [];
+    dossierPret = null;
+    if (!images.length) return;
+    dossierPret = Promise.all(images.map(function (im) {
+      return new Promise(function (fini) {
+        var faire = function () {
+          try {
+            var l = im.naturalWidth, h = im.naturalHeight, feuille = im.closest('.pf-d-feuille');
+            if (!l || !h || !feuille) return fini();
+            /* 220 points par pouce à la taille imprimée : la feuille fait 210 mm de large */
+            var part = im.getBoundingClientRect().width / (feuille.getBoundingClientRect().width || 1);
+            var cible = Math.min(l, Math.max(360, Math.round(part * 210 / 25.4 * 220)));
+            var c = doc.createElement('canvas'); c.width = cible; c.height = Math.max(1, Math.round(h * cible / l));
+            var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+            c.toBlob(function (b) {
+              if (!b || !b.size || !im.isConnected) return fini();
+              var u = URL.createObjectURL(b); adresses.push(u);
+              im.addEventListener('load', function () { fini(); }, { once: true });
+              im.addEventListener('error', function () { fini(); }, { once: true });
+              im.removeAttribute('srcset'); im.src = u;
+            }, 'image/jpeg', 0.86);
+          } catch (e) { fini(); }       /* fichier ouvert sans serveur : l'image reste comme elle est */
+        };
+        if (im.complete && im.naturalWidth) faire();
+        else { im.addEventListener('load', faire, { once: true }); im.addEventListener('error', function () { fini(); }, { once: true }); }
+      });
+    }));
+    nettoyages.push(function () { adresses.forEach(function (u) { URL.revokeObjectURL(u); }); });
+  }
+
   /* tout ce qui se (re)monte après un rendu */
   function monter(premiere) {
     poserClasses();
-    monterMenu(); monterNegatif(); monterDefiles(); monterFiltres(); monterVideos(); monterCourriels(); monterVolumes();
+    monterMenu(); monterNegatif(); monterDefiles(); monterFiltres(); monterVideos(); monterCourriels(); monterVolumes(); monterDossier();
     monterDefilement(); monterCurseur();
     ajuster();
     if (premiere) ouverture(false); else marquerVu();
@@ -845,6 +882,15 @@
 
   /* écouteurs communs au site et à l'aperçu de l'éditeur */
   doc.addEventListener('click', auClicImage);
+  /* le dossier : le bouton ouvre la fenêtre d'impression du navigateur (où l'on choisit « Enregistrer au format PDF ») */
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-imprimer]') : null;
+    if (!b || b.disabled) return;
+    var texte = b.textContent, imprimer = function () { b.disabled = false; b.textContent = texte; window.print(); };
+    if (!dossierPret) return imprimer();
+    b.disabled = true; b.textContent = 'Préparation des images…';
+    dossierPret.then(imprimer, imprimer);
+  });
   doc.addEventListener('pointermove', auPointeur, { passive: true });
   doc.addEventListener('pointerleave', function () { if (curseur) curseur.classList.remove('pf-visible'); });
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('.pf-menu--ouvert')) fermerMenu(); });

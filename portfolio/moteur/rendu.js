@@ -450,7 +450,7 @@
     ] }
   ];
 
-  var DEFAUT_AUTOMATISMES = { typographie: true, folios: true, tri: 'manuel', filtres: true, suivant: true, epreuve: true, millesime: true, negatif: 'bouton', agrandir: true, volume: 'toujours', dossier: false };
+  var DEFAUT_AUTOMATISMES = { typographie: true, folios: true, tri: 'manuel', filtres: true, suivant: true, epreuve: true, millesime: true, negatif: 'bouton', agrandir: true, volume: 'toujours', dossier: true };
   var DEFAUT_APPARENCE = {
     papier: '#ffffff', encre: '#000000', ton: '#e30613',
     negatif: { papier: '#0c0c0c', encre: '#f4f2ec', ton: '#ff4a3d' },
@@ -1536,13 +1536,15 @@
         + '<h2 class="pf-d-titre">' + ctx.t(j.titre) + '</h2>'
         + (j.sousTitre ? '<p class="pf-d-sous">' + ctx.t(j.sousTitre) + '</p>' : '');
       if (couverture) h += '<figure class="pf-d-couv">' + imageDossier(ctx, couverture, false) + '</figure>';
-      h += '<div class="pf-d-colonnes"><div class="pf-d-texte pf-prose">' + (j.resume ? '<p class="pf-d-resume">' + ctx.t(j.resume) + '</p>' : '') + textes + '</div>'
-        + (fiche ? '<div class="pf-d-fiche"><h3 class="pf-intertitre">' + ctx.t(j.ficheTitre || 'Fiche technique') + '</h3>' + fiche + '</div>' : '') + '</div>';
+      var bFiche = fiche ? '<div class="pf-d-fiche"><h3 class="pf-intertitre">' + ctx.t(j.ficheTitre || 'Fiche technique') + '</h3>' + fiche + '</div>' : '';
+      var bTexte = '<div class="pf-d-texte pf-prose">' + (j.resume ? '<p class="pf-d-resume">' + ctx.t(j.resume) + '</p>' : '') + textes + '</div>';
+      /* sans image, c'est un compte rendu : ses repères en tête, puis le texte sur toute la largeur */
+      h += '<div class="pf-d-colonnes">' + (couverture || montrees.length ? bTexte + bFiche : bFiche + bTexte) + '</div>';
       if (montrees.length) {
         h += '<div class="pf-d-images pf-d-images--' + montrees.length + '">';
         montrees.forEach(function (i) { h += '<figure>' + imageDossier(ctx, i, true) + '</figure>'; });
-        h += '</div>';
         if (vues.length > montrees.length) h += '<p class="pf-d-suite">' + (vues.length - montrees.length) + ' autre' + (vues.length - montrees.length > 1 ? 's images' : ' image') + ' sur le site.</p>';
+        h += '</div>';
       }
       feuilles.push(h + '</section>');
     }
@@ -1565,11 +1567,9 @@
       + sommaire.map(function (s) { return '<li><span class="pf-d-sommaire-no">' + s.no + '</span><span class="pf-d-sommaire-titre">' + ctx.t(s.titre) + '</span>' + (s.meta ? '<span class="pf-d-sommaire-meta">' + ctx.t(s.meta) + '</span>' : '') + '</li>'; }).join('')
       + '</ol></nav>'
       + '<footer class="pf-d-pied"><p>' + [site.identite.courriel ? '<a class="pf-courriel"' + courrielMasque(site.identite.courriel) + '></a>' : '', domaine ? echapper(domaine) : '', site.identite.ville ? ctx.t(site.identite.ville) : ''].filter(Boolean).join(' · ') + '</p>'
-      + (e ? '<p>' + echapper(e) + '.</p>' : '') + '</footer></section>';
-
-    var colophon = site.pied.colophon || site.pied.mentions
-      ? '<section class="pf-d-colophon"><h2 class="pf-intertitre">Colophon</h2>' + champ(ctx, 'p', '', 'pied.colophon', site.pied.colophon, 'riche') + champ(ctx, 'p', '', 'pied.mentions', site.pied.mentions, 'riche') + '</section>' : '';
-    if (colophon && feuilles.length) feuilles[feuilles.length - 1] = feuilles[feuilles.length - 1].replace(/<\/section>$/, colophon + '</section>');
+      + (e ? '<p>' + echapper(e) + '.</p>' : '') + '</footer>'
+      + (site.pied.colophon || site.pied.mentions ? '<div class="pf-d-colophon">' + champ(ctx, 'p', '', 'pied.colophon', site.pied.colophon, 'riche') + champ(ctx, 'p', '', 'pied.mentions', site.pied.mentions, 'riche') + '</div>' : '')
+      + '</section>';
 
     return '<main id="contenu" class="pf-page pf-page--dossier" tabindex="-1">'
       + '<div class="pf-largeur pf-d-barre"><p>Le portfolio en un seul document, composé à partir du site : ' + (feuilles.length + 1) + ' sections, prêtes à imprimer. Pour en faire un PDF, choisir « Enregistrer au format PDF » dans la fenêtre d’impression.</p>'
@@ -1761,6 +1761,12 @@
       + '--titre-graisse:' + (titre.graisse || 700) + ';--titre-chasse:' + (titre.chasse || 100) + ';--titre-casse:' + (titre.casse || 'none') + ';--titre-interlettre:' + (titre.interlettre || '0') + ';'
       + '--echelle:' + (Math.min(1.3, Math.max(0.8, Number(a.echelle) || 1))) + ';--marges:' + marges + ';--rayon:' + (Math.min(40, Math.max(0, Number(a.angles) || 0))) + 'px}'
       + ':root.pf-negatif{' + negatif + '}';
+    /* le papier : toute page imprimée du site est en A4, avec ses marges, un titre courant et un folio
+       (les folios ne sortent que dans les navigateurs qui savent écrire dans les marges ; sans eux, la page reste juste) */
+    var courantTitre = String(site.site.titre || '').replace(/["\\<>\r\n]/g, ' ');
+    css += '@page{size:A4;margin:16mm 15mm 18mm;@bottom-left{content:"' + courantTitre + ' — portfolio";font:7.5pt ' + d.etiquette.pile + ';color:#666}'
+      + '@bottom-right{content:counter(page);font:600 7.5pt ' + d.etiquette.pile + ';color:#666}}'
+      + '@page :first{@bottom-left{content:none}@bottom-right{content:none}}';
     if (a.css) css += '\n' + String(a.css).replace(/<\/style/gi, '<\\/style');
     return css;
   }
@@ -1793,7 +1799,7 @@
     var abs = racineAbsolue(site), d = DUOS[site.apparence.duo] || DUOS.atelier;
     var h = '';
     if (abs && r.type !== 'introuvable') h += '<link rel="canonical" href="' + attr(abs + (c ? c + '/' : '')) + '">\n';
-    if (!site.site.indexation || r.type === 'introuvable') h += '<meta name="robots" content="noindex">\n';
+    if (!site.site.indexation || r.type === 'introuvable' || r.type === 'dossier') h += '<meta name="robots" content="noindex">\n';
     h += '<meta property="og:type" content="' + (r.type === 'projet' ? 'article' : 'website') + '">\n'
       + '<meta property="og:title" content="' + attr(r.titre) + '">\n'
       + '<meta property="og:description" content="' + attr(r.description) + '">\n'
@@ -1843,7 +1849,7 @@
       fichiers.push({
         chemin: 'sitemap.xml',
         contenu: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + routes(site).map(function (r) { return '  <url><loc>' + echapper(abs + (r.chemin ? r.chemin + '/' : '')) + '</loc>' + (jour ? '<lastmod>' + jour + '</lastmod>' : '') + '</url>'; }).join('\n')
+          + routes(site).filter(function (r) { return r.type !== 'dossier'; }).map(function (r) { return '  <url><loc>' + echapper(abs + (r.chemin ? r.chemin + '/' : '')) + '</loc>' + (jour ? '<lastmod>' + jour + '</lastmod>' : '') + '</url>'; }).join('\n')
           + '\n</urlset>\n'
       });
     }

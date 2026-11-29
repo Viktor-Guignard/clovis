@@ -188,6 +188,25 @@ async function site() {
     await p.mouse.click(carte.x + carte.width / 2, carte.y + carte.height / 2); await p.waitForTimeout(400)
     ok(/\/projets\/[a-z0-9-]+\/$/.test(p.url().replace(/\?.*$/, '')), 'un clic sur la carte l’ouvre', p.url())
   })
+  /* le dossier à imprimer : le portfolio en un seul document, pour le jury */
+  await essai('dossier à imprimer', async () => {
+    await p.goto(BASE + '?fige=1'); await p.waitForTimeout(250)
+    ok(await p.locator('.pf-pied a[href="dossier/"]').count() === 1, 'le pied de page mène au portfolio en PDF')
+    await p.goto(BASE + 'dossier/?fige=1'); await p.waitForTimeout(400)
+    const feuilles = await p.locator('.pf-d-feuille').count()
+    ok(feuilles >= 12, 'le dossier assemble la couverture, le CV, une feuille par projet et par compte rendu', feuilles + ' feuilles')
+    ok(await p.locator('.pf-d-sommaire li').count() === feuilles - 1, 'le sommaire de couverture annonce chaque section')
+    ok(await p.locator('.pf-d-feuille').nth(1).locator('.pf-tableau').count() === 1, 'le CV et le tableau de synthèse viennent en premier, avant les projets')
+    ok(await p.locator('.pf-d [data-m], .pf-d [data-bloc], .pf-d .pf-volume').count() === 0, 'rien d’interactif dans le dossier : ni édition, ni 3D')
+    await p.waitForFunction(() => [...document.querySelectorAll('.pf-d img')].every((i) => i.src.startsWith('blob:') && i.complete && i.naturalWidth > 0), null, { timeout: 25000 })
+    await p.evaluate(() => { window.__imprime = 0; window.print = () => { window.__imprime++ } })
+    await p.click('[data-imprimer]'); await p.waitForTimeout(300)
+    ok(await p.evaluate(() => window.__imprime) === 1, 'le bouton ouvre l’impression une fois les images prêtes')
+    const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true })
+    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length
+    ok(pages >= 12 && pages <= 18, 'imprimé, il fait une quinzaine de pages A4', pages + ' pages')
+    ok(pdf.length < 5e6, 'et le PDF reste léger : les images y sont en JPEG, à la taille imprimée', (pdf.length / 1e6).toFixed(1) + ' Mo')
+  })
   ok(!erreurs.length, 'aucune erreur de script ni fichier manquant', [...new Set(erreurs)].slice(0, 4).join(' | '))
   await ctx.close()
 }
@@ -317,6 +336,16 @@ async function editeur() {
     await F().locator('.pf-vue[data-vue="volume"]').click(); await p.waitForTimeout(250)
     ok(await F().locator('.pf-volume').isVisible(), 'et « En 3D » y montre l’objet')
     await p.evaluate(() => Marbre.noyau.annuler()); await p.waitForTimeout(300)
+  })
+
+  await essai('le dossier à imprimer dans l’éditeur', async () => {
+    await p.locator('.m-onglet', { hasText: 'Réglages' }).click()
+    await p.locator('.m-b', { hasText: 'Voir le dossier à imprimer' }).click(); await p.waitForTimeout(500)
+    ok((await etat()).chemin === 'dossier' && await F().locator('.pf-d-feuille').count() >= 12, 'Réglages → « Voir le dossier à imprimer » : l’aperçu montre le dossier, brouillon compris')
+    await p.locator('.m-onglet', { hasText: 'Blocs' }).click(); await p.waitForTimeout(150)
+    ok(await p.locator('.m-panneau-corps', { hasText: 'se compose tout seul' }).count() === 1, 'le panneau Blocs explique que rien ne s’y modifie directement')
+    await p.evaluate(() => Marbre.noyau.aller('')); await p.waitForTimeout(300)
+    ok(await F().locator('[data-bloc]').count() >= 3, 'retour à l’accueil : l’édition reprend')
   })
 
   await essai('importer une image', async () => {

@@ -367,6 +367,29 @@ async function editeur() {
     await p.evaluate(() => Marbre.noyau.annuler()); await p.waitForTimeout(300)
   })
 
+  await essai('donner un objet 3D à un projet qui n’en a pas', async () => {
+    await p.evaluate(() => Marbre.noyau.aller('projets/stage-delcourt')); await p.waitForTimeout(350)
+    await p.locator('.m-onglet', { hasText: 'Projets' }).click(); await p.waitForTimeout(150)
+    ok(await F().locator('.pf-volume').count() === 0, 'un projet sans objet montre son image')
+    await p.locator('.m-ligne', { hasText: 'L’objet' }).locator('.m-segment', { hasText: 'Livre' }).click(); await p.waitForTimeout(300)
+    ok(await p.locator('.m-reperes .m-aide', { hasText: 'Ajoute d’abord une image' }).count() === 1 && await F().locator('.pf-volume').count() === 0, 'choisir « Livre » : tant qu’il n’a pas d’image, rien ne change sur le site, et Marbre le dit')
+    const choix = p.waitForEvent('filechooser')
+    await p.locator('.m-ligne', { hasText: 'Les images de l’objet' }).locator('.m-b', { hasText: 'Ajouter des images' }).click()
+    const fc = await choix
+    /* une couverture à plat fabriquée sur place : quatrième bleue, dos noir, première rouge */
+    const plat = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 1700; c.height = 1000; const x = c.getContext('2d'); x.fillStyle = '#2255aa'; x.fillRect(0, 0, 800, 1000); x.fillStyle = '#111'; x.fillRect(800, 0, 100, 1000); x.fillStyle = '#c0392b'; x.fillRect(900, 0, 800, 1000); const b = await new Promise((r) => c.toBlob(r, 'image/png')); return Array.from(new Uint8Array(await b.arrayBuffer())) })
+    await fc.setFiles({ name: 'couverture à plat.png', mimeType: 'image/png', buffer: Buffer.from(plat) })
+    await p.waitForFunction(() => (Marbre.noyau.lire('projet:j_delcourt.volume.images') || []).length === 1, null, { timeout: 8000 }); await p.waitForTimeout(500)
+    ok(await F().locator('.pf-volume .pf-livre').count() === 1 && await F().locator('.pf-volume').isVisible(), 'une image ajoutée : le livre apparaît en 3D dans l’aperçu')
+    ok(await p.locator('.m-repere:not([hidden])').count() === 6, 'et les repères se posent sur l’image importée')
+    /* le dos fait 100 px sur 1 700 : on pose les deux traits bleus dessus */
+    await p.evaluate(() => { Marbre.noyau.ecrire('projet:j_delcourt.volume.x2', 47.1); Marbre.noyau.ecrire('projet:j_delcourt.volume.x3', 52.9) }); await p.waitForTimeout(400)
+    const faces = await F().locator('.pf-volume .pf-livre').evaluate((l) => ['1', '4', 'dos'].map((c) => !!l.querySelector('.pf-livre-' + c + ' img')))
+    ok(faces.every(Boolean) && (await F().locator('.pf-volume').getAttribute('data-tour')) === 'libre', 'dos et quatrième repérés : le livre a ses trois faces imprimées et se retourne librement')
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) Marbre.noyau.annuler() }); await p.waitForTimeout(300)
+    ok(!(await lire('projet:j_delcourt.volume.objet')) && await F().locator('.pf-volume').count() === 0, 'quatre annulations : le projet est comme avant')
+  })
+
   await essai('le dossier à imprimer dans l’éditeur', async () => {
     await p.locator('.m-onglet', { hasText: 'Réglages' }).click()
     await p.locator('.m-b', { hasText: 'Voir le dossier à imprimer' }).click(); await p.waitForTimeout(500)

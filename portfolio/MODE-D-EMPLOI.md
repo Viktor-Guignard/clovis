@@ -79,7 +79,7 @@ La propagation des DNS prend de quelques minutes à quelques heures.
 ## Ce qu'il reste à faire, et les limites connues
 
 - **Reprendre les textes à relire** (voir plus haut).
-- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (140 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
+- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (146 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
 - Le **portrait** est petit (347 pixels) : remplace-le par une photo plus grande — ouvre la page CV dans Marbre, clique le bloc du portrait, puis « Remplacer ».
 - L'**adresse électronique** est découpée dans les pages pour échapper aux robots, mais elle reste lisible dans le fichier de contenu, public lui aussi.
 - Les images de tiers reproduites dans les exercices (illustrations, photographies, couvertures) sont créditées ; garde la mention du pied de page.

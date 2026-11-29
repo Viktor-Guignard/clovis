@@ -765,10 +765,11 @@ async function editeur() {
       'la recocher l’y remet, à sa place', encore.feuilles + ' feuilles')
     /* masqué, le projet n'est ni sur le site ni au dossier : la case n'y aurait aucun effet, elle n'est pas proposée */
     await p.evaluate((id) => Marbre.noyau.ecrire('projet:' + id + '.masque', true), j.id); await p.waitForTimeout(300)
-    const surMasque = await (await fiche()).count()
+    /* la ligne reste dans le panneau, cachée (attribut hidden) : c'est sa visibilité qui compte */
+    const surMasque = await (await fiche()).isVisible()
     await p.evaluate((id) => Marbre.noyau.ecrire('projet:' + id + '.masque', false), j.id); await p.waitForTimeout(300)
-    const surVisible = await (await fiche()).count()
-    ok(surMasque === 0 && surVisible === 1, 'sur un projet masqué, la case n’est pas proposée ; démasqué, il la retrouve', surMasque + ' · ' + surVisible)
+    const surVisible = await (await fiche()).isVisible()
+    ok(!surMasque && surVisible, 'sur un projet masqué, la case n’est pas proposée ; démasqué, il la retrouve', 'visible masqué : ' + surMasque + ' · démasqué : ' + surVisible)
     await p.evaluate(() => Marbre.noyau.aller('')); await p.waitForTimeout(300)
   })
 

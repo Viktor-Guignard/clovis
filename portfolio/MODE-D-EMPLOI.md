@@ -45,7 +45,7 @@ Les **repères** se posent sur l'image elle-même : tire les traits rouges sur l
 
 Sous l'objet, le visiteur trouve « Retourner » (quand l'autre face existe) et « Agrandir », qui donne à l'objet presque tout l'écran pour lire une page ou une quatrième de couverture.
 
-Deux règles à connaître :
+Trois règles à connaître :
 
 - **Quand une face manque**, on ne la montre pas. Un livre sans quatrième, un cahier sans extérieur ne se retournent pas : l'angle est bloqué. Le dépliant, lui, reprend son recto au verso.
 - Onglet Mouvement, « **Projets en 3D** » : toujours (l'objet remplace l'image — le réglage actuel), au choix du visiteur, ou jamais.
@@ -83,6 +83,7 @@ Un lien vers le site, collé dans WhatsApp, LinkedIn ou un mail, s'affiche avec 
 ## Ce qu'il reste à faire, et les limites connues
 
 - **Reprendre les textes à relire** (voir plus haut).
+- La consigne de l'épreuve suggère aussi **un entretien ou une rencontre** avec un professionnel : il n'y en a pas encore. Le plus simple est d'en faire un projet de la catégorie « Rendez-vous », comme les trois comptes rendus : il prendra sa place tout seul dans la rubrique et dans le dossier PDF.
 - **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (146 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
 - Le **portrait** est petit (347 pixels) : remplace-le par une photo plus grande — ouvre la page CV dans Marbre, clique le bloc du portrait, puis « Remplacer ».
 - L'**adresse électronique** est découpée dans les pages pour échapper aux robots, mais elle reste lisible dans le fichier de contenu, public lui aussi.

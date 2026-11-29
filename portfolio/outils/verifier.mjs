@@ -216,6 +216,35 @@ async function site() {
     await p.mouse.click(carte.x + carte.width / 2, carte.y + carte.height / 2); await p.waitForTimeout(400)
     ok(/\/projets\/[a-z0-9-]+\/$/.test(p.url().replace(/\?.*$/, '')), 'un clic sur la carte l’ouvre', p.url())
   })
+  /* la visionneuse : une image en grand, les autres aux flèches — seulement celles que la page montre */
+  await essai('visionneuse', async () => {
+    await p.goto(BASE + 'projets/contre-champ/?fige=1'); await p.waitForTimeout(400)
+    const cadres = p.locator('#contenu .pf-figure .pf-cadre')
+    const montres = await cadres.evaluateAll((l) => l.map((c) => c.getClientRects().length > 0))
+    const nombre = montres.filter(Boolean).length, premier = montres.indexOf(true)
+    ok(montres.length > nombre && nombre >= 2 && premier >= 0, 'la page d’un projet en 3D garde, cachée, sa couverture à plat', JSON.stringify(montres))
+    await cadres.nth(premier).scrollIntoViewIfNeeded(); await cadres.nth(premier).click(); await p.waitForTimeout(250)
+    ok(await p.locator('.pf-visionneuse').isVisible() && (await p.textContent('.pf-visionneuse-barre p')).startsWith('1 / ' + nombre), 'un clic sur une image l’ouvre en grand, la première de ' + nombre, await p.textContent('.pf-visionneuse-barre p'))
+    const cachee = (await p.locator('.pf-projet-couverture .pf-figure img').first().getAttribute('src')).split('/').pop()
+    const vues = []
+    for (let i = 0; i < montres.length + 1; i++) { vues.push((await p.locator('.pf-visionneuse img').getAttribute('src')).split('/').pop()); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(40) }
+    ok(new Set(vues).size === nombre && !vues.includes(cachee), 'aux flèches, on ne voit que les images de la page : jamais la version à plat que l’objet 3D remplace', vues.join(' '))
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150)
+    ok(!(await p.locator('.pf-visionneuse').isVisible()), 'Échap la referme')
+  })
+  /* dans un feuilleteur, la diapositive suivante est demandée d'avance : elle n'arrive pas vide */
+  await essai('feuilleteur', async () => {
+    await p.goto(BASE + 'projets/stage-delcourt/?fige=1'); await p.waitForTimeout(300)
+    const images = p.locator('.pf-b-galerie--feuilleteur [data-defile] img')
+    const paresse = () => images.evaluateAll((l) => l.map((i) => i.loading === 'lazy'))
+    ok((await paresse()).length >= 5, 'la page du stage a son feuilleteur de diapositives')
+    await p.locator('.pf-b-galerie--feuilleteur [data-defile]').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(350)
+    const arrive = await paresse()
+    ok(!arrive[1] && !arrive[2] && arrive[arrive.length - 1], 'en vue : les deux diapositives suivantes sont demandées d’avance, pas toute la série', JSON.stringify(arrive))
+    await p.locator('.pf-b-galerie--feuilleteur .pf-defile-apres').first().click(); await p.waitForTimeout(350)
+    const suite = await paresse()
+    ok(!suite[3] && await images.nth(2).evaluate((i) => i.complete && i.naturalWidth > 0), 'à chaque pas, une de plus : la diapositive qui arrive est déjà là', JSON.stringify(suite))
+  })
   /* le dossier à imprimer : le portfolio en un seul document, pour le jury */
   await essai('dossier à imprimer', async () => {
     await p.goto(BASE + '?fige=1'); await p.waitForTimeout(250)

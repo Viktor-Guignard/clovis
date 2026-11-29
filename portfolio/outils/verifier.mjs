@@ -101,6 +101,10 @@ async function site() {
     ok(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'mobile : pas de défilement horizontal de la page')
     await m.click('.pf-menu-bouton'); await m.waitForTimeout(150)
     ok(await m.locator('#pf-menu-liste a').first().isVisible(), 'mobile : le menu s’ouvre')
+    await m.keyboard.press('Escape'); await m.waitForTimeout(150)
+    /* le sommaire, sur écran étroit : une vignette par ligne, dans sa colonne, sans mordre sur le titre */
+    const vignettes = await m.locator('.pf-sommaire-ligne').evaluateAll((l) => l.slice(0, 6).map((x) => { const v = x.querySelector('.pf-sommaire-vignette'), t = x.querySelector('.pf-sommaire-titre'); if (!v || !t) return null; const a = v.getBoundingClientRect(), b = t.getBoundingClientRect(); return { l: Math.round(a.width), h: Math.round(a.height), mord: a.right > b.left + 1 } }).filter(Boolean))
+    ok(vignettes.length >= 3 && vignettes.every((v) => v.l > 30 && v.l <= 70 && v.h <= 80 && !v.mord), 'mobile : chaque ligne du sommaire a sa vignette, dans sa colonne', JSON.stringify(vignettes.slice(0, 3)))
     await m.goto(BASE + 'projets/la-magie-de-l-espace/?fige=1'); await m.waitForTimeout(400)
     const visibles = () => m.locator('.pf-livre').evaluateAll((l) => l.map((x) => getComputedStyle(x).display !== 'none'))
     ok(JSON.stringify(await visibles()) === '[true,false,false]', 'mobile : d’une collection de trois livres, un seul à la fois')

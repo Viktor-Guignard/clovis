@@ -35,7 +35,7 @@ L'éditeur ne connaît aucun réglage en dur : il lit les **registres** du moteu
 node portfolio/outils/construire.mjs            # refait les pages pré-rendues
 node portfolio/outils/construire.mjs --verifier # dit si elles sont à jour
 node portfolio/outils/essai-depot.mjs           # 21 essais de publication (faux GitHub)
-node portfolio/outils/verifier.mjs              # 127 essais de bout en bout dans Chromium (site | editeur)
+node portfolio/outils/verifier.mjs              # 128 essais de bout en bout dans Chromium (site | editeur)
 ```
 
 `outils/webkit.mjs <dossier> <largeur> <hauteur> <page[:action]>…` montre le site dans le moteur de Safari (il faut `apt-get install webkit2gtk-driver xvfb`). `outils/partage.mjs` refait l'image d'aperçu de partage (`medias/partage.jpg`). `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.

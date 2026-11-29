@@ -41,12 +41,13 @@ Chaque projet peut avoir un objet, réglé dans sa fiche (onglet Projets, groupe
 - **Cahier** : des pages qui se tournent. Donne les doubles pages (ou les pages seules) dans l'ordre ; « l'extérieur du cahier » est facultatif.
 - **Dépliant** : des volets en accordéon. Donne un volet par image, ou des bandes : elles sont découpées d'après le format du volet.
 
-Les **repères**, en pour cent de l'image, écartent les marges et les traits de coupe, et disent où commence et où finit le dos. Règle-les en regardant l'aperçu ; les flèches du clavier avancent au dixième.
+Les **repères** se posent sur l'image elle-même : tire les traits rouges sur les bords du format fini (pour écarter les marges et les traits de coupe) et les traits bleus de part et d'autre du dos. L'objet de l'aperçu suit pendant que tu tires. Pour un réglage fin, clique un trait puis utilise les flèches du clavier.
 
 Deux règles à connaître :
 
 - **Quand une face manque**, on ne la montre pas. Un livre sans quatrième, un cahier sans extérieur ne se retournent pas : l'angle est bloqué. Le dépliant, lui, reprend son recto au verso.
 - Onglet Mouvement, « **Projets en 3D** » : toujours (l'objet remplace l'image — le réglage actuel), au choix du visiteur, ou jamais.
+- Une galerie qui ne fait que remontrer à plat les images de l'objet est **masquée** sur le site (elle reste dans le dossier PDF). Pour la revoir : dans Marbre, clique le bloc grisé, puis « Montrer ».
 
 À vérifier de ton côté : Contre-champ a reçu l'épaisseur du livre réel (18 mm) plutôt que le dos, plus large, de ta piste de couverture ; Zelda n'a ni dos ni quatrième sur le fichier, ils prennent la couleur de la bande de gauche et 14 mm d'épaisseur.
 
@@ -76,7 +77,7 @@ La propagation des DNS prend de quelques minutes à quelques heures.
 ## Ce qu'il reste à faire, et les limites connues
 
 - **Reprendre les textes à relire** (voir plus haut).
-- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (131 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
+- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (134 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
 - Le **portrait** est petit (347 pixels) : remplace-le par une photo plus grande — ouvre la page CV dans Marbre, clique le bloc du portrait, puis « Remplacer ».
 - L'**adresse électronique** est découpée dans les pages pour échapper aux robots, mais elle reste lisible dans le fichier de contenu, public lui aussi.
 - Les images de tiers reproduites dans les exercices (illustrations, photographies, couvertures) sont créditées ; garde la mention du pied de page.

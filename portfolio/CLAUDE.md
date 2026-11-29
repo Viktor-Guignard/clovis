@@ -26,7 +26,7 @@ L'éditeur ne connaît aucun réglage en dur : il lit les **registres** du moteu
 
 - Registres et défauts, puis `normaliser` (complète sans rien jeter), `routes`, `folios`.
 - Les blocs (`BLOCS.<type>.rendre`).
-- **Le volume** (« LE VOLUME ») : les projets en 3D, en CSS 3D pur. `decrireVolume` calcule la géométrie (livre, cahier, dépliant) et découpe les images par repères en pour cent ; `style.css` pose les faces ; `site.js` (`armerVolume`) fait tourner, éclaire, tourne les pages. Entre `.pf-v-scene` et les faces, aucun élément ne doit porter `overflow`, `opacity`, `filter` ou `clip-path` : le navigateur aplatirait la 3D. Une face manquante (`complet: false`) bloque l'angle.
+- **Le volume** (« LE VOLUME ») : les projets en 3D, en CSS 3D pur. `decrireVolume` calcule la géométrie (livre, cahier, dépliant) et découpe les images par repères en pour cent ; `style.css` pose les faces ; `site.js` (`armerVolume`) fait tourner, éclaire, tourne les pages. Entre `.pf-v-scene` et les faces, aucun élément ne doit porter `overflow`, `opacity`, `filter` ou `clip-path` : le navigateur aplatirait la 3D. Une face manquante (`complet: false`) bloque l'angle. Le dépliant a un mode lecture (un volet en grand) : pendant le mouvement on agrandit par `scale3d`, à l'arrivée c'est `--zoom` qui entre dans `--u`, pour que le navigateur redessine le volet net.
 - **Le dossier** (« LE DOSSIER ») : `corpsDossier` compose le document à imprimer. Mesures en `--mm` ; `@page` est écrit par `variables()`. `site.js` (`monterDossier`) donne à chaque image une copie JPEG à sa taille d'impression — sans cela le PDF de Chrome pèse dix fois plus.
 
 ## Vérifier, construire, publier
@@ -38,7 +38,7 @@ node portfolio/outils/essai-depot.mjs           # 21 essais de publication (faux
 node portfolio/outils/verifier.mjs              # 125 essais de bout en bout dans Chromium (site | editeur)
 ```
 
-`outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.
+`outils/partage.mjs` refait l'image d'aperçu de partage (`medias/partage.jpg`). `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.
 
 Le site est publié par GitHub Pages depuis `main`. Toujours reconstruire et relancer les essais avant de publier.
 

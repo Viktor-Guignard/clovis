@@ -831,6 +831,14 @@
         if (v === 'precedent') { if (volets.length) pasVolet(-1); else tourner(-1); }
         else if (v === 'suivant') { if (volets.length) pasVolet(1); else tourner(1); }
         else if (v === 'ensemble') ensemble();
+        else if (v === 'agrandir') {
+          var grand = scene.classList.toggle('pf-v-grand');
+          b.setAttribute('aria-pressed', grand ? 'true' : 'false'); b.textContent = grand ? 'Réduire' : 'Agrandir';
+          /* pour lire : l'objet se présente presque de face, du côté qu'il montrait ; il reprend sa pose en réduisant */
+          var cc = e.cible || e, cote = Math.round(cc.ry / 180) * 180;
+          if (grand) viser(-3, cote + 7); else viser(POSE.rx, cote + POSE.ry);
+          if (grand && !reduit && scene.scrollIntoView) { try { scene.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { } }
+        }
         else if (v === 'retourner') { var c = e.cible || e; viser(POSE.rx, Math.round((c.ry - POSE.ry) / 180) * 180 + 180 + POSE.ry); }
         else if (v === 'exemplaire') {
           var k = Number(b.getAttribute('data-k'));
@@ -935,10 +943,18 @@
     nettoyages.push(function () { adresses.forEach(function (u) { URL.revokeObjectURL(u); }); });
   }
 
+  /* L'aperçu volant du sommaire montre l'objet 3D du projet. Sur un écran à souris, ses images partent en avance,
+     au calme, pour qu'il soit là dès le premier survol ; ailleurs, elles ne servent à rien et ne sont pas chargées. */
+  function preparerApercus() {
+    if (!html.classList.contains('pf-survol-apercu') || !window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches) return;
+    var t = setTimeout(function () { $$('.pf-sommaire-vignette img[loading="lazy"]').forEach(function (im) { im.loading = 'eager'; }); }, 1400);
+    nettoyages.push(function () { clearTimeout(t); });
+  }
+
   /* tout ce qui se (re)monte après un rendu */
   function monter(premiere) {
     poserClasses();
-    monterMenu(); monterNegatif(); monterDefiles(); monterFiltres(); monterVideos(); monterCourriels(); monterVolumes(); monterDossier();
+    monterMenu(); monterNegatif(); monterDefiles(); monterFiltres(); monterVideos(); monterCourriels(); monterVolumes(); monterDossier(); preparerApercus();
     monterDefilement(); monterCurseur();
     ajuster();
     if (premiere) ouverture(false); else marquerVu();

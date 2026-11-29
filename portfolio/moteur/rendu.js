@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.5.0' };
+  var PF = { version: '0.5.1' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -1448,8 +1448,10 @@
         + '<button type="button" class="pf-v-b" data-v="suivant" aria-label="Volet suivant">→</button>'
         + '<button type="button" class="pf-v-b" data-v="ensemble">Vue d’ensemble</button></span>';
     }
-    /* « Retourner » n'a de sens que si l'autre face existe */
+    /* « Retourner » n'a de sens que si l'autre face existe ; « Agrandir » donne à l'objet presque tout l'écran, pour lire
+       une page ou une quatrième de couverture (le dépliant a mieux : la lecture volet par volet) */
     return h + (d.complet ? '<button type="button" class="pf-v-b" data-v="retourner">Retourner</button>' : '')
+      + (d.objet !== 'depliant' ? '<button type="button" class="pf-v-b" data-v="agrandir" aria-pressed="false">Agrandir</button>' : '')
       + '<p class="pf-v-aide">Glisser pour tourner l’objet.' + (d.objet === 'depliant' ? ' Cliquer un volet pour le lire.' : (d.objet === 'cahier' && d.max > d.min ? ' Cliquer une page pour la tourner.' : '')) + '</p></div>';
   }
 

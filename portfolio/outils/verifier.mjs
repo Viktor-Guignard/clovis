@@ -149,6 +149,13 @@ async function site() {
     ok((await scene().getAttribute('data-tournes')) === '1', 'un clic à gauche revient en arrière')
     await p.goto(BASE + 'projets/becon-les-bruyeres/?fige=1'); await p.waitForTimeout(300)
     ok((await p.textContent('.pf-v-etat')) === 'Double page 1 sur 2' && await p.locator('[data-v="precedent"]').isDisabled(), 'des pages seules sans couverture : le cahier s’ouvre sur la première double page, jamais sur du blanc')
+    /* « Agrandir » : la scène et l'objet prennent presque tout l'écran, pour lire une page */
+    const pageAvant = await p.locator('.pf-v-feuillet:not(.pf-v-cache) .pf-v-page--recto').last().boundingBox()
+    await p.click('[data-v="agrandir"]'); await p.waitForTimeout(900)
+    const pageApres = await p.locator('.pf-v-feuillet:not(.pf-v-cache) .pf-v-page--recto').last().boundingBox(), sg = await scene().boundingBox()
+    ok(pageApres.height > pageAvant.height * 1.3 && pageApres.y >= sg.y && pageApres.y + pageApres.height <= sg.y + sg.height + 1 && (await p.textContent('[data-v="agrandir"]')) === 'Réduire',
+      '« Agrandir » : la page gagne en taille pour être lue, sans sortir de la scène', Math.round(pageAvant.height) + ' → ' + Math.round(pageApres.height) + ' px')
+    await p.click('[data-v="agrandir"]'); await p.waitForTimeout(700)
     /* pas d'extérieur : on ne doit jamais voir l'envers, blanc, des pages */
     ok(await p.locator('[data-v="retourner"]').count() === 0, 'sans verso, pas de bouton « Retourner »')
     await scene().scrollIntoViewIfNeeded()

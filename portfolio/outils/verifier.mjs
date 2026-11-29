@@ -196,6 +196,10 @@ async function site() {
     ok((await p.textContent('.pf-v-lecture .pf-v-etat')) === 'Volet 6 sur 16', 'la flèche droite passe au volet suivant')
     await p.click('[data-v="ensemble"]'); await p.waitForTimeout(900)
     ok(!(await scene().evaluate((x) => x.classList.contains('pf-v-lit'))) && await p.locator('.pf-v-pli').isVisible() && (await etendue()).dedans, '« Vue d’ensemble » : l’accordéon reprend sa place')
+    await scene().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300)
+    ok((await p.textContent('.pf-v-lecture .pf-v-etat')) === 'Volet 1 sur 16', 'au clavier : Entrée ouvre la lecture au premier volet')
+    await p.keyboard.press('Escape'); await p.waitForTimeout(700)
+    ok(!(await scene().evaluate((x) => x.classList.contains('pf-v-lit'))), 'et Échap revient à la vue d’ensemble')
   })
   await essai('3D : la grille', async () => {
     await p.goto(BASE + 'projets-en-images/?fige=1'); await p.waitForTimeout(300)

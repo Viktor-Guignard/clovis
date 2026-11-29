@@ -775,6 +775,8 @@
         else if (ev.key === 'Escape') { ensemble(); ev.preventDefault(); }
         return;
       }
+      /* au clavier, Entrée ouvre la lecture du dépliant (à la souris, c'est un clic sur un volet) */
+      if (volets.length && (ev.key === 'Enter' || ev.key === ' ') && ev.target === scene) { lire(0); ev.preventDefault(); return; }
       /* gauche et droite seulement : haut et bas restent au défilement de la page, même quand on vient de toucher l'objet */
       var c = e.cible || e, pas = { ArrowLeft: [0, -20], ArrowRight: [0, 20] }[ev.key];
       if (pas) { viser(c.rx + pas[0], c.ry + pas[1]); ev.preventDefault(); }

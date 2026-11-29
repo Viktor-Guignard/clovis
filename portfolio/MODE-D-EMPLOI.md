@@ -84,7 +84,7 @@ Un lien vers le site, collé dans WhatsApp, LinkedIn ou un mail, s'affiche avec 
 
 - **Reprendre les textes à relire** (voir plus haut).
 - La consigne de l'épreuve suggère aussi **un entretien ou une rencontre** avec un professionnel : il n'y en a pas encore. Le plus simple est d'en faire un projet de la catégorie « Rendez-vous », comme les trois comptes rendus : il prendra sa place tout seul dans la rubrique et dans le dossier PDF.
-- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (146 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
+- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (148 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
 - Le **portrait** est petit (347 pixels) : remplace-le par une photo plus grande — ouvre la page CV dans Marbre, clique le bloc du portrait, puis « Remplacer ».
 - L'**adresse électronique** est découpée dans les pages pour échapper aux robots, mais elle reste lisible dans le fichier de contenu, public lui aussi.
 - Les images de tiers reproduites dans les exercices (illustrations, photographies, couvertures) sont créditées ; garde la mention du pied de page.

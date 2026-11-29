@@ -237,7 +237,7 @@ window.PORTFOLIO = {
       },
       {
        "libelle": "Je cherche",
-       "valeur": "Une alternance, pour préparer une licence de fabrication"
+       "valeur": "Une alternance d’un an, pour la licence pro « Fabrication du livre imprimé et numérique » (École Estienne)"
       }
      ]
     },
@@ -277,7 +277,7 @@ window.PORTFOLIO = {
      "id": "b_contact_accueil",
      "type": "contact",
      "titre": "Une alternance en fabrication ?",
-     "texte": "Je cherche une alternance pour préparer une licence de fabrication. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eCV\u003c/a\u003e.",
+     "texte": "Je cherche une alternance d’un an, pour préparer la licence professionnelle « Fabrication du livre imprimé et numérique » à l’École Estienne. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eCV\u003c/a\u003e.",
      "courriel": true,
      "reseaux": true,
      "cv": true
@@ -412,6 +412,13 @@ window.PORTFOLIO = {
        "c2": "École Estienne",
        "c3": "Première année",
        "c4": "Editis et l’empreinte carbone ; l’édition indépendante, avec Olivier Bessard-Banquy.",
+       "c5": ""
+      },
+      {
+       "c1": "Exposition teamLab Planets",
+       "c2": "Tokyo, Japon",
+       "c3": "Avril 2026",
+       "c4": "Visite de l’exposition.",
        "c5": ""
       },
       {

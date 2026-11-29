@@ -30,7 +30,7 @@ L'éditeur ne connaît aucun réglage en dur : il lit les **registres** du moteu
 - Registres et défauts, puis `normaliser` (complète sans rien jeter), `routes`, `folios`.
 - Les blocs (`BLOCS.<type>.rendre`).
 - **Le volume** (« LE VOLUME ») : les projets en 3D, en CSS 3D pur. `decrireVolume` calcule la géométrie (livre, cahier, dépliant) et découpe les images par repères en pour cent ; `style.css` pose les faces ; `site.js` (`armerVolume`) fait tourner, éclaire, tourne les pages. Entre `.pf-v-scene` et les faces, aucun élément ne doit porter `overflow`, `opacity`, `filter` ou `clip-path` : le navigateur aplatirait la 3D. Une face manquante (`complet: false`) bloque l'angle. Le dépliant a un mode lecture (un volet en grand) : pendant le mouvement on agrandit par `scale3d`, à l'arrivée c'est `--zoom` qui entre dans `--u`, pour que le navigateur redessine le volet net.
-- **Le dossier** (« LE DOSSIER ») : `corpsDossier` compose le document à imprimer. Mesures en `--mm` ; `@page` est écrit par `variables()`. `site.js` (`monterDossier`) donne à chaque image une copie JPEG à sa taille d'impression — sans cela le PDF de Chrome pèse dix fois plus.
+- **Le dossier** (« LE DOSSIER ») : `corpsDossier` compose le document à imprimer. Un projet y prend une feuille s'il est visible et que sa bascule `dossier` (« Dans le dossier à imprimer », vraie par défaut) est cochée ; ce tri ne se fait que là — pas dans `projetsVisibles` —, car le site, lui, garde le projet (page, carte, sommaire, folios). Mesures en `--mm` ; `@page` est écrit par `variables()`. `site.js` (`monterDossier`) donne à chaque image une copie JPEG à sa taille d'impression — sans cela le PDF de Chrome pèse dix fois plus.
 
 ## Vérifier, construire, publier
 
@@ -38,7 +38,7 @@ L'éditeur ne connaît aucun réglage en dur : il lit les **registres** du moteu
 node portfolio/outils/construire.mjs            # refait les pages pré-rendues
 node portfolio/outils/construire.mjs --verifier # dit si elles sont à jour
 node portfolio/outils/essai-depot.mjs           # 21 essais de publication (faux GitHub)
-node portfolio/outils/verifier.mjs              # 184 essais de bout en bout dans Chromium (site | editeur)
+node portfolio/outils/verifier.mjs              # 191 essais de bout en bout dans Chromium (site | editeur)
 ```
 
 `outils/webkit.mjs <dossier> <largeur> <hauteur> <page[:action]>…` montre le site dans le moteur de Safari (il faut `apt-get install webkit2gtk-driver xvfb`). `outils/partage.mjs` refait l'image d'aperçu de partage (`medias/partage.jpg`). `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.

@@ -5,8 +5,8 @@
 window.PORTFOLIO = {
  "format": 1,
  "meta": {
-  "epreuve": 2,
-  "tireLe": "2026-11-29T10:37:13.121Z",
+  "epreuve": 3,
+  "tireLe": "2026-11-29T14:14:22.078Z",
   "par": "Claude",
   "relire": [
    "bloc:b_titre.texte",
@@ -48,7 +48,15 @@ window.PORTFOLIO = {
    "projet:j_dessins.resume",
    "projet:j_dessins.sousTitre",
    "bloc:b_ds_galerie.images.0.legende",
-   "bloc:b_ds_galerie.images.4.legende"
+   "bloc:b_ds_galerie.images.4.legende",
+   "projet:j_entretien.titre",
+   "projet:j_entretien.sousTitre",
+   "projet:j_entretien.cadre",
+   "projet:j_entretien.fiche.0.valeur",
+   "projet:j_entretien.fiche.1.valeur",
+   "projet:j_entretien.fiche.2.valeur",
+   "bloc:b_en_texte.html",
+   "site.description"
   ]
  },
  "publication": {
@@ -59,7 +67,7 @@ window.PORTFOLIO = {
  "site": {
   "titre": "Clovis Guignard",
   "signature": "Édition, fabrication, graphisme",
-  "description": "Portfolio de Clovis Guignard, étudiant en BTS Édition à l’École Estienne, à Paris : projets éditoriaux, maquettes, couvertures et fabrication.",
+  "description": "Portfolio de Clovis Guignard, étudiant en BTS Édition à l’École Estienne, à Paris. Il cherche une alternance en fabrication du livre dès septembre 2027.",
   "langue": "fr",
   "domaine": "",
   "partage": {
@@ -1717,7 +1725,8 @@ window.PORTFOLIO = {
       }
      ]
     }
-   ]
+   ],
+   "dossier": false
   },
   {
    "id": "j_delcourt",
@@ -1972,6 +1981,48 @@ window.PORTFOLIO = {
      "id": "b_bessard_texte",
      "type": "texte",
      "html": "\u003cp\u003eOlivier Bessard-Banquy est un universitaire, critique littéraire et spécialiste de l’édition contemporaine. Il s’intéresse particulièrement aux petites maisons d’édition, à leur rôle culturel et à leur place dans un paysage éditorial largement dominé par les grands groupes. Lors de cette conférence, il est venu présenter son travail et ses réflexions sur la diversité éditoriale, à l’indépendance des éditeurs et aux enjeux actuels du monde du livre.\u003c/p\u003e\u003ch3\u003eLe livre et les grands axes abordés\u003c/h3\u003e\u003cp\u003eLa conférence s’est inscrite dans le prolongement de ses recherches sur l’édition indépendante et la bibliodiversité. Olivier Bessard-Banquy a notamment évoqué Toussaint l’Ouverture, figure historique et symbolique, en lien avec la manière dont certains éditeurs redonnent vie à des textes, des figures ou des voix parfois marginalisées.\u003c/p\u003e\u003cp\u003eUn des axes centraux de son intervention a concerné la coexistence entre grandes maisons d’édition et petits éditeurs littéraires. Il a cité des institutions majeures comme la Bibliothèque de la Pléiade, symbole d’un patrimoine littéraire canonisé, mais aussi de nombreuses maisons indépendantes telles que Gallimard, Denoël, Tristram, ou encore Sabine Wespieser.\u003c/p\u003e\u003cp\u003eIl a également mentionné des collections et maisons plus confidentielles comme Sagittaire, Sirène ou Scorpion, ainsi que des figures éditoriales marquantes comme Jean-Jacques Pauvert, connu pour son audace éditoriale et son engagement en faveur de textes longtemps censurés.\u003c/p\u003e\u003ch3\u003eCe que j’ai retenu de la conférence\u003c/h3\u003e\u003cp\u003eCe qui est fortement ressorti de cette conférence, a été l’idée que les petits éditeurs ont joué un rôle essentiel dans la vitalité littéraire. Contrairement aux grandes maisons, souvent soumises à des impératifs économiques forts, les éditeurs indépendants ont pris davantage de risques, ont défendu des textes singuliers et ont accompagné les auteurs sur le long terme.\u003c/p\u003e\u003cp\u003eJ’ai également retenu l’importance de la bibliodiversité, c’est-à-dire la nécessité de préserver une pluralité de voix, de styles et de formes littéraires. Olivier Bessard-Banquy a montré que sans ces éditeurs indépendants, de nombreux textes n’auraient tout simplement pas existé dans l’espace public.\u003c/p\u003e\u003cp\u003eEnfin, la conférence a mis en lumière le travail souvent invisible de l’éditeur : sélection des manuscrits, accompagnement des auteurs, choix esthétiques et engagement personnel. Cela a donné une vision plus humaine et plus engagée du monde de l’édition, loin d’une logique uniquement commerciale.\u003c/p\u003e\u003ch3\u003eConclusion\u003c/h3\u003e\u003cp\u003eCette conférence m’a permis de mieux comprendre les enjeux du secteur éditorial et de mesurer l’importance des petites maisons d’édition dans la transmission de la littérature. Elle a montré que l’édition n’est pas seulement une industrie, mais aussi un acte culturel et intellectuel, porté par des choix, des convictions et une véritable passion pour les textes.\u003c/p\u003e",
+     "corps": "courant",
+     "colonnes": 2,
+     "largeur": "large",
+     "fond": "",
+     "masque": false
+    }
+   ],
+   "ficheTitre": "Repères"
+  },
+  {
+   "id": "j_entretien",
+   "titre": "Le métier d’éditeur",
+   "adresse": "le-metier-d-editeur",
+   "sousTitre": "Un entretien pendant mon stage au Groupe Delcourt",
+   "annee": "2026",
+   "categories": [
+    "Rendez-vous"
+   ],
+   "cadre": "Compte rendu d’entretien, première année",
+   "resume": "",
+   "couverture": null,
+   "fiche": [
+    {
+     "libelle": "Intervenant",
+     "valeur": "Un éditeur du Groupe Delcourt [à préciser : son poste]"
+    },
+    {
+     "libelle": "Sujet",
+     "valeur": "Les compétences recherchées et le processus éditorial"
+    },
+    {
+     "libelle": "Nature",
+     "valeur": "Compte rendu d’entretien"
+    }
+   ],
+   "masque": true,
+   "vedette": false,
+   "blocs": [
+    {
+     "id": "b_en_texte",
+     "type": "texte",
+     "html": "\u003cp\u003e[Brouillon préparé d’après ton carnet de stage (J35) : réécris-le avec tes mots et complète les crochets avant de démasquer le projet.]\u003c/p\u003e\u003cp\u003ePendant mon stage au service Fabrication du Groupe Delcourt, j’ai interrogé un éditeur de la maison sur son métier. J’avais préparé six questions. [à compléter : son poste, la date et la durée de l’entretien, pourquoi tu as voulu le rencontrer]\u003c/p\u003e\u003ch3\u003eLes questions préparées\u003c/h3\u003e\u003col\u003e\u003cli\u003eQuelles sont les compétences les plus recherchées ?\u003c/li\u003e\u003cli\u003eQuels sont les progrès et les défis du métier ?\u003c/li\u003e\u003cli\u003eComment cherchez-vous les mangas à publier ?\u003c/li\u003e\u003cli\u003eQuels genres fonctionnent le mieux ?\u003c/li\u003e\u003cli\u003eQuelles études avez-vous faites ?\u003c/li\u003e\u003cli\u003eQuel est le salaire ?\u003c/li\u003e\u003c/ol\u003e\u003ch3\u003eSes réponses, d’après mes notes\u003c/h3\u003e\u003cp\u003eSur les compétences, j’ai noté trois points. D’abord, son projet personnel, mais en restant tourné vers le public : publier ce qu’on aime, mais aussi des titres de type « universel » [?] ; conserver le lien entre le public et l’auteur ; réajuster la relation de travail [?]. Ensuite, la créativité au sens large, graphique aussi [?], et la gestion [?]. Enfin, les langues étrangères : l’anglais, et le japonais pour le manga.\u003c/p\u003e\u003cp\u003eIl m’a aussi décrit le processus éditorial : l’éditeur, le contrat, la réalisation, l’auteur. Dans mes notes : étudier, puis faire une offre ; voir si l’auteur accepte le contrat [?] ; filtrer les idées. Le coordinateur éditorial fait le lien entre tout le monde. [à compléter : la suite de cette partie, difficile à relire]\u003c/p\u003e\u003cp\u003eIl a aussi parlé du CEP, que j’ai noté « coût d’exploitation prévisionnel » [à vérifier : on dit plutôt « compte d’exploitation prévisionnel », comme dans ton rapport de stage].\u003c/p\u003e\u003cp\u003eSur le salaire, il m’a donné des ordres de grandeur, qui changent selon le poste, d’assistant à éditeur.\u003c/p\u003e\u003cp\u003e[à compléter : ses réponses sur les défis du métier, la recherche des mangas, les genres et ses études, que ton carnet ne note pas clairement]\u003c/p\u003e\u003ch3\u003eCe que j’en retiens\u003c/h3\u003e\u003cp\u003e[à compléter : ce que tu en retiens pour ton projet professionnel]\u003c/p\u003e\u003ch3\u003eConclusion\u003c/h3\u003e\u003cp\u003e[à compléter : ta conclusion, en deux ou trois phrases]\u003c/p\u003e",
      "corps": "courant",
      "colonnes": 2,
      "largeur": "large",

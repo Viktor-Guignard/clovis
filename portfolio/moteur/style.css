@@ -380,8 +380,12 @@ html:not(.pf-pret) .pf-vues { display: none; }
   --o1: .07; --o4: .36; --od: .32; --og: .22; --ot: .15; --oq: .36; --op: .03; --oi: .24;
 }
 .pf-volume.pf-v-saisi { cursor: grabbing; }
+/* « Agrandir » : la scène prend presque tout l'écran et l'objet presque toute la scène — pour lire une page */
+.pf-volume { transition: height .5s cubic-bezier(.3, .05, .2, 1); }
+.pf-volume.pf-v-grand { height: min(90vh, 980px, 150vw); }
+.pf-v-grand .pf-v-scene { --u: calc(min(calc(88cqh / var(--sh)), calc(95cqw / var(--sl))) * var(--zoom, 1)); }
 /* la lecture d'un volet du dépliant : la scène grandit pour qu'il soit lisible */
-.pf-volume--depliant { transition: height .5s cubic-bezier(.3, .05, .2, 1); cursor: zoom-in; }
+.pf-volume--depliant { cursor: zoom-in; }
 .pf-volume--depliant.pf-v-lit { height: min(88vh, 940px, 165vw); cursor: grab; }
 .pf-volume--depliant.pf-volume--mini { cursor: pointer; }
 .pf-volume--cahier { --rx: -12deg; --ry: 20deg; }

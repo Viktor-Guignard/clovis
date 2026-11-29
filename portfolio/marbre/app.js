@@ -97,8 +97,10 @@
     if (N.sale()) texte = (n > 1 ? n + ' modifications' : 'Une modification') + ' à publier — brouillon gardé dans ce navigateur';
     else texte = M.publication.relier() ? 'À jour avec le site en ligne' : 'Mode brouillon : pas encore relié à GitHub';
     if (M.brouillon.volatil && N.sale()) texte = 'Attention : navigation privée, le brouillon ne sera pas conservé';
+    else if (N.etat.brouillonGarde === false && N.sale()) texte = 'Attention : le brouillon n’a pas pu être enregistré — publie avant de fermer l’onglet';
+    var perdable = N.sale() && (M.brouillon.volatil || N.etat.brouillonGarde === false);
     statut.textContent = texte;
-    statut.className = 'm-statut' + (N.sale() ? ' m-statut--sale' : '');
+    statut.className = 'm-statut' + (N.sale() ? ' m-statut--sale' : '') + (perdable ? ' m-statut--alerte' : '');
     var r = (N.etat.site.meta.relire || []).length;
     bRelire.hidden = !r;
     bRelire.textContent = r + ' texte' + (r > 1 ? 's' : '') + ' à relire';
@@ -175,9 +177,17 @@
       if (enSaisie()) M.panneaux.actualiser(); else peindre();
     } else if (ev === 'chemin') { majSelecteur(); peindre(); }
     else if (ev === 'selection') { if (onglet === 'blocs') peindre(); }
-    else if (ev === 'statut') majStatut();
+    else if (ev === 'statut') {
+      majStatut();
+      /* le brouillon n'a pas pu être écrit dans le navigateur : on le dit une fois, bien en vue (le statut n'est pas toujours affiché) */
+      if (d && d.brouillon === false && !alerteBrouillon) {
+        alerteBrouillon = true;
+        U.toast('Le brouillon n’a pas pu être enregistré dans ce navigateur. Publie, ou exporte le contenu (Réglages), avant de fermer cet onglet.', 'erreur');
+      } else if (d && d.brouillon === true) alerteBrouillon = false;
+    }
     else if (ev === 'medias') { majStatut(); if (onglet === 'medias') peindre(); }
   }
+  var alerteBrouillon = false;
 
   M.app = {
     ouvrir: ouvrir, repeindre: function () { peindre(); majStatut(); }, supprimerBloc: supprimerBloc, choisirBloc: choisirBloc,
@@ -209,6 +219,14 @@
       else if (k === 'y' && !ecrit) { e.preventDefault(); raccourci('retablir'); }
     });
     global.addEventListener('resize', majOnglets);
+    /* Le brouillon s'écrit une demi-seconde après la dernière frappe : si l'onglet part à l'arrière-plan ou se ferme
+       avant, on l'écrit tout de suite. Et si le navigateur ne le garde pas, on retient la fermeture. */
+    doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') N.sauverMaintenant(); });
+    global.addEventListener('pagehide', function () { N.sauverMaintenant(); });
+    global.addEventListener('beforeunload', function (e) {
+      if (!N.etat.site || !N.sale() || !(M.brouillon.volatil || N.etat.brouillonGarde === false)) return;
+      e.preventDefault(); e.returnValue = '';
+    });
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', demarrer); else demarrer();

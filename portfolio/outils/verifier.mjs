@@ -478,6 +478,30 @@ async function editeur() {
     ok(await p.evaluate(() => Object.keys(Marbre.noyau.etat.medias).length >= 1), 'l’image en attente aussi')
   })
 
+  /* le brouillon est la promesse de l'éditeur (« fermer l'onglet ne perd rien ») : il s'écrit sans attendre quand
+     l'onglet s'en va, et s'il ne peut pas s'écrire, l'éditeur le dit au lieu d'affirmer qu'il est gardé */
+  await essai('le brouillon : écrit sans attendre, et alerte s’il ne s’écrit pas', async () => {
+    const dansLeBrouillon = () => p.evaluate(() => Marbre.brouillon.lire(Marbre.noyau.etat.cle).then((b) => b && b.site.site.signature))
+    const avant = await lire('site.signature')
+    await p.evaluate(() => { Marbre.noyau.ecrire('site.signature', 'Essai du brouillon') })
+    await p.evaluate(() => Marbre.noyau.sauverMaintenant())
+    ok((await dansLeBrouillon()) === 'Essai du brouillon', 'quand l’onglet s’en va, le brouillon est écrit tout de suite, sans attendre la fin de la frappe')
+    /* le navigateur refuse d'écrire (base fermée, disque plein) */
+    await p.evaluate(() => { window.__tr = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (nom, mode) { if (mode === 'readwrite') throw new DOMException('refus', 'InvalidStateError'); return window.__tr.apply(this, arguments) } })
+    await p.evaluate(() => { Marbre.noyau.ecrire('site.signature', 'Essai du brouillon, deux') })
+    await p.waitForTimeout(900)
+    ok(await p.evaluate(() => Marbre.noyau.etat.brouillonGarde === false) && await p.locator('.m-statut--alerte').count() === 1 && /n’a pas pu être enregistré/.test(await p.textContent('.m-statut')),
+      'si le navigateur n’écrit pas le brouillon, le statut cesse de dire qu’il est gardé', await p.textContent('.m-statut'))
+    ok(await p.locator('.m-toast--erreur', { hasText: 'brouillon' }).count() === 1, 'et une alerte le dit, une fois')
+    /* l'écriture redevient possible : le brouillon repart, l'alerte tombe */
+    await p.evaluate(() => { IDBDatabase.prototype.transaction = window.__tr })
+    await p.evaluate(() => { Marbre.noyau.ecrire('site.signature', 'Essai du brouillon, trois') })
+    await p.evaluate(() => Marbre.noyau.sauverMaintenant())
+    ok((await dansLeBrouillon()) === 'Essai du brouillon, trois' && await p.evaluate(() => Marbre.noyau.etat.brouillonGarde === true) && await p.locator('.m-statut--alerte').count() === 0, 'dès que l’écriture repasse, le brouillon est de nouveau gardé')
+    await p.evaluate((v) => { Marbre.noyau.ecrire('site.signature', v) }, avant)
+    await p.evaluate(() => Marbre.noyau.sauverMaintenant())
+  })
+
   await essai('publier', async () => {
     await p.locator('.m-barre .m-b--premier', { hasText: 'Publier' }).click()
     ok(await p.locator('dialog', { hasText: 'Connexion à GitHub' }).count() === 1, 'sans jeton, Publier ouvre la connexion à GitHub')

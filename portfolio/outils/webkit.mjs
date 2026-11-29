@@ -55,6 +55,16 @@ for (const p of pages) {
   if (action === 'suivant') { await clic('[data-v="suivant"]'); await dormir(1500) }
   if (action === 'mi-vol') { await clic('[data-v="suivant"]'); await dormir(380) }
   if (action === 'lire') { await js('var s = document.querySelector(".pf-volume"); s.focus(); s.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))'); await dormir(1700) }
+  if (chemin === 'editeur' && action === 'brouillon') {
+    /* une modification, écrite tout de suite dans le brouillon, puis relue dans la base du navigateur */
+    const r = await appel('POST', S + '/execute/async', { args: [], script: `var fin = arguments[arguments.length - 1];
+      try {
+        Marbre.noyau.ecrire('site.signature', 'Essai du brouillon dans WebKit');
+        Marbre.noyau.sauverMaintenant().then(function () { return Marbre.brouillon.lire(Marbre.noyau.etat.cle); })
+          .then(function (b) { fin({ garde: Marbre.noyau.etat.brouillonGarde, volatil: Marbre.brouillon.volatil, relu: b && b.site.site.signature }); }, function (e) { fin({ erreur: String(e && e.message || e) }); });
+      } catch (e) { fin({ erreur: String(e) }); }` })
+    console.log('  brouillon →', JSON.stringify(r))
+  }
   const mesures = chemin === 'editeur'
     ? await js(`var f = document.querySelector('.m-iframe'), d = f && f.contentDocument;
         return { panneau: !!document.querySelector('.m-panneau'), apercu: !!d, blocs: d ? d.querySelectorAll('[data-bloc]').length : 0, editables: d ? d.querySelectorAll('[data-m]').length : 0, rangees: document.querySelectorAll('.m-rangee').length }`)

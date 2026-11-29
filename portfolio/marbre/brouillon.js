@@ -31,13 +31,58 @@
           if (!d.objectStoreNames.contains('etat')) d.createObjectStore('etat');
           if (!d.objectStoreNames.contains('medias')) d.createObjectStore('medias');
         };
-        r.onsuccess = function () { base = r.result; ok(api); };
+        r.onsuccess = function () {
+          var b = r.result; base = b;
+          /* le navigateur peut fermer la base de lui-même (Safari, pour un onglet resté longtemps à l'arrière-plan) :
+             la prochaine opération la rouvrira */
+          b.onclose = function () { if (base === b) base = null; };
+          b.onversionchange = function () { try { b.close(); } catch (e) { } if (base === b) base = null; };
+          ok(api);
+        };
         r.onerror = repli; r.onblocked = repli;
       } catch (e) { repli(); }
     });
   };
 
   function magasin(nom, mode) { return base.transaction(nom, mode || 'readonly').objectStore(nom); }
+
+  /* Une écriture n'est acquise que lorsque sa transaction est validée : un disque plein, un quota dépassé ne se voient
+     qu'à ce moment-là. Si la base s'est fermée entre-temps, on la rouvre et on réessaie une fois. La promesse est
+     rejetée quand rien n'a pu être écrit : à l'éditeur de le dire (noyau.js, app.js). */
+  function ecriture(nom, faire) {
+    var essai = function () {
+      return new Promise(function (ok, ko) {
+        var t;
+        try { t = base.transaction(nom, 'readwrite'); faire(t.objectStore(nom)); } catch (e) { return ko(e); }
+        t.oncomplete = function () { ok(); };
+        t.onabort = t.onerror = function () { ko(t.error || new Error('écriture refusée')); };
+      });
+    };
+    return essai().catch(function () {
+      try { if (base) base.close(); } catch (e) { }
+      base = null;
+      return api.ouvrir().then(function () {
+        if (api.volatil) throw new Error('brouillon indisponible');
+        return essai();
+      });
+    }).catch(function (e) {
+      /* un message qu'on peut montrer tel quel */
+      var plein = e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''));
+      throw new Error(plein ? 'plus de place dans ce navigateur pour le brouillon' : 'le navigateur n’a pas pu enregistrer le brouillon');
+    });
+  }
+
+  /* On demande au navigateur de ne pas effacer ces données de lui-même (il peut refuser, et Safari efface malgré tout
+     celles d'un site où l'on n'est pas revenu depuis une semaine) : une fois, au premier brouillon. */
+  var demande = false;
+  function durable() {
+    if (demande) return;
+    demande = true;
+    try {
+      var s = global.navigator && global.navigator.storage;
+      if (s && s.persist) s.persist().then(function (oui) { api.durable = !!oui; }, function () { });
+    } catch (e) { }
+  }
 
   /* cle : une par site édité (dépôt + dossier), pour ne pas mélanger deux portfolios */
   api.lire = function (cle) {
@@ -50,13 +95,14 @@
   api.ecrire = function (cle, valeur) {
     return api.ouvrir().then(function () {
       if (api.volatil) { memoire.etat[cle] = JSON.parse(JSON.stringify(valeur)); return; }
-      return promesse(magasin('etat', 'readwrite').put(valeur, cle));
+      durable();
+      return ecriture('etat', function (m) { m.put(valeur, cle); });
     });
   };
   api.effacer = function (cle) {
     return api.ouvrir().then(function () {
       if (api.volatil) { delete memoire.etat[cle]; return; }
-      return promesse(magasin('etat', 'readwrite').delete(cle));
+      return ecriture('etat', function (m) { m.delete(cle); });
     });
   };
 
@@ -66,7 +112,7 @@
       var v = { octets: octets, type: type || 'application/octet-stream', date: Date.now() };
       return api.ouvrir().then(function () {
         if (api.volatil) { memoire.medias[cle + '|' + chemin] = v; return; }
-        return promesse(magasin('medias', 'readwrite').put(v, cle + '|' + chemin));
+        return ecriture('medias', function (m) { m.put(v, cle + '|' + chemin); });
       });
     },
     lire: function (cle, chemin) {
@@ -78,7 +124,7 @@
     retirer: function (cle, chemin) {
       return api.ouvrir().then(function () {
         if (api.volatil) { delete memoire.medias[cle + '|' + chemin]; return; }
-        return promesse(magasin('medias', 'readwrite').delete(cle + '|' + chemin));
+        return ecriture('medias', function (m) { m.delete(cle + '|' + chemin); });
       });
     },
     /* → { chemin: { octets, type } } pour ce site */

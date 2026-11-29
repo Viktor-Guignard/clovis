@@ -118,7 +118,7 @@
   function blocs(c) {
     var porteur = N.porteur(), sel = N.etat.selection ? N.bloc.trouver(N.etat.selection) : null;
     if (porteur.dossier) {
-      c.appendChild(h('p', { class: 'm-aide', text: 'Le dossier à imprimer se compose tout seul, à partir des pages et des projets : rien ne s’y modifie directement. Change un texte dans sa page ou dans son projet, il changera ici. Les pages qui y figurent se choisissent dans l’onglet Pages (« Dans le dossier à imprimer »).' }));
+      c.appendChild(h('p', { class: 'm-aide', text: 'Le dossier à imprimer se compose tout seul, à partir des pages et des projets : rien ne s’y modifie directement. Change un texte dans sa page ou dans son projet, il changera ici. Ce qui y figure se règle par « Dans le dossier à imprimer » : dans l’onglet Pages pour une page, dans la fiche du projet (onglet Projets) pour un projet.' }));
       c.appendChild(h('button', { type: 'button', class: 'm-b m-b--large', text: 'Revenir à l’accueil', onclick: function () { N.aller(''); } }));
       return;
     }

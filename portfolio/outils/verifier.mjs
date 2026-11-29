@@ -192,6 +192,58 @@ async function site() {
     ok(r.legendes === 'true true', 'au dossier, chaque vignette garde sa légende (souvent un crédit), qu’elle vienne d’un bloc Image ou d’une galerie', r.legendes)
   })
 
+  /* Un projet décoché « Dans le dossier à imprimer » quitte le dossier du jury, pas le site. L'essai pose lui-même le
+     réglage sur un projet visible, lui donne un titre témoin, et ajoute à l'accueil une grille et un sommaire des
+     projets : il ne dépend ni des blocs en place, ni des projets que le contenu laisse déjà hors du dossier. */
+  await essai('moteur : un projet hors du dossier à imprimer', async () => {
+    await p.goto(BASE + '?fige=1'); await p.waitForTimeout(200)
+    const r = await p.evaluate(async () => {
+      const gabarit = await (await fetch('moteur/gabarit.html')).text(), o = {}, TEMOIN = 'Projet témoin de l’essai'
+      const base = JSON.parse(JSON.stringify(window.PORTFOLIO))
+      base.pages.find((x) => x.adresse === '').blocs.push({ id: 'b_essai_grille', type: 'projets', variante: 'grille' }, { id: 'b_essai_sommaire', type: 'projets', variante: 'sommaire' })
+      PF.normaliser(base)
+      const visibles = PF.projetsVisibles(base), id = visibles[Math.min(1, visibles.length - 1)].id
+      /* reglage : la valeur du témoin (undefined : pas de réglage du tout) ; autres : des projets à décocher en plus */
+      const variante = (reglage, autres) => {
+        const s = JSON.parse(JSON.stringify(base)), j = s.projets.find((x) => x.id === id)
+        j.titre = TEMOIN
+        if (reglage === undefined) delete j.dossier; else j.dossier = reglage
+        for (const k of autres || []) s.projets.find((x) => x.id === k).dossier = false
+        return { s: PF.normaliser(s), j }
+      }
+      const dossier = (s) => PF.rendre(s, 'dossier', {}).main, compter = (h, motif) => (h.match(motif) || []).length
+      const FEUILLE = /class="pf-d-feuille/g, LIGNE = /<li><span class="pf-d-sommaire-no">/g
+      const dedans = variante(true), dehors = variante(false), sans = variante(undefined)
+      const dD = dossier(dedans.s), dH = dossier(dehors.s)
+      o.temoin = dD.split(TEMOIN).length - 1          // 2 : sa feuille et sa ligne au sommaire
+      o.sort = o.temoin === 2 && !dH.includes(TEMOIN) && compter(dH, FEUILLE) === compter(dD, FEUILLE) - 1 && compter(dH, LIGNE) === compter(dD, LIGNE) - 1
+      /* le site, lui, reste le même, page par page — et le témoin y est bien : sa page, sa carte, sa ligne au sommaire */
+      const adresse = 'projets/' + dehors.j.adresse + '/', accueil = PF.rendre(dehors.s, '', {}).corps, page = PF.rendre(dehors.s, adresse, {})
+      const chemins = PF.routes(dedans.s).map((x) => x.chemin).filter((c) => c !== 'dossier')
+      o.pages = chemins.length
+      o.site = chemins.every((c) => PF.rendre(dehors.s, c, {}).corps === PF.rendre(dedans.s, c, {}).corps)
+        && JSON.stringify(PF.folios(dehors.s)) === JSON.stringify(PF.folios(dedans.s))
+        && JSON.stringify(PF.construire(dehors.s, gabarit, {}).map((f) => f.chemin)) === JSON.stringify(PF.construire(dedans.s, gabarit, {}).map((f) => f.chemin))
+        && new RegExp('<li class="pf-carte[^"]*"[^>]*><a href="' + adresse + '">[\\s\\S]*?<span class="pf-carte-titre">' + TEMOIN + '</span>').test(accueil)
+        && new RegExp('<a class="pf-sommaire-ligne" href="' + adresse + '">[\\s\\S]*?<span class="pf-sommaire-titre">' + TEMOIN + '</span>').test(accueil)
+        && page.type === 'projet' && page.main.includes(TEMOIN)
+      /* plusieurs projets décochés : les feuilles qui restent se suivent sans trou, et la barre en annonce le bon nombre */
+      const impairs = visibles.filter((x, i) => i % 2 === 1 && x.id !== id && x.dossier).map((x) => x.id)
+      const troue = dossier(variante(false, impairs).s)
+      const nos = [...troue.matchAll(/<p class="pf-d-no">(\d+)<\/p>/g)].map((m) => m[1])
+      o.numeros = nos.join(' ')
+      o.suite = nos.length > 0 && nos.every((x, i) => Number(x) === i + 1) && [...troue.matchAll(/<span class="pf-d-sommaire-no">(\d+)<\/span>/g)].map((m) => m[1]).join(' ') === o.numeros
+        && compter(troue, FEUILLE) === compter(dD, FEUILLE) - impairs.length - 1 && Number((troue.match(/composé à partir du site : (\d+) sections/) || [])[1]) === compter(troue, FEUILLE)
+      /* sans réglage, un projet est au dossier : le contenu d'avant cette option n'y perd rien */
+      o.sans = sans.j.dossier === true && dossier(sans.s) === dD
+      return o
+    })
+    ok(r.sort, 'un projet décoché « Dans le dossier à imprimer » sort du dossier : ni feuille, ni ligne au sommaire', JSON.stringify(r))
+    ok(r.site, 'le site, lui, ne change pas : la page du projet, sa carte dans la grille, sa ligne au sommaire de l’accueil, les folios — chaque page à l’identique', r.pages + ' pages comparées')
+    ok(r.suite, 'les feuilles qui restent se numérotent sans trou, au sommaire comme en tête de feuille', r.numeros)
+    ok(r.sans, 'un projet sans ce réglage est au dossier : il y entre par défaut')
+  })
+
   /* les projets en 3D : le livre, le cahier, le dépliant, la grille */
   const scene = () => p.locator('.pf-volume:not(.pf-volume--mini)')
   const angle = (nom) => p.evaluate((n) => parseFloat(document.querySelector('.pf-volume:not(.pf-volume--mini)').style.getPropertyValue(n)), nom)
@@ -409,7 +461,10 @@ async function site() {
     ok(await p.locator('.pf-pied a[href="dossier/"]').count() === 1, 'le pied de page mène au portfolio en PDF')
     await p.goto(BASE + 'dossier/?fige=1'); await p.waitForTimeout(400)
     const feuilles = await p.locator('.pf-d-feuille').count()
-    ok(feuilles >= 12, 'le dossier assemble la couverture, le CV, une feuille par projet et par compte rendu', feuilles + ' feuilles')
+    /* autant de feuilles que le contenu en demande : la couverture, les pages marquées pour le dossier, et les projets
+       visibles qui n'en sont pas retirés (un nombre fixe ne tenait plus, depuis qu'on peut alléger le dossier) */
+    const attendues = await p.evaluate(() => { const s = PF.normaliser(JSON.parse(JSON.stringify(window.PORTFOLIO))); return 1 + s.pages.filter((x) => !x.masquee && (x.dossier === 'debut' || x.dossier === 'fin')).length + PF.projetsVisibles(s).filter((j) => j.dossier).length })
+    ok(feuilles === attendues, 'le dossier assemble la couverture, le CV, une feuille par projet et par compte rendu', feuilles + ' feuilles, ' + attendues + ' attendues')
     ok(await p.locator('.pf-d-sommaire li').count() === feuilles - 1, 'le sommaire de couverture annonce chaque section')
     ok(await p.locator('.pf-d-feuille').nth(1).locator('.pf-tableau').count() === 1, 'le CV et le tableau de synthèse viennent en premier, avant les projets')
     ok(await p.locator('.pf-d [data-m], .pf-d [data-bloc], .pf-d .pf-volume').count() === 0, 'rien d’interactif dans le dossier : ni édition, ni 3D')
@@ -419,7 +474,7 @@ async function site() {
     ok(await p.evaluate(() => window.__imprime) === 1, 'le bouton ouvre l’impression une fois les images prêtes')
     const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true })
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length
-    ok(pages >= 12 && pages <= 18, 'imprimé, il fait une quinzaine de pages A4', pages + ' pages')
+    ok(pages >= feuilles && pages <= 18, 'imprimé, chaque section commence sa page, et le tout tient en 18 pages A4 au plus', pages + ' pages pour ' + feuilles + ' sections')
     ok(pdf.length < 5e6, 'et le PDF reste léger : les images y sont en JPEG, à la taille imprimée', (pdf.length / 1e6).toFixed(1) + ' Mo')
   })
   ok(!erreurs.length, 'aucune erreur de script ni fichier manquant', [...new Set(erreurs)].slice(0, 4).join(' | '))
@@ -644,11 +699,44 @@ async function editeur() {
   await essai('le dossier à imprimer dans l’éditeur', async () => {
     await p.locator('.m-onglet', { hasText: 'Réglages' }).click()
     await p.locator('.m-b', { hasText: 'Voir le dossier à imprimer' }).click(); await p.waitForTimeout(500)
-    ok((await etat()).chemin === 'dossier' && await F().locator('.pf-d-feuille').count() >= 12, 'Réglages → « Voir le dossier à imprimer » : l’aperçu montre le dossier, brouillon compris')
+    const attendues = await p.evaluate(() => { const s = Marbre.noyau.etat.site; return 1 + s.pages.filter((x) => !x.masquee && (x.dossier === 'debut' || x.dossier === 'fin')).length + PF.projetsVisibles(s).filter((j) => j.dossier).length })
+    ok((await etat()).chemin === 'dossier' && await F().locator('.pf-d-feuille').count() === attendues, 'Réglages → « Voir le dossier à imprimer » : l’aperçu montre le dossier, brouillon compris', (await F().locator('.pf-d-feuille').count()) + ' feuilles, ' + attendues + ' attendues')
     await p.locator('.m-onglet', { hasText: 'Blocs' }).click(); await p.waitForTimeout(150)
     ok(await p.locator('.m-panneau-corps', { hasText: 'se compose tout seul' }).count() === 1, 'le panneau Blocs explique que rien ne s’y modifie directement')
     await p.evaluate(() => Marbre.noyau.aller('')); await p.waitForTimeout(300)
     ok(await F().locator('[data-bloc]').count() >= 3, 'retour à l’accueil : l’édition reprend')
+  })
+
+  /* la bascule « Dans le dossier à imprimer » d'un projet : dans sa fiche, et l'aperçu du dossier la suit */
+  await essai('retirer un projet du dossier à imprimer', async () => {
+    const j = await p.evaluate(() => {
+      const site = Marbre.noyau.etat.site, l = PF.projetsVisibles(site).filter((x) => x.dossier), x = l[Math.min(1, l.length - 1)]
+      return { id: x.id, adresse: x.adresse, titre: site.automatismes.typographie ? PF.typo(x.titre) : x.titre }
+    })
+    const dossier = async () => {
+      await p.evaluate(() => Marbre.noyau.aller('dossier')); await F().locator('.pf-d-sommaire').waitFor({ timeout: 8000 }); await p.waitForTimeout(250)
+      return { feuilles: await F().locator('.pf-d-feuille').count(), sommaire: await F().locator('.pf-d-sommaire-titre').allTextContents(), titres: await F().locator('.pf-d-titre').allTextContents() }
+    }
+    const fiche = async () => {
+      await p.evaluate((a) => Marbre.noyau.aller('projets/' + a), j.adresse); await F().locator('.pf-page--projet').waitFor({ timeout: 8000 }); await p.waitForTimeout(250)
+      await p.locator('.m-onglet', { hasText: 'Projets' }).click(); await p.waitForTimeout(150)
+      return p.locator('.m-ligne', { hasText: 'Dans le dossier à imprimer' }).locator('input[type=checkbox]')
+    }
+    const avant = await dossier()
+    let bascule = await fiche()
+    ok(await bascule.count() === 1 && await bascule.isChecked() && avant.sommaire.includes(j.titre) && avant.titres.includes(j.titre),
+      'la fiche d’un projet a sa bascule « Dans le dossier à imprimer », cochée par défaut', j.titre + ' · ' + avant.sommaire.length + ' lignes au sommaire')
+    await bascule.click(); await p.waitForTimeout(300)
+    const decoche = await lire('projet:' + j.id + '.dossier'), enLigne = await F().locator('.pf-page--projet h1').count() === 1 && await F().locator('.pf-note-masque').count() === 0
+    const apres = await dossier()
+    ok(decoche === false && enLigne && apres.feuilles === avant.feuilles - 1 && apres.sommaire.length === avant.sommaire.length - 1 && !apres.sommaire.includes(j.titre) && !apres.titres.includes(j.titre),
+      'la décocher : la page du projet reste, l’aperçu du dossier perd sa feuille et sa ligne au sommaire', decoche + ' · ' + avant.feuilles + ' → ' + apres.feuilles + ' feuilles')
+    bascule = await fiche()
+    await bascule.click(); await p.waitForTimeout(300)
+    const encore = await dossier()
+    ok((await lire('projet:' + j.id + '.dossier')) === true && encore.feuilles === avant.feuilles && JSON.stringify(encore.sommaire) === JSON.stringify(avant.sommaire),
+      'la recocher l’y remet, à sa place', encore.feuilles + ' feuilles')
+    await p.evaluate(() => Marbre.noyau.aller('')); await p.waitForTimeout(300)
   })
 
   await essai('importer une image', async () => {

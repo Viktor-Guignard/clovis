@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.6.2' };
+  var PF = { version: '0.6.3' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -404,6 +404,7 @@
     { cle: 'adresse', type: 'adresse', libelle: 'Adresse de la page' },
     { cle: 'vedette', type: 'bascule', libelle: 'Projet vedette' },
     { cle: 'masque', type: 'bascule', libelle: 'Masquer ce projet' },
+    { cle: 'dossier', type: 'bascule', libelle: 'Dans le dossier à imprimer', aide: 'Décoché, le projet reste sur le site, mais il n’est pas repris dans le PDF pour le jury.' },
     { groupe: 'En 3D', champs: [
       { cle: 'volume.objet', type: 'choix', libelle: 'L’objet', options: [['', 'Aucun'], ['livre', 'Livre'], ['cahier', 'Cahier'], ['depliant', 'Dépliant']],
         aide: 'Le projet se manipule alors en volume. Livre : une couverture à plat, repliée autour de ses pages. Cahier : des pages qui se tournent. Dépliant : des volets en accordéon.' },
@@ -563,7 +564,7 @@
     var prisesProjets = {};
     site.projets.forEach(function (j) {
       id(j, 'j');
-      completer(j, { titre: 'Projet', sousTitre: '', annee: '', categories: [], cadre: '', resume: '', couverture: null, ficheTitre: 'Fiche technique', fiche: [], masque: false, vedette: false });
+      completer(j, { titre: 'Projet', sousTitre: '', annee: '', categories: [], cadre: '', resume: '', couverture: null, ficheTitre: 'Fiche technique', fiche: [], masque: false, vedette: false, dossier: true });
       if (!Array.isArray(j.categories)) j.categories = [];
       if (!Array.isArray(j.fiche)) j.fiche = [];
       j.volume = completer(j.volume && typeof j.volume === 'object' && !Array.isArray(j.volume) ? j.volume : {}, DEFAUT_VOLUME);
@@ -1547,8 +1548,9 @@
      un PDF (Imprimer, puis « Enregistrer au format PDF »).
 
      Composition : la couverture et son sommaire ; les pages marquées « avant
-     les projets » (le CV) ; une feuille par projet visible, dans l'ordre du
-     site ; les pages marquées « après les projets » ; le colophon. */
+     les projets » (le CV) ; une feuille par projet visible et laissé « dans le
+     dossier à imprimer », dans l'ordre du site ; les pages marquées « après les
+     projets » ; le colophon. */
 
   var HORS_DOSSIER = { titre: 1, contact: 1, bouton: 1, projets: 1, video: 1, bandeau: 1, separateur: 1, code: 1, document: 1 };
 
@@ -1619,7 +1621,10 @@
     }
 
     site.pages.forEach(function (p) { if (!p.masquee && p.dossier === 'debut') page(p); });
-    projetsVisibles(site).forEach(projet);
+    /* Le papier a sa mesure — l'épreuve demande une douzaine de pages —, le site non : un projet décoché « Dans le dossier
+       à imprimer » ne prend ici ni feuille ni ligne au sommaire, mais il reste en ligne. D'où ce tri ici, et pas dans
+       projetsVisibles : sa page, sa carte, le sommaire de l'accueil et les folios du site ne bougent pas. */
+    projetsVisibles(site).filter(function (j) { return j.dossier; }).forEach(projet);
     site.pages.forEach(function (p) { if (!p.masquee && p.dossier === 'fin') page(p); });
 
     /* la couverture : le nom, les repères, le sommaire */

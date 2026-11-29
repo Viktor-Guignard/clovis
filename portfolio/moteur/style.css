@@ -124,6 +124,9 @@ html.pf-defile-bas .pf-entete { border-bottom-color: color-mix(in srgb, var(--en
 .pf-prose--chapo.pf-prose--large { max-width: 60ch; }
 .pf-prose--2 { max-width: none; columns: 2 28ch; column-gap: var(--gouttiere); }
 .pf-prose--2 > * { break-inside: avoid; }
+/* un intertitre ne reste jamais seul au pied d'une colonne, et le premier ne décale pas sa colonne */
+.pf-prose--2 > h3, .pf-prose--2 > h4 { break-after: avoid; -webkit-column-break-after: avoid; }
+.pf-prose > h3:first-child, .pf-prose > h4:first-child { margin-top: 0; }
 .pf-prose > * + * { margin-top: .85em; }
 .pf-prose h3 { font-family: var(--f-etiquette); font-size: 1.02em; font-weight: 700; margin-top: 1.9em; }
 .pf-prose h4 { font-family: var(--f-etiquette); font-size: .9em; font-weight: 600; margin-top: 1.6em; color: var(--sourd); }
@@ -331,6 +334,10 @@ html:not(.pf-pret) .pf-filtres { display: none; }
 .pf-projet-intro-grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gouttiere); align-items: start; }
 .pf-resume { font-size: clamp(1.3rem, 2.5vw, 2.15rem); line-height: 1.26; text-wrap: pretty; max-width: 26em; }
 .pf-projet-fiche .pf-fiche { grid-template-columns: 1fr; }
+/* un projet sans résumé (un compte rendu) : ses repères s'étalent sur toute la largeur, au lieu d'occuper seuls une demi-page */
+.pf-projet-intro-grille > .pf-projet-fiche:only-child { grid-column: 1 / -1; }
+.pf-projet-intro-grille > .pf-projet-fiche:only-child .pf-fiche { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.pf-projet-intro:has(.pf-projet-fiche:only-child) { padding-bottom: 0; }
 @media (max-width: 860px) { .pf-projet-intro-grille { grid-template-columns: 1fr; } }
 
 .pf-suivant { padding: 0; margin-top: calc(var(--rythme) / 2); background: var(--c-papier-2); }

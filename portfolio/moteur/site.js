@@ -683,7 +683,8 @@
 
     function viser(rx, ry) { e.touche = true; e.vx = e.vy = 0; e.cible = borner({ rx: rx, ry: ry }); if (reduit) { e.rx = e.cible.rx; e.ry = e.cible.ry; } demander(); }
     if (!mini) scene.addEventListener('keydown', function (ev) {
-      var c = e.cible || e, pas = { ArrowLeft: [0, -20], ArrowRight: [0, 20], ArrowUp: [10, 0], ArrowDown: [-10, 0] }[ev.key];
+      /* gauche et droite seulement : haut et bas restent au défilement de la page, même quand on vient de toucher l'objet */
+      var c = e.cible || e, pas = { ArrowLeft: [0, -20], ArrowRight: [0, 20] }[ev.key];
       if (pas) { viser(c.rx + pas[0], c.ry + pas[1]); ev.preventDefault(); }
       else if (ev.key === 'Home') { viser(POSE.rx, POSE.ry); ev.preventDefault(); }
     });

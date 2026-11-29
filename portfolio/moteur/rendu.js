@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.5.1' };
+  var PF = { version: '0.5.2' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -1804,7 +1804,13 @@
 
   function racineAbsolue(site) {
     var d = String(site.site.domaine || '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
-    return d ? 'https://' + d + '/' : '';
+    if (d) return 'https://' + d + '/';
+    /* Sans nom de domaine, le site vit chez GitHub Pages : son adresse se déduit du dépôt où il est publié.
+       Elle sert aux aperçus de partage (image, adresse), à l'adresse canonique et au plan du site. */
+    var pub = site.publication || {}, m = /^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)$/.exec(String(pub.depot || '').trim());
+    if (!m) return '';
+    var hote = m[1].toLowerCase() + '.github.io', dossier = String(pub.dossier || '').replace(/^\/+|\/+$/g, '');
+    return 'https://' + hote + '/' + (m[2].toLowerCase() === hote ? '' : m[2] + '/') + (dossier ? dossier + '/' : '');
   }
 
   function remplir(gabarit, valeurs) {

@@ -380,10 +380,14 @@ html:not(.pf-pret) .pf-vues { display: none; }
   --o1: .07; --o4: .36; --od: .32; --og: .22; --ot: .15; --oq: .36; --op: .03; --oi: .24;
 }
 .pf-volume.pf-v-saisi { cursor: grabbing; }
+/* la lecture d'un volet du dépliant : la scène grandit pour qu'il soit lisible */
+.pf-volume--depliant { transition: height .5s cubic-bezier(.3, .05, .2, 1); cursor: zoom-in; }
+.pf-volume--depliant.pf-v-lit { height: min(88vh, 940px, 165vw); cursor: grab; }
+.pf-volume--depliant.pf-volume--mini { cursor: pointer; }
 .pf-volume--cahier { --rx: -12deg; --ry: 20deg; }
 .pf-volume--depliant { --rx: -13deg; --ry: 18deg; }
 /* pointer-events : la scène ne reçoit rien, c'est la boîte qui écoute — Safari repère mal un clic sur une face en 3D */
-.pf-v-scene { position: absolute; inset: 0; pointer-events: none; perspective: 270cqmin; perspective-origin: 50% 44%; --u: min(calc(72cqh / var(--sh)), calc(86cqw / var(--sl))); }
+.pf-v-scene { position: absolute; inset: 0; pointer-events: none; perspective: 270cqmin; perspective-origin: 50% 44%; --u: calc(min(calc(72cqh / var(--sh)), calc(86cqw / var(--sl))) * var(--zoom, 1)); }
 @supports not (width: 1cqw) { .pf-v-scene { perspective: 1500px; --u: calc(50vmin / var(--sh)); } }
 /* l'ombre portée : un halo sous l'objet, hors de la 3D */
 .pf-v-scene::before {
@@ -464,6 +468,9 @@ html:not(.pf-pret) .pf-vues { display: none; }
 .pf-v-pli { display: inline-flex; align-items: center; gap: 10px; color: var(--sourd); }
 .pf-v-pli input { width: min(40vw, 220px); accent-color: var(--c-ton); }
 .pf-v-aide { margin-left: auto; color: var(--sourd); }
+.pf-v-lecture { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.pf-v-lecture .pf-v-etat { min-width: 8.5em; }
+.pf-v-pli[hidden], .pf-v-lecture[hidden], .pf-v-b[hidden] { display: none; }
 .pf-v-exemplaires { display: none; gap: 6px; }
 .pf-v-b[aria-pressed="true"] { background: var(--c-encre); color: var(--c-papier); border-color: var(--c-encre); }
 /* écran étroit : plusieurs livres côte à côte seraient minuscules — un seul à la fois */

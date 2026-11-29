@@ -553,6 +553,7 @@
   var LUMIERE = [0.24, -0.46, 0.855];           // d'où vient la lumière : un peu à droite, d'en haut, de face
   var POSES = { livre: { rx: -9, ry: 26 }, cahier: { rx: -12, ry: 20 }, depliant: { rx: -13, ry: 18 } };   // les poses de repos (celles de la feuille de style)
   var PLI = 58;                                 // l'angle de pli de l'accordéon au repos (celui de rendu.js)
+  var PLI_LECTURE = 13;                         // presque à plat : l'angle de pli quand on lit un volet
   var vue3d = { choix: '', poses: {} };         // le choix du visiteur ; la pose de chaque scène (l'éditeur redessine la page à chaque frappe)
   try { vue3d.choix = sessionStorage.getItem('pf_vue') || ''; } catch (e) { }
   var veille3d = null;                          // ne fait bouger que les scènes à l'écran
@@ -571,12 +572,17 @@
     }
     var cle = courant + '|' + $$('.pf-volume').indexOf(scene);
     var m = vue3d.poses[cle] || null;
-    var decor = $('.pf-v-scene', scene), depliant = $('.pf-depliant', scene);
+    var decor = $('.pf-v-scene', scene), depliant = $('.pf-depliant', scene), monde = $('.pf-v-monde', scene);
+    var volets = depliant ? $$('.pf-v-volet', depliant) : [];
+    /* les mesures de la scène et d'un volet, dans les unités du rendu (la largeur d'un volet vaut 100) */
+    var SH = parseFloat(scene.style.getPropertyValue('--sh')) || 160, VH = depliant ? parseFloat(depliant.style.getPropertyValue('--vh')) || 150 : 0;
     var commandes = scene.nextElementSibling && scene.nextElementSibling.classList.contains('pf-v-commandes') ? scene.nextElementSibling : null;
     var e = {
       rx: m ? m.rx : POSE.rx, ry: m ? m.ry : POSE.ry, vx: 0, vy: 0, cible: null,
       pli: m && m.pli ? m.pli : PLI, pliCible: null,
-      saisi: null, aBouge: false, touche: !!m, visible: !veille3d, image: 0, depart: 0
+      saisi: null, aBouge: false, touche: !!m, visible: !veille3d, image: 0, depart: 0,
+      /* la lecture d'un volet : focus va de 0 (vue d'ensemble) à 1 (le volet en grand) ; volet est le volet visé */
+      focus: 0, focusCible: 0, volet: 0, voletCible: 0, avant: null, pasEcran: 1
     };
     borner(e);
 
@@ -603,15 +609,34 @@
         depliant.style.setProperty('--phi', e.pli.toFixed(2) + 'deg');
         depliant.style.setProperty('--cos', c.toFixed(4)); depliant.style.setProperty('--sin', si.toFixed(4));
         /* plus il s'ouvre, plus il est long : la scène recule pour le garder entier */
-        decor.style.setProperty('--sl', PF.largeurDepliant($$('.pf-v-volet', depliant).length, e.pli).toFixed(1));
+        var sl = PF.largeurDepliant(volets.length, e.pli);
+        decor.style.setProperty('--sl', sl.toFixed(1));
+        if (e.focus > 0) {
+          /* la lecture d'un volet : la scène s'approche — le volet prend les quatre cinquièmes de la hauteur — et glisse jusqu'à lui.
+             u refait ici le calcul de la feuille de style (--u), pour connaître la taille d'un volet sans la mesurer. */
+          var Hs = scene.clientHeight, u = Math.min(0.72 * Hs / SH, 0.86 * scene.clientWidth / sl);
+          /* le volet prend les quatre cinquièmes de la hauteur — ou, sur un écran étroit, presque toute la largeur */
+          var plein = Math.max(1, Math.min(0.8 * Hs / (VH * u), 0.94 * scene.clientWidth / (100 * c * u))), zoom = 1 + e.focus * (plein - 1);
+          e.pasEcran = Math.max(1, 100 * c * u * zoom);
+          var glisse = 'translate3d(' + (-(e.volet - volets.length / 2 + 0.5) * e.pasEcran * e.focus).toFixed(1) + 'px,0,0)';
+          if (e.focus === 1) {
+            /* arrivé : on agrandit la mesure elle-même (--zoom entre dans --u), pour que le navigateur redessine
+               le volet à sa vraie taille. Un simple agrandissement étirerait la petite image : flou. */
+            decor.style.setProperty('--zoom', zoom.toFixed(4)); monde.style.transform = glisse;
+          } else {
+            /* en chemin : un agrandissement, qui ne coûte rien à chaque image */
+            decor.style.removeProperty('--zoom'); monde.style.transform = glisse + ' scale3d(' + zoom.toFixed(4) + ',' + zoom.toFixed(4) + ',' + zoom.toFixed(4) + ')';
+          }
+        } else if (monde.style.transform) { monde.style.transform = ''; decor.style.removeProperty('--zoom'); }
       }
     }
-    function retenir() { vue3d.poses[cle] = { rx: e.rx, ry: e.ry, pli: e.pli, tournes: tournes }; }
+    function retenir() { if (!e.avant) vue3d.poses[cle] = { rx: e.rx, ry: e.ry, pli: e.pli, tournes: tournes }; }   // pas pendant une lecture : sa pose est passagère
 
     function image(t) {
       e.image = 0;
-      var encore = false;
+      var encore = false, lecture = e.focus > 0 || e.focusCible > 0;
       if (e.saisi) { /* le doigt commande : rien d'autre ne bouge */ }
+      else if (lecture) { /* la lecture d'un volet commande la pose (plus bas) */ }
       else if (e.cible) {
         e.rx += (e.cible.rx - e.rx) * 0.16; e.ry += (e.cible.ry - e.ry) * 0.16;
         if (Math.abs(e.cible.rx - e.rx) + Math.abs(e.cible.ry - e.ry) < 0.08) { e.rx = e.cible.rx; e.ry = e.cible.ry; e.cible = null; retenir(); } else encore = true;
@@ -627,7 +652,17 @@
         e.ry = POSE.ry + 10 * Math.sin((t - e.depart) / 2300); e.rx = POSE.rx + 2.5 * Math.sin((t - e.depart) / 3100);
         encore = true;
       }
-      if (e.pliCible !== null) {
+      if (lecture && e.avant) {
+        if (!e.saisi) { e.volet += (e.voletCible - e.volet) * 0.2; if (Math.abs(e.voletCible - e.volet) < 0.003) e.volet = e.voletCible; }
+        e.focus += (e.focusCible - e.focus) * 0.13; if (Math.abs(e.focusCible - e.focus) < 0.003) e.focus = e.focusCible;
+        if (reduit) { e.focus = e.focusCible; if (!e.saisi) e.volet = e.voletCible; }
+        /* l'accordéon se met presque à plat et de face ; il reprendra sa pose en revenant à la vue d'ensemble */
+        var av = e.avant, face = Math.round(av.ry / 360) * 360;
+        e.pli = av.pli + (PLI_LECTURE - av.pli) * e.focus; e.ry = av.ry + (face - av.ry) * e.focus; e.rx = av.rx + (-3 - av.rx) * e.focus;
+        if (e.focus !== e.focusCible || e.volet !== e.voletCible) encore = true;
+        if (e.focus === 0 && e.focusCible === 0) e.avant = null;
+      }
+      if (e.pliCible !== null && !lecture) {
         e.pli += (e.pliCible - e.pli) * 0.1;
         if (Math.abs(e.pliCible - e.pli) < 0.08) { e.pli = e.pliCible; e.pliCible = null; } else encore = true;
       }
@@ -639,7 +674,7 @@
     /* ── glisser pour tourner ── */
     scene.addEventListener('pointerdown', function (ev) {
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-      e.saisi = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, rx: e.rx, ry: e.ry, bouge: false, dx: 0, dy: 0, px: ev.clientX, py: ev.clientY };
+      e.saisi = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, rx: e.rx, ry: e.ry, volet: e.volet, bouge: false, dx: 0, dy: 0, px: ev.clientX, py: ev.clientY };
       e.vx = e.vy = 0;
     });
     scene.addEventListener('pointermove', function (ev) {
@@ -650,7 +685,12 @@
           s.bouge = true; e.touche = true; e.cible = null; scene.classList.add('pf-v-saisi');
           try { scene.setPointerCapture(s.id); } catch (err) { }
         }
-        if (s.bouge) {
+        if (s.bouge && e.focusCible > 0) {
+          /* en lecture, glisser fait défiler les volets sous le doigt */
+          e.volet = Math.max(-0.35, Math.min(volets.length - 0.65, s.volet - dx / e.pasEcran)); e.voletCible = e.volet;
+          s.dx = ev.clientX - s.px; s.px = ev.clientX;
+          demander();
+        } else if (s.bouge) {
           e.ry = s.ry + dx * 0.42; e.rx = s.rx - dy * 0.3; borner(e);
           s.dx = ev.clientX - s.px; s.dy = ev.clientY - s.py; s.px = ev.clientX; s.py = ev.clientY;
           demander();
@@ -667,7 +707,12 @@
       if (!s || (ev && ev.pointerId !== s.id)) return;
       e.saisi = null; scene.classList.remove('pf-v-saisi');
       try { scene.releasePointerCapture(s.id); } catch (err) { }
-      if (s.bouge) {
+      if (s.bouge && e.focusCible > 0) {
+        /* on lâche : le volet le plus proche vient se caler, avec un peu d'avance dans le sens du geste */
+        e.aBouge = true; setTimeout(function () { e.aBouge = false; }, 0);
+        e.voletCible = Math.max(0, Math.min(volets.length - 1, Math.round(e.volet - Math.max(-0.4, Math.min(0.4, s.dx * 0.03)))));
+        majLecture(); demander();
+      } else if (s.bouge) {
         e.aBouge = true; setTimeout(function () { e.aBouge = false; }, 0);
         if (ev && ev.type === 'pointerup' && !reduit) { e.vy = Math.max(-12, Math.min(12, s.dx * 0.42)); e.vx = Math.max(-6, Math.min(6, -s.dy * 0.3)); }
         retenir(); demander();
@@ -682,7 +727,54 @@
     if (lien) lien.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
 
     function viser(rx, ry) { e.touche = true; e.vx = e.vy = 0; e.cible = borner({ rx: rx, ry: ry }); if (reduit) { e.rx = e.cible.rx; e.ry = e.cible.ry; } demander(); }
+    /* ── le dépliant : lire un volet ── */
+    function majLecture() {
+      var lit = e.focusCible > 0, k = Math.round(e.voletCible);
+      scene.classList.toggle('pf-v-lit', lit);
+      if (!commandes) return;
+      var bloc = $('.pf-v-lecture', commandes), pliEl = $('.pf-v-pli', commandes), ret = $('[data-v="retourner"]', commandes), etat = $('.pf-v-lecture .pf-v-etat', commandes);
+      if (bloc) bloc.hidden = !lit;
+      if (pliEl) pliEl.hidden = lit;
+      if (ret) ret.hidden = lit;
+      if (etat) etat.textContent = 'Volet ' + (k + 1) + ' sur ' + volets.length;
+      var pr = $('.pf-v-lecture [data-v="precedent"]', commandes), su = $('.pf-v-lecture [data-v="suivant"]', commandes);
+      if (pr) pr.disabled = k <= 0;
+      if (su) su.disabled = k >= volets.length - 1;
+    }
+    function lire(k) {
+      if (!e.avant) { e.avant = { pli: e.pli, rx: e.rx, ry: e.ry }; e.volet = k; }
+      e.cible = null; e.pliCible = null; e.vx = e.vy = 0; e.touche = true;
+      e.voletCible = k; e.focusCible = 1;
+      majLecture(); demander();
+      if (!reduit && scene.scrollIntoView) { try { scene.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { } }
+    }
+    function pasVolet(sens) { e.voletCible = Math.max(0, Math.min(volets.length - 1, Math.round(e.voletCible) + sens)); majLecture(); demander(); }
+    function ensemble() { if (!e.avant) return; e.focusCible = 0; majLecture(); demander(); }
+    if (volets.length && !mini) {
+      scene.addEventListener('click', function (ev) {
+        if (ev.defaultPrevented) return;
+        var r = scene.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width;
+        if (e.focusCible > 0) { if (x < 0.3) pasVolet(-1); else if (x > 0.7) pasVolet(1); return; }
+        /* quel volet a-t-on cliqué ? celui dont la boîte, à l'écran, contient le point — le plus près de son milieu s'il y en a plusieurs */
+        var mieux = -1, ecart = Infinity;
+        volets.forEach(function (vl, i) {
+          var b = vl.getBoundingClientRect();
+          if (!b.width || ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom) return;
+          var d = Math.abs((b.left + b.right) / 2 - ev.clientX);
+          if (d < ecart) { ecart = d; mieux = i; }
+        });
+        if (mieux >= 0) lire(mieux);
+      });
+      /* la scène change de taille (elle grandit pour la lecture, la fenêtre aussi) : l'image se recale */
+      if ('ResizeObserver' in window) { var taille = new ResizeObserver(function () { demander(); }); taille.observe(scene); nettoyages.push(function () { taille.disconnect(); }); }
+    }
+
     if (!mini) scene.addEventListener('keydown', function (ev) {
+      if (e.focusCible > 0) {
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { pasVolet(ev.key === 'ArrowLeft' ? -1 : 1); ev.preventDefault(); }
+        else if (ev.key === 'Escape') { ensemble(); ev.preventDefault(); }
+        return;
+      }
       /* gauche et droite seulement : haut et bas restent au défilement de la page, même quand on vient de toucher l'objet */
       var c = e.cible || e, pas = { ArrowLeft: [0, -20], ArrowRight: [0, 20] }[ev.key];
       if (pas) { viser(c.rx + pas[0], c.ry + pas[1]); ev.preventDefault(); }
@@ -736,8 +828,9 @@
     if (commandes) {
       commandes.addEventListener('click', function (ev) {
         var b = ev.target.closest ? ev.target.closest('[data-v]') : null, v = b ? b.getAttribute('data-v') : '';
-        if (v === 'precedent') tourner(-1);
-        else if (v === 'suivant') tourner(1);
+        if (v === 'precedent') { if (volets.length) pasVolet(-1); else tourner(-1); }
+        else if (v === 'suivant') { if (volets.length) pasVolet(1); else tourner(1); }
+        else if (v === 'ensemble') ensemble();
         else if (v === 'retourner') { var c = e.cible || e; viser(POSE.rx, Math.round((c.ry - POSE.ry) / 180) * 180 + 180 + POSE.ry); }
         else if (v === 'exemplaire') {
           var k = Number(b.getAttribute('data-k'));

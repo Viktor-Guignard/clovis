@@ -176,6 +176,19 @@ async function site() {
     const deplie = await etendue()
     ok(plie.h > repos.h && repos.h > deplie.h, 'le curseur le replie et le déplie (replié, ses volets grandissent)', JSON.stringify([plie.h, repos.h, deplie.h].map(Math.round)))
     ok(repos.dedans && plie.dedans && deplie.dedans, 'il tient dans sa scène à tous les degrés d’ouverture')
+    /* lire un volet : un clic l'amène en grand, les flèches passent au suivant */
+    await p.locator('[data-v="pli"]').fill('50'); await p.waitForTimeout(150)
+    const v5 = await p.locator('.pf-v-volet').nth(4).boundingBox()
+    await p.mouse.click(v5.x + v5.width / 2, v5.y + v5.height / 2); await p.waitForTimeout(900)
+    const grand = await p.locator('.pf-v-volet').nth(4).boundingBox(), sc = await scene().boundingBox()
+    ok(await scene().evaluate((x) => x.classList.contains('pf-v-lit')) && grand.height > sc.height * 0.6 && grand.height > v5.height * 2.5 && Math.abs(grand.x + grand.width / 2 - sc.x - sc.width / 2) < 30,
+      'cliquer un volet : il vient en grand, au milieu de la scène', Math.round(v5.height) + ' → ' + Math.round(grand.height) + ' px')
+    ok((await p.textContent('.pf-v-lecture .pf-v-etat')) === 'Volet 5 sur 16' && !(await p.locator('.pf-v-pli').isVisible()), 'la scène dit quel volet on lit')
+    ok(await p.locator('.pf-v-volet').nth(4).locator('.pf-v-recto').evaluate((f) => f.getBoundingClientRect().width > 250 && f.offsetWidth > 250), 'le volet est redessiné à sa taille, pas étiré : il reste net')
+    await p.keyboard.press('ArrowRight'); await p.waitForTimeout(250)
+    ok((await p.textContent('.pf-v-lecture .pf-v-etat')) === 'Volet 6 sur 16', 'la flèche droite passe au volet suivant')
+    await p.click('[data-v="ensemble"]'); await p.waitForTimeout(900)
+    ok(!(await scene().evaluate((x) => x.classList.contains('pf-v-lit'))) && await p.locator('.pf-v-pli').isVisible() && (await etendue()).dedans, '« Vue d’ensemble » : l’accordéon reprend sa place')
   })
   await essai('3D : la grille', async () => {
     await p.goto(BASE + 'projets-en-images/?fige=1'); await p.waitForTimeout(300)

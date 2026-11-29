@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.5.9' };
+  var PF = { version: '0.6.0' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 

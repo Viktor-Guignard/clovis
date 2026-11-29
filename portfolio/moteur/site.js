@@ -1057,7 +1057,10 @@
 
   var voulue = routeInitiale();
   var prerendue = html.getAttribute('data-chemin');
-  var aJour = html.getAttribute('data-tirage') === TIRAGE;
+  /* À jour : fabriquée à partir de ce contenu, ET par ce moteur. Une page publiée depuis un onglet de l'éditeur resté
+     ouvert pendant une mise à jour vient d'un moteur plus ancien : elle se refait ici, plutôt que de revenir en arrière.
+     (Les pages d'avant ce repère n'ont pas l'attribut : on les tient pour bonnes.) */
+  var aJour = html.getAttribute('data-tirage') === TIRAGE && (html.getAttribute('data-moteur') || PF.version) === PF.version;
   var memePage = prerendue === '404' ? !PF.trouver(site, voulue) : prerendue === voulue;
   if (!aJour || !memePage) poser(voulue);
   else courant = prerendue === '404' ? '\u0000' : prerendue;

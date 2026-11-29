@@ -16,7 +16,7 @@ Site statique, **sans dépendance ni outil de construction**. Tout est dans `por
 - Safari ne peut pas être essayé ici, mais son moteur oui : `outils/webkit.mjs` passe le site dans WebKitGTK (captures et mesures). **Toute retouche de la 3D se vérifie là** : une règle ajoutée à l'aveugle pour « durcir » Safari y a cassé le rendu, sans que Chromium ne bronche. S'en tenir aux API présentes dans **Safari 16.4 et plus**.
 - Les composants CSS n'utilisent jamais `--papier` / `--encre` directement mais leurs relais `--c-papier` / `--c-encre` (un fond « encre » les inverse).
 - Toute adresse émise est relative à la racine du site, sans barre initiale ; `<base>` est figée sur la racine absolue au démarrage.
-- Après un changement du moteur : monter `PF.version` (`rendu.js`) — c'est le casse-cache des pages. Après un changement de l'éditeur : monter `V` dans `editeur.html`.
+- Après un changement du moteur : monter `PF.version` (`rendu.js`) — c'est le casse-cache des pages, et leur repère : chaque page porte le moteur qui l'a fabriquée (`data-moteur`) et se refait si ce n'est pas celui qui tourne. Marbre, lui, refuse de publier si le moteur en ligne n'est plus celui de son onglet (il demande de recharger). Après un changement de l'éditeur : monter `V` dans `editeur.html`.
 
 ## Ajouter une option
 
@@ -35,7 +35,7 @@ L'éditeur ne connaît aucun réglage en dur : il lit les **registres** du moteu
 node portfolio/outils/construire.mjs            # refait les pages pré-rendues
 node portfolio/outils/construire.mjs --verifier # dit si elles sont à jour
 node portfolio/outils/essai-depot.mjs           # 21 essais de publication (faux GitHub)
-node portfolio/outils/verifier.mjs              # 143 essais de bout en bout dans Chromium (site | editeur)
+node portfolio/outils/verifier.mjs              # 147 essais de bout en bout dans Chromium (site | editeur)
 ```
 
 `outils/webkit.mjs <dossier> <largeur> <hauteur> <page[:action]>…` montre le site dans le moteur de Safari (il faut `apt-get install webkit2gtk-driver xvfb`). `outils/partage.mjs` refait l'image d'aperçu de partage (`medias/partage.jpg`). `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.

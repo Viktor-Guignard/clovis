@@ -32,9 +32,10 @@ const BASE = url + 'portfolio/'
 const nav = await chromium.launch()
 
 let attendu404 = false   // vrai pendant l'essai qui demande exprès une adresse inconnue
+let refusAttendu = false // vrai pendant l'essai où Marbre doit refuser de publier (il le consigne dans la console)
 function suivre(page, erreurs) {
   page.on('pageerror', (e) => erreurs.push('exception : ' + e.message))
-  page.on('console', (m) => { if (m.type() === 'error' && !(attendu404 && /404/.test(m.text()))) erreurs.push('console : ' + m.text()) })
+  page.on('console', (m) => { if (m.type() === 'error' && !(attendu404 && /404/.test(m.text())) && !(refusAttendu && /mis à jour depuis l’ouverture/.test(m.text()))) erreurs.push('console : ' + m.text()) })
   page.on('response', (r) => { if (r.status() >= 400 && !/favicon|nexiste-pas/.test(r.url())) erreurs.push(r.status() + ' ' + r.url().replace(BASE, '')) })
 }
 
@@ -79,6 +80,16 @@ async function site() {
     }
     ok(!cassees.length, routes.length + ' pages servies en 200, images valides', cassees.join(' | '))
     ok(adoptees === routes.length, 'toutes les pages pré-rendues sont à jour avec contenu.js', adoptees + '/' + routes.length)
+  })
+  await essai('moteur périmé', async () => {
+    /* une page fabriquée par un autre moteur que celui qui tourne (publiée depuis un vieil onglet de l'éditeur) */
+    const adresse = BASE + 'cv/?fige=1'
+    await p.route(adresse, async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace(/data-moteur="[^"]*"/, 'data-moteur="0.0.1"') }) })
+    await p.goto(adresse); await p.waitForTimeout(300)
+    ok(await p.evaluate(() => window.__poses) === 1 && await p.locator('#contenu h1, #contenu h2').count() >= 1, 'une page fabriquée par un autre moteur que celui qui tourne se refait d’elle-même')
+    await p.unroute(adresse)
+    await p.goto(adresse); await p.waitForTimeout(200)
+    ok(await p.evaluate(() => document.documentElement.getAttribute('data-moteur') === PF.version && window.__poses === 0), 'et une page fabriquée par ce moteur est adoptée telle quelle')
   })
   await essai('introuvable', async () => {
     attendu404 = true
@@ -528,6 +539,23 @@ async function editeur() {
     const index = gh.texte('portfolio/index.html')
     const empreinte = await p.evaluate((t) => PF.empreinte(Marbre.depot.lireContenu(t)), publie)
     ok(index.includes('data-tirage="' + empreinte + '"'), 'les pages publiées portent l’empreinte du contenu publié')
+  })
+
+  /* un onglet resté ouvert pendant une mise à jour du site fabriquerait les pages avec un moteur périmé */
+  await essai('publier depuis un onglet périmé', async () => {
+    await p.evaluate(() => { Marbre.noyau.ecrire('site.signature', 'Une retouche faite dans un vieil onglet'); window.__v = PF.version; PF.version = '0.0.1' })
+    const avant = gh.nombreDeCommits()
+    refusAttendu = true
+    await p.locator('.m-barre .m-b--premier', { hasText: 'Publier' }).click()
+    await p.locator('dialog .m-b--premier', { hasText: 'Publier l’épreuve' }).click()
+    await p.locator('dialog .m-erreur', { hasText: 'Recharge la page' }).waitFor({ timeout: 8000 })
+    ok(gh.nombreDeCommits() === avant, 'si le moteur du site a changé depuis l’ouverture de l’onglet, Marbre ne publie pas de pages périmées : il demande de recharger')
+    await p.waitForTimeout(100); refusAttendu = false
+    await p.evaluate(() => { PF.version = window.__v })
+    await p.locator('dialog .m-b', { hasText: 'Annuler' }).click()
+    await p.evaluate(() => { Marbre.noyau.annuler() })
+    await p.waitForTimeout(250)
+    ok(!(await etat()).sale, 'la retouche annulée, il n’y a de nouveau rien à publier')
   })
 
   await essai('conflit', async () => {

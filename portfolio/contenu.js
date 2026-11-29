@@ -823,7 +823,8 @@ window.PORTFOLIO = {
        "couleur": "#443c35",
        "legende": "Kata et taolu, Légendes de Shaolin, Méditation, Nunchaku, Opéra de Pékin."
       }
-     ]
+     ],
+     "masque": true
     },
     {
      "id": "b_abc_texte",
@@ -1039,7 +1040,8 @@ window.PORTFOLIO = {
        "couleur": "#413e3d",
        "legende": "La magie de la Lune."
       }
-     ]
+     ],
+     "masque": true
     },
     {
      "id": "b_mg_texte",
@@ -1194,7 +1196,8 @@ window.PORTFOLIO = {
        "couleur": "#e3e5e4",
        "legende": "« L’art est ce qui rend la vie plus intéressante que l’art. »"
       }
-     ]
+     ],
+     "masque": true
     }
    ],
    "volume": {
@@ -1530,7 +1533,8 @@ window.PORTFOLIO = {
        "alt": "Page 43 : fin du texte et grand folio.",
        "couleur": "#f7f7f7"
       }
-     ]
+     ],
+     "masque": true
     }
    ],
    "volume": {

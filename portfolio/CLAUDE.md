@@ -35,12 +35,12 @@ L'éditeur ne connaît aucun réglage en dur : il lit les **registres** du moteu
 node portfolio/outils/construire.mjs            # refait les pages pré-rendues
 node portfolio/outils/construire.mjs --verifier # dit si elles sont à jour
 node portfolio/outils/essai-depot.mjs           # 21 essais de publication (faux GitHub)
-node portfolio/outils/verifier.mjs              # 128 essais de bout en bout dans Chromium (site | editeur)
+node portfolio/outils/verifier.mjs              # 135 essais de bout en bout dans Chromium (site | editeur)
 ```
 
 `outils/webkit.mjs <dossier> <largeur> <hauteur> <page[:action]>…` montre le site dans le moteur de Safari (il faut `apt-get install webkit2gtk-driver xvfb`). `outils/partage.mjs` refait l'image d'aperçu de partage (`medias/partage.jpg`). `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.
 
-Le site est publié par GitHub Pages depuis `main`. Toujours reconstruire et relancer les essais avant de publier.
+Le site est publié par GitHub Pages depuis `main`. Toujours reconstruire et relancer les essais avant de publier. **Espacer les mises en ligne** : cinq poussées sur `main` en six minutes, et GitHub Pages a refusé de démarrer les six déploiements suivants (« startup_failure », aucun travail lancé) — le site est resté une demi-heure sur une version défectueuse. Regrouper les changements, pas plus d'une mise en ligne par quart d'heure, et vérifier que le déploiement a réussi (onglet Actions, « pages build and deployment »).
 
 ## Ce qu'on ne fait pas
 

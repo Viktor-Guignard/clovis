@@ -417,6 +417,17 @@
           if (cible) piste.scrollTo({ left: cible.offsetLeft - (piste.clientWidth - cible.offsetWidth) / 2, behavior: reduit ? 'auto' : 'smooth' });
         } else piste.scrollBy({ left: sens * piste.clientWidth * 0.8, behavior: reduit ? 'auto' : 'smooth' });
       }
+      /* Une image paresseuse ne part que lorsqu'elle approche de l'écran, et les navigateurs ne s'accordent pas sur ce
+         qu'« approcher » veut dire dans une bande qui défile de côté : la diapositive suivante arriverait vide.
+         On demande donc d'avance les images voisines de celles qu'on regarde. */
+      function avance() {
+        var ref = piste.getBoundingClientRect(), marge = ref.width * 1.5;
+        items.forEach(function (it) {
+          var r = it.getBoundingClientRect();
+          if (r.left > ref.right + marge || r.right < ref.left - marge) return;
+          $$('img[loading="lazy"]', it).forEach(function (im) { im.loading = 'eager'; });
+        });
+      }
       if (avant) avant.addEventListener('click', function () { pas(-1); });
       if (apres) apres.addEventListener('click', function () { pas(1); });
       piste.addEventListener('keydown', function (e) {
@@ -424,7 +435,15 @@
         if (e.key === 'ArrowLeft') { pas(-1); e.preventDefault(); }
       });
       var t = null;
-      piste.addEventListener('scroll', function () { if (t) return; t = requestAnimationFrame(function () { t = null; maj(); if (folio) majFolio(); }); }, { passive: true });
+      piste.addEventListener('scroll', function () { if (t) return; t = requestAnimationFrame(function () { t = null; maj(); avance(); if (folio) majFolio(); }); }, { passive: true });
+      /* la première avance attend que la bande approche de l'écran : rien ne part pour une bande qu'on ne verra pas */
+      if ('IntersectionObserver' in window) {
+        var guet = new IntersectionObserver(function (entrees) {
+          if (entrees.some(function (en) { return en.isIntersecting; })) { guet.disconnect(); avance(); }
+        }, { rootMargin: '300px 0px' });
+        guet.observe(piste);
+        nettoyages.push(function () { guet.disconnect(); });
+      }
 
       /* glisser à la souris (les écrans tactiles défilent déjà nativement) */
       if (mode !== 'feuilleteur') {
@@ -532,7 +551,8 @@
     if (!site.automatismes.agrandir || edition || e.defaultPrevented) return;
     var cadre = e.target.closest ? e.target.closest('#contenu .pf-figure .pf-cadre') : null;
     if (!cadre || cadre.closest('a, .pf-glisse')) return;
-    var toutes = $$('#contenu .pf-figure .pf-cadre img');
+    /* seulement ce que la page montre : la couverture à plat, cachée quand l'objet 3D la remplace, n'en est pas */
+    var toutes = $$('#contenu .pf-figure .pf-cadre img').filter(function (im) { return im.getClientRects().length > 0; });
     var liste = toutes.map(function (im) {
       var fig = im.closest('.pf-figure'), l = fig ? $('.pf-legende', fig) : null;
       /* la plus grande version : la dernière du srcset, sinon src */
@@ -580,7 +600,7 @@
     var e = {
       rx: m ? m.rx : POSE.rx, ry: m ? m.ry : POSE.ry, vx: 0, vy: 0, cible: null,
       pli: m && m.pli ? m.pli : PLI, pliCible: null,
-      saisi: null, aBouge: false, touche: !!m, visible: !veille3d, image: 0, depart: 0,
+      saisi: null, aBouge: false, touche: !!m, visible: !veille3d, image: 0, depart: 0, gel: 0,
       /* la lecture d'un volet : focus va de 0 (vue d'ensemble) à 1 (le volet en grand) ; volet est le volet visé */
       focus: 0, focusCible: 0, volet: 0, voletCible: 0, avant: null, pasEcran: 1
     };
@@ -635,7 +655,7 @@
     function image(t) {
       e.image = 0;
       var encore = false, lecture = e.focus > 0 || e.focusCible > 0;
-      if (e.saisi) { /* le doigt commande : rien d'autre ne bouge */ }
+      if (e.saisi) { if (!e.gel) e.gel = t;   /* le doigt commande : rien d'autre ne bouge */ }
       else if (lecture) { /* la lecture d'un volet commande la pose (plus bas) */ }
       else if (e.cible) {
         e.rx += (e.cible.rx - e.rx) * 0.16; e.ry += (e.cible.ry - e.ry) * 0.16;
@@ -649,6 +669,7 @@
       } else if (!e.touche && !mini && !reduit && e.visible) {
         /* au repos, tant qu'on n'y a pas touché : un léger balancement, pour dire que ça se manipule */
         if (!e.depart) e.depart = t;
+        if (e.gel) { e.depart += Math.max(0, t - e.gel); e.gel = 0; }      // après une pause, il reprend où il en était, sans saut
         e.ry = POSE.ry + 10 * Math.sin((t - e.depart) / 2300); e.rx = POSE.rx + 2.5 * Math.sin((t - e.depart) / 3100);
         encore = true;
       }
@@ -716,7 +737,7 @@
         e.aBouge = true; setTimeout(function () { e.aBouge = false; }, 0);
         if (ev && ev.type === 'pointerup' && !reduit) { e.vy = Math.max(-12, Math.min(12, s.dx * 0.42)); e.vx = Math.max(-6, Math.min(6, -s.dy * 0.3)); }
         retenir(); demander();
-      }
+      } else demander();                                  // un simple clic : le balancement reprend
     }
     scene.addEventListener('pointerup', lacher);
     scene.addEventListener('pointercancel', lacher);
@@ -881,7 +902,10 @@
       if (curseur) curseur.value = Math.round((86 - repos) / 0.56);
     }
     if (veille3d) veille3d.observe(scene);
-    scene._pf3dVu = function (vu) { e.visible = vu; if (vu) demander(); };
+    scene._pf3dVu = function (vu) {
+      if (!vu && e.visible && !e.gel && window.performance) e.gel = performance.now();
+      e.visible = vu; if (vu) demander();
+    };
     nettoyages.push(function () { if (e.image) cancelAnimationFrame(e.image); e.image = 0; e.visible = false; });
     peindre(); demander();
   }

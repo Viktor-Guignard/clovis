@@ -120,7 +120,7 @@
   }
 
   /* ───────── les textes à relire ───────── */
-  var NOMS_CHAMPS = { resume: 'Résumé', sousTitre: 'Sous-titre', html: 'Texte', texte: 'Texte', titre: 'Titre', legende: 'Légende', source: 'Source', colophon: 'Colophon', mentions: 'Mentions', signature: 'Signature', description: 'Description' };
+  var NOMS_CHAMPS = { resume: 'Résumé', sousTitre: 'Sous-titre', html: 'Texte', texte: 'Texte', titre: 'Titre', legende: 'Légende', source: 'Source', colophon: 'Colophon', mentions: 'Mentions', signature: 'Signature', description: 'Description', cadre: 'Cadre', mention: 'Mention' };
   function lieuDe(adresse) {
     var site = N.etat.site, m = /^(bloc|projet|page):([^.]+)\.?(.*)$/.exec(adresse);
     var champ = (adresse.split('.').pop() || '');
@@ -130,7 +130,12 @@
       var def = PF.BLOCS[t.bloc.type];
       return { ou: t.porteur.objet.titre, quoi: (def ? def.nom : 'Bloc') + ' — ' + nomChamp, chemin: N.cheminDe(t.porteur.type, t.porteur.objet), bloc: m[2] };
     }
-    if (m && m[1] === 'projet') { var j = N.parId(site.projets, m[2]); return j ? { ou: j.titre, quoi: nomChamp + ' du projet', chemin: 'projets/' + j.adresse, onglet: 'projets' } : null; }
+    if (m && m[1] === 'projet') {
+      var j = N.parId(site.projets, m[2]); if (!j) return null;
+      /* une ligne de la fiche se nomme par son libellé (« Fiche — Intervenant »), sinon toutes s'appelleraient « valeur » */
+      var ligne = /^fiche\.(\d+)\.valeur$/.exec(m[3]), f = ligne && j.fiche ? j.fiche[Number(ligne[1])] : null;
+      return { ou: j.titre, quoi: f ? 'Fiche — ' + (f.libelle || 'ligne ' + (Number(ligne[1]) + 1)) : nomChamp + ' du projet', chemin: 'projets/' + j.adresse, onglet: 'projets' };
+    }
     if (m && m[1] === 'page') { var p = N.parId(site.pages, m[2]); return p ? { ou: p.titre, quoi: nomChamp + ' de la page', chemin: p.adresse, onglet: 'pages' } : null; }
     return { ou: 'Réglages du site', quoi: nomChamp, chemin: null, onglet: 'reglages' };
   }

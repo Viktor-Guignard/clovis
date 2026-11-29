@@ -461,10 +461,14 @@ async function site() {
     ok(await p.locator('.pf-pied a[href="dossier/"]').count() === 1, 'le pied de page mène au portfolio en PDF')
     await p.goto(BASE + 'dossier/?fige=1'); await p.waitForTimeout(400)
     const feuilles = await p.locator('.pf-d-feuille').count()
-    /* autant de feuilles que le contenu en demande : la couverture, les pages marquées pour le dossier, et les projets
-       visibles qui n'en sont pas retirés (un nombre fixe ne tenait plus, depuis qu'on peut alléger le dossier) */
-    const attendues = await p.evaluate(() => { const s = PF.normaliser(JSON.parse(JSON.stringify(window.PORTFOLIO))); return 1 + s.pages.filter((x) => !x.masquee && (x.dossier === 'debut' || x.dossier === 'fin')).length + PF.projetsVisibles(s).filter((j) => j.dossier).length })
-    ok(feuilles === attendues, 'le dossier assemble la couverture, le CV, une feuille par projet et par compte rendu', feuilles + ' feuilles, ' + attendues + ' attendues')
+    /* une feuille par projet visible et laissé au dossier, dans l'ordre du site : on compare les titres plutôt que de prédire
+       un nombre de feuilles (un nombre fixe ne tenait plus depuis qu'on peut alléger le dossier, et une formule recopiait le
+       moteur — jusqu'à compter une page dont aucun bloc ne va au dossier) */
+    const projets = await p.evaluate(() => {
+      const s = PF.normaliser(JSON.parse(JSON.stringify(window.PORTFOLIO))), net = (x) => String(x).replace(/\s+/g, ' ').trim()
+      return { vus: [...document.querySelectorAll('.pf-d-projet .pf-d-titre')].map((h) => net(h.textContent)), attendus: PF.projetsVisibles(s).filter((j) => j.dossier).map((j) => net(s.automatismes.typographie ? PF.typo(j.titre) : j.titre)) }
+    })
+    ok(projets.vus.length > 0 && JSON.stringify(projets.vus) === JSON.stringify(projets.attendus), 'le dossier assemble une feuille par projet et par compte rendu laissés au dossier, dans l’ordre du site', projets.vus.length + ' feuilles de projet, ' + projets.attendus.length + ' attendues')
     ok(await p.locator('.pf-d-sommaire li').count() === feuilles - 1, 'le sommaire de couverture annonce chaque section')
     ok(await p.locator('.pf-d-feuille').nth(1).locator('.pf-tableau').count() === 1, 'le CV et le tableau de synthèse viennent en premier, avant les projets')
     ok(await p.locator('.pf-d [data-m], .pf-d [data-bloc], .pf-d .pf-volume').count() === 0, 'rien d’interactif dans le dossier : ni édition, ni 3D')
@@ -472,9 +476,27 @@ async function site() {
     await p.evaluate(() => { window.__imprime = 0; window.print = () => { window.__imprime++ } })
     await p.click('[data-imprimer]'); await p.waitForTimeout(300)
     ok(await p.evaluate(() => window.__imprime) === 1, 'le bouton ouvre l’impression une fois les images prêtes')
+    /* Chaque feuille commence-t-elle vraiment sa page ? Compter les pages ne le dit pas (une feuille collée à la précédente,
+       ou absente, passait). Un lien témoin posé sur le numéro de chaque feuille devient, dans le PDF de Chrome, une
+       annotation rattachée à sa page et à sa hauteur : on les relit. Si Chrome cessait de les écrire ainsi, l'essai
+       échouerait au lieu de passer en silence. */
+    await p.evaluate(() => document.querySelectorAll('.pf-d-feuille .pf-d-no').forEach((n, i) => { n.innerHTML = '<a href="https://feuille.invalid/' + i + '">' + n.innerHTML + '</a>' }))
     const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true })
-    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length
-    ok(pages >= feuilles && pages <= 18, 'imprimé, chaque section commence sa page, et le tout tient en 18 pages A4 au plus', pages + ' pages pour ' + feuilles + ' sections')
+    const objets = new Map([...pdf.toString('latin1').matchAll(/(\d+) 0 obj\s*([\s\S]*?)endobj/g)].map((m) => [m[1], m[2]]))
+    const ordre = [], descendre = (n) => { const v = objets.get(n) || ''; if (/\/Type\s*\/Pages\b/.test(v)) for (const k of (v.match(/\/Kids\s*\[([^\]]*)\]/) || ['', ''])[1].matchAll(/(\d+) 0 R/g)) descendre(k[1]); else ordre.push(n) }
+    const racinePdf = [...objets].find(([, v]) => /\/Type\s*\/Pages\b/.test(v) && !/\/Parent/.test(v))
+    if (racinePdf) descendre(racinePdf[0])
+    const ou = []
+    ordre.forEach((n, page) => {
+      const v = objets.get(n) || '', haut = Number((/\/MediaBox\s*\[[\d.]+ [\d.]+ [\d.]+ ([\d.]+)\]/.exec(v) || [])[1]), a = /\/Annots\s*\[([^\]]*)\]/.exec(v)
+      for (const r of a ? a[1].matchAll(/(\d+) 0 R/g) : []) {
+        const w = objets.get(r[1]) || '', u = /\/URI \(https:\/\/feuille\.invalid\/(\d+)\)/.exec(w), rect = /\/Rect \[[\d.]+ [\d.]+ [\d.]+ ([\d.]+)\]/.exec(w)
+        if (u && rect) ou[Number(u[1])] = { page, depuisLeHaut: haut - Number(rect[1]) }
+      }
+    })
+    const enTete = feuilles > 0 && [...Array(feuilles).keys()].every((i) => ou[i] && ou[i].depuisLeHaut < 60 && (i === 0 || ou[i].page > ou[i - 1].page))
+    ok(enTete && ordre.length <= 18, 'imprimé, chaque section commence sa page, et le tout tient en 18 pages A4 au plus',
+      ordre.length + ' pages, ' + feuilles + ' sections — ' + ou.map((x, i) => x ? i + ':p' + (x.page + 1) + '@' + Math.round(x.depuisLeHaut) : i + ':?').join(' '))
     ok(pdf.length < 5e6, 'et le PDF reste léger : les images y sont en JPEG, à la taille imprimée', (pdf.length / 1e6).toFixed(1) + ' Mo')
   })
   ok(!erreurs.length, 'aucune erreur de script ni fichier manquant', [...new Set(erreurs)].slice(0, 4).join(' | '))
@@ -545,7 +567,7 @@ async function editeur() {
     ok(surAccueil === 0 && surCV === 1 && force === false, 'l’accueil ne se masque pas : la bascule n’y est pas proposée, et le contenu la refuse', surAccueil + ' ' + surCV + ' ' + force)
     await p.evaluate(() => Marbre.noyau.aller('attestations')); await p.waitForTimeout(350)
     ok((await etat()).chemin === 'attestations' && await p.evaluate(() => Marbre.noyau.porteur().objet.id) === 'p_attestations' && await F().locator('.pf-note-masque').count() === 1 && await F().locator('[data-bloc]').count() >= 1,
-      'une page masquée s’ouvre dans l’éditeur, avec ses blocs et la mention « pas en ligne »', JSON.stringify(await etat()))
+      'une page masquée s’ouvre dans l’éditeur, avec ses blocs et la mention « pas sur le site »', JSON.stringify(await etat()))
     await p.evaluate(() => { Marbre.noyau.aller('projets/contre-champ') }); await p.waitForTimeout(350)
     await p.evaluate(() => { Marbre.noyau.ecrire('projet:j_contrechamp.masque', true) }); await p.waitForTimeout(350)
     ok((await etat()).chemin === 'projets/contre-champ' && await p.evaluate(() => Marbre.noyau.porteur().objet.id) === 'j_contrechamp' && await F().locator('.pf-note-masque').count() === 1 && (await F().locator('h1').textContent()).length > 3,
@@ -699,8 +721,11 @@ async function editeur() {
   await essai('le dossier à imprimer dans l’éditeur', async () => {
     await p.locator('.m-onglet', { hasText: 'Réglages' }).click()
     await p.locator('.m-b', { hasText: 'Voir le dossier à imprimer' }).click(); await p.waitForTimeout(500)
-    const attendues = await p.evaluate(() => { const s = Marbre.noyau.etat.site; return 1 + s.pages.filter((x) => !x.masquee && (x.dossier === 'debut' || x.dossier === 'fin')).length + PF.projetsVisibles(s).filter((j) => j.dossier).length })
-    ok((await etat()).chemin === 'dossier' && await F().locator('.pf-d-feuille').count() === attendues, 'Réglages → « Voir le dossier à imprimer » : l’aperçu montre le dossier, brouillon compris', (await F().locator('.pf-d-feuille').count()) + ' feuilles, ' + attendues + ' attendues')
+    /* les feuilles de projet, dans l'ordre du site, comparées par leurs titres (voir l'essai du dossier, côté site) */
+    const net = (x) => String(x).replace(/\s+/g, ' ').trim()
+    const attendus = (await p.evaluate(() => { const s = Marbre.noyau.etat.site; return PF.projetsVisibles(s).filter((j) => j.dossier).map((j) => s.automatismes.typographie ? PF.typo(j.titre) : j.titre) })).map(net)
+    const vus = (await F().locator('.pf-d-projet .pf-d-titre').allTextContents()).map(net)
+    ok((await etat()).chemin === 'dossier' && vus.length > 0 && JSON.stringify(vus) === JSON.stringify(attendus), 'Réglages → « Voir le dossier à imprimer » : l’aperçu montre le dossier, brouillon compris', vus.length + ' feuilles de projet, ' + attendus.length + ' attendues')
     await p.locator('.m-onglet', { hasText: 'Blocs' }).click(); await p.waitForTimeout(150)
     ok(await p.locator('.m-panneau-corps', { hasText: 'se compose tout seul' }).count() === 1, 'le panneau Blocs explique que rien ne s’y modifie directement')
     await p.evaluate(() => Marbre.noyau.aller('')); await p.waitForTimeout(300)
@@ -711,7 +736,7 @@ async function editeur() {
   await essai('retirer un projet du dossier à imprimer', async () => {
     const j = await p.evaluate(() => {
       const site = Marbre.noyau.etat.site, l = PF.projetsVisibles(site).filter((x) => x.dossier), x = l[Math.min(1, l.length - 1)]
-      return { id: x.id, adresse: x.adresse, titre: site.automatismes.typographie ? PF.typo(x.titre) : x.titre }
+      return { id: x.id, adresse: x.adresse, brut: x.titre, titre: site.automatismes.typographie ? PF.typo(x.titre) : x.titre }
     })
     const dossier = async () => {
       await p.evaluate(() => Marbre.noyau.aller('dossier')); await F().locator('.pf-d-sommaire').waitFor({ timeout: 8000 }); await p.waitForTimeout(250)
@@ -727,6 +752,8 @@ async function editeur() {
     ok(await bascule.count() === 1 && await bascule.isChecked() && avant.sommaire.includes(j.titre) && avant.titres.includes(j.titre),
       'la fiche d’un projet a sa bascule « Dans le dossier à imprimer », cochée par défaut', j.titre + ' · ' + avant.sommaire.length + ' lignes au sommaire')
     await bascule.click(); await p.waitForTimeout(300)
+    const note = await p.locator('.m-rangee', { has: p.locator('.m-rangee-titre', { hasText: j.brut }) }).first().locator('.m-rangee-note').textContent().catch(() => '')
+    ok(/hors du dossier/.test(note), 'la liste des projets le signale « hors du dossier »', JSON.stringify(note))
     const decoche = await lire('projet:' + j.id + '.dossier'), enLigne = await F().locator('.pf-page--projet h1').count() === 1 && await F().locator('.pf-note-masque').count() === 0
     const apres = await dossier()
     ok(decoche === false && enLigne && apres.feuilles === avant.feuilles - 1 && apres.sommaire.length === avant.sommaire.length - 1 && !apres.sommaire.includes(j.titre) && !apres.titres.includes(j.titre),
@@ -736,6 +763,12 @@ async function editeur() {
     const encore = await dossier()
     ok((await lire('projet:' + j.id + '.dossier')) === true && encore.feuilles === avant.feuilles && JSON.stringify(encore.sommaire) === JSON.stringify(avant.sommaire),
       'la recocher l’y remet, à sa place', encore.feuilles + ' feuilles')
+    /* masqué, le projet n'est ni sur le site ni au dossier : la case n'y aurait aucun effet, elle n'est pas proposée */
+    await p.evaluate((id) => Marbre.noyau.ecrire('projet:' + id + '.masque', true), j.id); await p.waitForTimeout(300)
+    const surMasque = await (await fiche()).count()
+    await p.evaluate((id) => Marbre.noyau.ecrire('projet:' + id + '.masque', false), j.id); await p.waitForTimeout(300)
+    const surVisible = await (await fiche()).count()
+    ok(surMasque === 0 && surVisible === 1, 'sur un projet masqué, la case n’est pas proposée ; démasqué, il la retrouve', surMasque + ' · ' + surVisible)
     await p.evaluate(() => Marbre.noyau.aller('')); await p.waitForTimeout(300)
   })
 

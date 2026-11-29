@@ -509,7 +509,7 @@ html:not(.pf-pret) .pf-vues { display: none; }
 .pf-d-barre p { max-width: 64ch; color: var(--sourd); }
 .pf-d-barre .pf-bouton { cursor: pointer; }
 .pf-d {
-  --c-papier: #fff; --c-encre: #000;
+  --c-papier: #fff; --c-encre: #000; --c-ton: var(--ton-papier, var(--ton));
   --t-texte: calc(3.5 * var(--mm)); --t-petit: calc(2.7 * var(--mm)); --gouttiere: calc(6 * var(--mm)); --rythme: calc(9 * var(--mm)); --force: 1;
   color: var(--c-encre); font-size: var(--t-texte); line-height: 1.45;
 }

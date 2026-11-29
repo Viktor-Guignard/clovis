@@ -1,0 +1,90 @@
+# Le portfolio de Clovis — mode d'emploi
+
+## Les adresses
+
+| Quoi | Où |
+| --- | --- |
+| Le site | https://viktor-guignard.github.io/clovis/portfolio/ |
+| L'éditeur, Marbre (version bêta) | https://viktor-guignard.github.io/clovis/portfolio/editeur.html |
+| Le dossier à imprimer (le PDF du jury) | https://viktor-guignard.github.io/clovis/portfolio/dossier/ |
+
+## Modifier le site avec Marbre
+
+Ouvre l'éditeur. À gauche, les réglages ; à droite, le vrai site, modifiable.
+
+- **Écrire** : clique dans un texte de la page et tape. Sélectionne des mots pour les passer en gras, en italique, au ton direct, ou en faire un lien.
+- **Les blocs** : une page est une pile de blocs (titre, texte, image, galerie, fiche, tableau, parcours, citation…). Clique un bloc pour le régler ; la petite barre qui apparaît dessus le monte, le descend, le duplique, le supprime. « Ajouter un bloc ici » en insère un nouveau.
+- **Les sept onglets** : Pages (créer, renommer, masquer, ranger dans le menu), Projets (la fiche de chaque projet), Blocs, Apparence (couleurs, polices, marges), Mouvement (les automatisations « Quand… alors… » et les automatismes), Médias, Réglages.
+- **Annuler** : Cmd+Z, autant de fois qu'il faut.
+- **Le brouillon** reste dans ton navigateur, images comprises. Fermer l'onglet ne perd rien. Rien n'est en ligne tant que tu n'as pas publié.
+
+### Publier
+
+Le bouton « Publier » envoie tout à GitHub en une seule fois ; le site est à jour une minute plus tard. La première fois, Marbre demande un **jeton GitHub** :
+
+1. Sur github.com : ta photo, en haut à droite → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. « Repository access » : Only select repositories → `clovis`.
+3. « Permissions » → Repository permissions → **Contents : Read and write**. Rien d'autre.
+4. Copie le jeton et colle-le dans Marbre. Il reste dans ce navigateur, nulle part ailleurs.
+
+Chaque publication porte un numéro d'épreuve. Réglages → « Versions publiées » permet de revenir à une épreuve précédente.
+
+## Les textes à relire
+
+Pour mettre le site en place, une partie des textes a été rédigée à ta place : les résumés et sous-titres des projets, quelques légendes, la présentation du CV. Marbre en tient la liste (la pastille « N textes à relire », en haut). **Reprends-les avec tes mots** : dès que tu écris dans l'un d'eux, il sort de la liste. Tes comptes rendus (Salon de Montreuil, Editis, l'édition indépendante) sont les tiens, repris tels quels.
+
+## Les projets en 3D
+
+Chaque projet peut avoir un objet, réglé dans sa fiche (onglet Projets, groupe « En 3D ») :
+
+- **Livre** : donne la couverture à plat — quatrième, dos et première sur une seule image. Plusieurs images font plusieurs livres côte à côte (une collection).
+- **Cahier** : des pages qui se tournent. Donne les doubles pages (ou les pages seules) dans l'ordre ; « l'extérieur du cahier » est facultatif.
+- **Dépliant** : des volets en accordéon. Donne un volet par image, ou des bandes : elles sont découpées d'après le format du volet.
+
+Les **repères**, en pour cent de l'image, écartent les marges et les traits de coupe, et disent où commence et où finit le dos. Règle-les en regardant l'aperçu ; les flèches du clavier avancent au dixième.
+
+Deux règles à connaître :
+
+- **Quand une face manque**, on ne la montre pas. Un livre sans quatrième, un cahier sans extérieur ne se retournent pas : l'angle est bloqué. Le dépliant, lui, reprend son recto au verso.
+- Onglet Mouvement, « **Projets en 3D** » : toujours (l'objet remplace l'image — le réglage actuel), au choix du visiteur, ou jamais.
+
+À vérifier de ton côté : Contre-champ a reçu l'épaisseur du livre réel (18 mm) plutôt que le dos, plus large, de ta piste de couverture ; Zelda n'a ni dos ni quatrième sur le fichier, ils prennent la couleur de la bande de gauche et 14 mm d'épaisseur.
+
+## Le dossier pour le jury (PDF)
+
+La page « dossier » assemble le portfolio en un seul document A4 : la couverture et son sommaire, le CV et le tableau de synthèse, une feuille par projet, les comptes rendus. Elle se compose toute seule à partir du site : corrige un texte dans sa page, il est corrigé dans le dossier.
+
+Pour en faire un PDF : ouvre la page **dans Chrome**, clique « Imprimer ou enregistrer en PDF », puis choisis « Enregistrer au format PDF » comme imprimante. Laisse les marges sur « Par défaut » et coche « Graphiques d'arrière-plan ».
+
+- Pour le voir avant de publier : dans Marbre, Réglages → « Voir le dossier à imprimer ».
+- Pour y mettre une autre page : onglet Pages, « Dans le dossier à imprimer » (avant ou après les projets).
+- La ligne en haut de la couverture : Réglages → « Mention de couverture ».
+- **Les attestations de stage ne sont pas dans le dossier.** Le dépôt est public : tout ce qu'on y met est visible de tous. Ajoute-les au PDF à la main (dans Aperçu : ouvre le PDF, affiche les vignettes, glisse les attestations à la fin).
+
+## Mettre le site sur un nom de domaine
+
+1. Achète le nom (par exemple `clovisguignard.fr`) chez OVH, Gandi ou Infomaniak : une dizaine d'euros par an.
+2. Le plus propre est de donner au portfolio **son propre dépôt** : aujourd'hui il vit dans le dossier `portfolio/` d'un dépôt qui contient autre chose, et un nom de domaine s'attache à un dépôt entier. Demande à Claude : « déplace le portfolio dans un dépôt à lui et branche le nom de domaine » — il sait quoi faire (copier le dossier à la racine du nouveau dépôt, mettre à jour l'adresse de publication dans les réglages).
+3. Sur GitHub, dans le nouveau dépôt : Settings → Pages → Custom domain → le nom acheté, puis coche « Enforce HTTPS » dès que la case est disponible.
+4. Chez le vendeur du nom, dans la zone DNS :
+   - quatre enregistrements **A** pour le nom nu, vers `185.199.108.153`, `185.199.109.153`, `185.199.110.153` et `185.199.111.153` ;
+   - un enregistrement **CNAME** pour `www`, vers `viktor-guignard.github.io`.
+5. Dans Marbre, Réglages → « Nom de domaine » : écris le nom, publie. Les pages portent alors la bonne adresse pour les moteurs de recherche et les aperçus de partage.
+
+La propagation des DNS prend de quelques minutes à quelques heures.
+
+## Ce qu'il reste à faire, et les limites connues
+
+- **Reprendre les textes à relire** (voir plus haut).
+- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (131 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
+- Le **portrait** est petit (347 pixels) : remplace-le par une photo plus grande — ouvre la page CV dans Marbre, clique le bloc du portrait, puis « Remplacer ».
+- L'**adresse électronique** est découpée dans les pages pour échapper aux robots, mais elle reste lisible dans le fichier de contenu, public lui aussi.
+- Les images de tiers reproduites dans les exercices (illustrations, photographies, couvertures) sont créditées ; garde la mention du pied de page.
+
+## Ajouter une option
+
+Marbre ne connaît aucun réglage « en dur » : il lit des registres dans le moteur du site. Ajouter une option, c'est ajouter une ligne dans un registre, s'en servir dans le rendu, et lui donner un style — le réglage apparaît tout seul dans l'éditeur. Demande-le à Claude en décrivant ce que tu veux ; les notes techniques sont dans `portfolio/CLAUDE.md`.
+
+## Pour l'oral
+
+Ce que tu peux dire, parce que c'est vrai : **l'outil — le site et son éditeur — a été développé par ton frère, avec l'aide d'une IA ; le contenu, les choix et les textes sont les tiens.** C'est toi qui écris, qui règles les couleurs, les polices et les automatisations, qui crées les pages et qui publies : montre-le dans Marbre si on te le demande. Vérifie aussi ce que ton école demande de déclarer sur l'usage de l'IA, et tiens-t'en à ce qui est exact.

@@ -39,7 +39,7 @@ Chaque projet peut avoir un objet, réglé dans sa fiche (onglet Projets, groupe
 
 - **Livre** : donne la couverture à plat — quatrième, dos et première sur une seule image. Plusieurs images font plusieurs livres côte à côte (une collection).
 - **Cahier** : des pages qui se tournent. Donne les doubles pages (ou les pages seules) dans l'ordre ; « l'extérieur du cahier » est facultatif.
-- **Dépliant** : des volets en accordéon. Donne un volet par image, ou des bandes : elles sont découpées d'après le format du volet.
+- **Dépliant** : des volets en accordéon. Donne un volet par image, ou des bandes : elles sont découpées d'après le format du volet. Le visiteur clique un volet pour le lire en grand, et passe au suivant aux flèches ou en glissant.
 
 Les **repères** se posent sur l'image elle-même : tire les traits rouges sur les bords du format fini (pour écarter les marges et les traits de coupe) et les traits bleus de part et d'autre du dos. L'objet de l'aperçu suit pendant que tu tires. Pour un réglage fin, clique un trait puis utilise les flèches du clavier.
 
@@ -77,7 +77,7 @@ La propagation des DNS prend de quelques minutes à quelques heures.
 ## Ce qu'il reste à faire, et les limites connues
 
 - **Reprendre les textes à relire** (voir plus haut).
-- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (134 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
+- **Safari n'a pas été essayé** : le site et l'éditeur ont été éprouvés dans Chrome uniquement (139 essais automatiques). Regarde le site sur un iPhone et un Mac avec Safari, surtout la 3D, et signale ce qui cloche.
 - Le **portrait** est petit (347 pixels) : remplace-le par une photo plus grande — ouvre la page CV dans Marbre, clique le bloc du portrait, puis « Remplacer ».
 - L'**adresse électronique** est découpée dans les pages pour échapper aux robots, mais elle reste lisible dans le fichier de contenu, public lui aussi.
 - Les images de tiers reproduites dans les exercices (illustrations, photographies, couvertures) sont créditées ; garde la mention du pied de page.

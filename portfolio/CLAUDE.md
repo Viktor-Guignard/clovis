@@ -35,7 +35,7 @@ L'éditeur ne connaît aucun réglage en dur : il lit les **registres** du moteu
 node portfolio/outils/construire.mjs            # refait les pages pré-rendues
 node portfolio/outils/construire.mjs --verifier # dit si elles sont à jour
 node portfolio/outils/essai-depot.mjs           # 21 essais de publication (faux GitHub)
-node portfolio/outils/verifier.mjs              # 113 essais de bout en bout dans Chromium (site | editeur)
+node portfolio/outils/verifier.mjs              # 118 essais de bout en bout dans Chromium (site | editeur)
 ```
 
 `outils/servir.mjs` sert le site comme GitHub Pages (préfixe `/clovis/`) ; `?fige=1` coupe les animations pour les captures.

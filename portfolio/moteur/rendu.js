@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.4.4' };
+  var PF = { version: '0.5.0' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -1441,11 +1441,16 @@
       h += '</span>';
     }
     if (d.objet === 'depliant') {
-      h += '<label class="pf-v-pli"><span>Replier</span><input type="range" min="0" max="100" step="1" value="50" data-v="pli" aria-label="Replier ou déplier l’accordéon"><span>Déplier</span></label>';
+      h += '<label class="pf-v-pli"><span>Replier</span><input type="range" min="0" max="100" step="1" value="50" data-v="pli" aria-label="Replier ou déplier l’accordéon"><span>Déplier</span></label>'
+        /* la lecture d'un volet : la scène s'approche de lui ; on passe au suivant aux flèches (site.js) */
+        + '<span class="pf-v-lecture" hidden><button type="button" class="pf-v-b" data-v="precedent" aria-label="Volet précédent">←</button>'
+        + '<span class="pf-v-etat" aria-live="polite"></span>'
+        + '<button type="button" class="pf-v-b" data-v="suivant" aria-label="Volet suivant">→</button>'
+        + '<button type="button" class="pf-v-b" data-v="ensemble">Vue d’ensemble</button></span>';
     }
     /* « Retourner » n'a de sens que si l'autre face existe */
     return h + (d.complet ? '<button type="button" class="pf-v-b" data-v="retourner">Retourner</button>' : '')
-      + '<p class="pf-v-aide">Glisser pour tourner l’objet.</p></div>';
+      + '<p class="pf-v-aide">Glisser pour tourner l’objet.' + (d.objet === 'depliant' ? ' Cliquer un volet pour le lire.' : (d.objet === 'cahier' && d.max > d.min ? ' Cliquer une page pour la tourner.' : '')) + '</p></div>';
   }
 
   /* L'objet 3D d'un projet : la scène, et ses commandes. '' si le projet n'en a pas.

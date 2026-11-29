@@ -237,7 +237,11 @@ window.PORTFOLIO = {
       },
       {
        "libelle": "Je cherche",
-       "valeur": "Une alternance d’un an, pour la licence pro « Fabrication du livre imprimé et numérique » (École Estienne)"
+       "valeur": "Une alternance d’un an, de septembre 2027 à juillet 2028"
+      },
+      {
+       "libelle": "Pour préparer",
+       "valeur": "La licence pro « Fabrication du livre imprimé et numérique », à l’École Estienne"
       }
      ]
     },
@@ -277,7 +281,7 @@ window.PORTFOLIO = {
      "id": "b_contact_accueil",
      "type": "contact",
      "titre": "Une alternance en fabrication ?",
-     "texte": "Je cherche une alternance d’un an, pour préparer la licence professionnelle « Fabrication du livre imprimé et numérique » à l’École Estienne. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eCV\u003c/a\u003e.",
+     "texte": "Je cherche une alternance d’un an, de septembre 2027 à juillet 2028, pour préparer la licence professionnelle « Fabrication du livre imprimé et numérique » à l’École Estienne. Mon parcours et mes outils sont sur la page \u003ca href=\"page:p_apropos\"\u003eCV\u003c/a\u003e.",
      "courriel": true,
      "reseaux": true,
      "cv": true

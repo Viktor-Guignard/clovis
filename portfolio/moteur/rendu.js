@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.4.0' };
+  var PF = { version: '0.4.1' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -1468,7 +1468,7 @@
       vw = largeurDepliant(d.volets.length, PLI); vh = d.h + 14;
     }
     var h = '<div class="pf-volume pf-volume--' + d.objet + (mini ? ' pf-volume--mini' : '') + '" data-volume="' + d.objet + '" data-tour="' + (d.complet ? 'libre' : 'face') + '"' + donnees
-      + (mini ? ' aria-hidden="true"' : ' tabindex="0" role="group" aria-label="' + attr(sansBalises(j.titre) + ' en 3D : ' + OBJETS[d.objet] + '. Glisser, ou utiliser les flèches du clavier, pour le tourner.') + '"') + '>'
+      + (mini ? ' aria-hidden="true"' : ' tabindex="0" role="group" aria-label="' + attr(sansBalises(j.titre) + ' en 3D : ' + OBJETS[d.objet] + '. Glisser, ou utiliser les flèches gauche et droite, pour le tourner.') + '"') + '>'
       .replace('>', ' style="--sl:' + nb(vw) + ';--sh:' + nb(vh) + (seul ? ';--sl1:' + nb(seul) : '') + '">')
       + '<div class="pf-v-scene"><div class="pf-v-monde">' + dedans + '</div></div></div>';
     return mini ? h : h + commandesVolume(d);

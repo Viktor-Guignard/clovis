@@ -5,8 +5,8 @@
 window.PORTFOLIO = {
  "format": 1,
  "meta": {
-  "epreuve": 1,
-  "tireLe": "2026-11-28T18:30:00.000Z",
+  "epreuve": 2,
+  "tireLe": "2026-11-29T10:37:13.121Z",
   "par": "Claude",
   "relire": [
    "bloc:b_titre.texte",
@@ -44,7 +44,11 @@ window.PORTFOLIO = {
    "projet:j_editis.sousTitre",
    "projet:j_bessard.sousTitre",
    "pied.colophon",
-   "dossier.mention"
+   "dossier.mention",
+   "projet:j_dessins.resume",
+   "projet:j_dessins.sousTitre",
+   "bloc:b_ds_galerie.images.0.legende",
+   "bloc:b_ds_galerie.images.4.legende"
   ]
  },
  "publication": {
@@ -308,7 +312,7 @@ window.PORTFOLIO = {
      "type": "projets",
      "variante": "grille",
      "titre": "",
-     "categorie": "Projet éditorial, Mise en page, Couverture, Stage",
+     "categorie": "Projet éditorial, Mise en page, Couverture, Stage, Dessin",
      "vedettes": false,
      "limite": 0
     }
@@ -1594,6 +1598,126 @@ window.PORTFOLIO = {
     "pages": "simples",
     "debut": "gauche"
    }
+  },
+  {
+   "id": "j_dessins",
+   "titre": "Dessins Procreate",
+   "adresse": "dessins-procreate",
+   "sousTitre": "Illustrations numériques, au trait et en couleur",
+   "annee": "",
+   "categories": [
+    "Dessin"
+   ],
+   "cadre": "Dessin numérique",
+   "resume": "Neuf dessins réalisés sur Procreate : des portraits, des personnages, une fleur, un ciel de ville. Deux d’entre eux reprennent des héros de manga.",
+   "couverture": {
+    "src": "medias/dessin-portrait.webp",
+    "l": 1750,
+    "h": 2200,
+    "mini": "medias/dessin-portrait-m.webp",
+    "alt": "Portrait d’une jeune femme aux cheveux noirs courts et à la frange, un doigt posé sur les lèvres ; dessin en noir et blanc, d’un trait qui imite le fusain.",
+    "couleur": "#acacac"
+   },
+   "fiche": [
+    {
+     "libelle": "Outil",
+     "valeur": "Procreate"
+    },
+    {
+     "libelle": "Technique",
+     "valeur": "Dessin numérique"
+    },
+    {
+     "libelle": "Ensemble",
+     "valeur": "Neuf dessins"
+    }
+   ],
+   "masque": false,
+   "vedette": false,
+   "blocs": [
+    {
+     "id": "b_ds_galerie",
+     "type": "galerie",
+     "disposition": "mosaique",
+     "colonnes": 2,
+     "titre": "",
+     "presentation": "",
+     "images": [
+      {
+       "src": "medias/dessin-sasuke.webp",
+       "l": 2200,
+       "h": 1555,
+       "mini": "medias/dessin-sasuke-m.webp",
+       "alt": "Sasuke Uchiha, personnage du manga Naruto : il tient son sabre, entouré d’éclairs bleus, devant son propre visage en très gros plan, à l’œil rouge.",
+       "couleur": "#705960",
+       "legende": "D’après \u003ci\u003eNaruto\u003c/i\u003e, de Masashi Kishimoto."
+      },
+      {
+       "src": "medias/dessin-ville.webp",
+       "l": 1584,
+       "h": 2200,
+       "mini": "medias/dessin-ville-m.webp",
+       "alt": "Ciel rose et violet au crépuscule, vu entre deux immeubles en silhouette et traversé de fils électriques.",
+       "couleur": "#4b315f",
+       "legende": ""
+      },
+      {
+       "src": "medias/dessin-veste-rouge.webp",
+       "l": 1555,
+       "h": 2200,
+       "mini": "medias/dessin-veste-rouge-m.webp",
+       "alt": "Jeune femme blonde en veste rouge, débardeur noir et short en jean, une main dans la poche.",
+       "couleur": "#ebd2bf",
+       "legende": ""
+      },
+      {
+       "src": "medias/dessin-masque.webp",
+       "l": 2200,
+       "h": 1555,
+       "mini": "medias/dessin-masque-m.webp",
+       "alt": "Personnage masqué au bras mécanique, manteau noir déchiré, bondissant devant une explosion orange ; encrage de bande dessinée et couleurs.",
+       "couleur": "#977436",
+       "legende": ""
+      },
+      {
+       "src": "medias/dessin-shanks.webp",
+       "l": 2200,
+       "h": 1555,
+       "mini": "medias/dessin-shanks-m.webp",
+       "alt": "Shanks, personnage du manga One Piece : il rit, la main sur la garde de son sabre, au milieu de nuages et de mouettes ; dessin en niveaux de gris.",
+       "couleur": "#c0c0c0",
+       "legende": "D’après \u003ci\u003eOne Piece\u003c/i\u003e, d’Eiichirō Oda."
+      },
+      {
+       "src": "medias/dessin-arum.webp",
+       "l": 1555,
+       "h": 2200,
+       "mini": "medias/dessin-arum-m.webp",
+       "alt": "Fleur d’arum blanche au cœur orangé, peinte sur un fond bleu nuit.",
+       "couleur": "#404045",
+       "legende": ""
+      },
+      {
+       "src": "medias/dessin-visage.webp",
+       "l": 1555,
+       "h": 2200,
+       "mini": "medias/dessin-visage-m.webp",
+       "alt": "Visage de trois quarts, le regard levé, aux yeux bleus ; les cheveux roses et mauves sont esquissés à grands traits.",
+       "couleur": "#f1eaef",
+       "legende": ""
+      },
+      {
+       "src": "medias/dessin-volley.webp",
+       "l": 2158,
+       "h": 2200,
+       "mini": "medias/dessin-volley-m.webp",
+       "alt": "Joueuse de volley en tenue noire, jambes fléchies, qui reçoit en manchette un ballon jaune et bleu.",
+       "couleur": "#e3dfdd",
+       "legende": ""
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "j_delcourt",

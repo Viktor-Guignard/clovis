@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.6.1' };
+  var PF = { version: '0.6.2' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -631,12 +631,14 @@
 
   /* ═══════════════ FOLIOS ═══════════════ */
 
-  function imagesDe(blocs) {
+  /* avecLegende : chaque image vient avec sa légende ({ image, legende }) — celle d'une galerie est sur l'image, celle d'un bloc Image sur le bloc */
+  function imagesDe(blocs, avecLegende) {
     var liste = [];
+    var mettre = function (image, legende) { liste.push(avecLegende ? { image: image, legende: legende || '' } : image); };
     (blocs || []).forEach(function (b) {
       if (b.masque) return;
-      if ((b.type === 'image' || b.type === 'duo') && b.image && b.image.src) liste.push(b.image);
-      if (b.type === 'galerie') (b.images || []).forEach(function (i) { if (i && i.src) liste.push(i); });
+      if ((b.type === 'image' || b.type === 'duo') && b.image && b.image.src) mettre(b.image, b.legende);
+      if (b.type === 'galerie') (b.images || []).forEach(function (i) { if (i && i.src) mettre(i, i.legende); });
     });
     return liste;
   }
@@ -1592,8 +1594,9 @@
         if (!b.masque) return true;
         var ims = b.type === 'galerie' ? (b.images || []) : (b.image && b.image.src ? [b.image] : []);
         return ims.length > 0 && ims.every(function (i) { return i && deObjet[i.src]; });
-      }).map(function (b) { return b.masque ? { type: b.type, image: b.image, images: b.images } : b; });
-      var vues = imagesDe(papier).filter(function (i) { return !couverture || i.src !== couverture.src; });
+      }).map(function (b) { return b.masque ? { type: b.type, image: b.image, images: b.images, legende: b.legende } : b; });
+      /* chaque vignette garde sa légende : c'est souvent elle qui porte le crédit (« D'après… », « Photographie : … ») */
+      var vues = imagesDe(papier, true).filter(function (v) { return !couverture || v.image.src !== couverture.src; });
       var montrees = vues.slice(0, 4), fiche = ficheHtml(ctx, j.fiche, 'projet:' + j.id + '.fiche');
       var h = '<section class="pf-d-feuille pf-d-projet' + (couverture || montrees.length ? '' : ' pf-d-projet--texte') + '">' + tete(numero, meta)
         + '<h2 class="pf-d-titre">' + ctx.t(j.titre) + '</h2>'
@@ -1605,7 +1608,10 @@
       h += '<div class="pf-d-colonnes">' + (couverture || montrees.length ? bTexte + bFiche : bFiche + bTexte) + '</div>';
       if (montrees.length) {
         h += '<div class="pf-d-images pf-d-images--' + montrees.length + '">';
-        montrees.forEach(function (i) { h += '<figure>' + imageDossier(ctx, i, true) + '</figure>'; });
+        montrees.forEach(function (v) {
+          var legende = v.legende ? ctx.r(v.legende, 'ligne') : '';
+          h += '<figure>' + imageDossier(ctx, v.image, true) + (legende ? '<figcaption>' + legende + '</figcaption>' : '') + '</figure>';
+        });
         if (vues.length > montrees.length) h += '<p class="pf-d-suite">' + (vues.length - montrees.length) + ' autre' + (vues.length - montrees.length > 1 ? 's images' : ' image') + ' sur le site.</p>';
         h += '</div>';
       }

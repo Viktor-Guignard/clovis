@@ -194,6 +194,98 @@
     return { el: boite, maj: function () { var k = cle(); if (k !== derniere) { derniere = k; if (!actif(boite)) peindre(); else peindre(); } } };
   };
 
+  /* Les repères d'un objet 3D : des traits que l'on tire sur l'image même.
+     Deux bords et, pour un livre, le début et la fin du dos ; un haut, un bas.
+     Chaque trait est aussi un curseur au clavier (flèches : un dixième ;
+     Maj + flèches : un point). L'adresse est celle de l'objet « volume ». */
+  C.reperes = function (c, a) {
+    var boite = h('div', { class: 'm-reperes' });
+    var TRAITS = [
+      { cle: 'x1', axe: 'x', nom: 'Bord gauche', court: 'bord' }, { cle: 'x2', axe: 'x', nom: 'Début du dos', court: 'dos', livre: true },
+      { cle: 'x3', axe: 'x', nom: 'Fin du dos', court: 'dos', livre: true }, { cle: 'x4', axe: 'x', nom: 'Bord droit', court: 'bord' },
+      { cle: 'y1', axe: 'y', nom: 'Bord haut', court: 'haut' }, { cle: 'y2', axe: 'y', nom: 'Bord bas', court: 'bas' }
+    ];
+    var poignees = {}, zone = null, dos = null, legende = null, image = null, tire = null, attente = null, vue = '';
+    function v(cle) { var x = Number(N().lire(a + '.' + cle)); return isFinite(x) ? Math.min(100, Math.max(0, x)) : (cle === 'x4' || cle === 'y2' ? 100 : (cle === 'x2' || cle === 'x3' ? 50 : 0)); }
+    function objet() { return N().lire(a + '.objet') || ''; }
+    function modele() { var l = N().lire(a + '.images') || [], d = N().lire(a + '.dehors'); return (objet() === 'cahier' && d && d.src ? d : null) || l.filter(function (i) { return i && i.src; })[0] || (d && d.src ? d : null); }
+    /* un trait reste entre ses voisins : gauche ≤ dos ≤ dos ≤ droite ; haut < bas */
+    function bornes(cle) {
+      var livre = objet() === 'livre';
+      if (cle === 'x1') return [0, livre ? v('x2') : v('x4') - 2];
+      if (cle === 'x2') return [v('x1'), v('x3')];
+      if (cle === 'x3') return [v('x2'), v('x4')];
+      if (cle === 'x4') return [livre ? v('x3') : v('x1') + 2, 100];
+      if (cle === 'y1') return [0, v('y2') - 2];
+      return [v('y1') + 2, 100];
+    }
+    function ecrire(cle, valeur) {
+      var b = bornes(cle), x = Math.round(Math.min(b[1], Math.max(b[0], valeur)) * 10) / 10;
+      if (x !== v(cle)) N().ecrire(a + '.' + cle, x, { fusion: true });
+    }
+    function placer() {
+      if (!zone) return;
+      var livre = objet() === 'livre';
+      TRAITS.forEach(function (t) {
+        var p = poignees[t.cle]; if (!p) return;
+        p.hidden = !!t.livre && !livre;
+        p.style[t.axe === 'x' ? 'left' : 'top'] = v(t.cle) + '%';
+        p.setAttribute('aria-valuenow', v(t.cle)); p.setAttribute('aria-valuetext', String(v(t.cle)).replace('.', ',') + ' %');
+      });
+      zone.style.left = v('x1') + '%'; zone.style.right = (100 - v('x4')) + '%'; zone.style.top = v('y1') + '%'; zone.style.bottom = (100 - v('y2')) + '%';
+      dos.hidden = !livre || v('x3') - v('x2') < 0.2;
+      dos.style.left = v('x2') + '%'; dos.style.right = (100 - v('x3')) + '%'; dos.style.top = v('y1') + '%'; dos.style.bottom = (100 - v('y2')) + '%';
+      legende.textContent = livre
+        ? 'Quatrième, dos, première : tire les traits rouges sur les bords de la couverture, les bleus de part et d’autre du dos. Sans quatrième sur l’image, pose « début du dos » sur le bord gauche ; sans dos, pose les deux traits bleus au même endroit.'
+        : 'Tire les traits sur les bords du format fini, pour écarter les marges et les traits de coupe.';
+    }
+    function peindre() {
+      var im = modele();
+      vue = (im ? im.src : '') + '|' + objet();
+      U.vider(boite); poignees = {}; zone = dos = null;
+      if (!im) { boite.appendChild(h('p', { class: 'm-aide', text: 'Ajoute d’abord une image de l’objet : les repères se posent dessus.' })); return; }
+      image = h('div', { class: 'm-reperes-image' }, h('img', { src: N().media.url(im.mini || im.src), alt: '', draggable: 'false' }));
+      zone = h('div', { class: 'm-reperes-zone' }); dos = h('div', { class: 'm-reperes-dos' });
+      image.appendChild(zone); image.appendChild(dos);
+      TRAITS.forEach(function (t) {
+        var p = h('div', { class: 'm-repere m-repere--' + t.axe + (t.livre ? ' m-repere--dos' : ''), role: 'slider', tabindex: '0', 'aria-label': t.nom, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-orientation': t.axe === 'x' ? 'horizontal' : 'vertical', title: t.nom },
+          h('span', { class: 'm-repere-nom', text: t.court }));
+        p.addEventListener('pointerdown', function (e) {
+          if (e.button) return;
+          tire = t; p.classList.add('m-repere--tire');
+          try { p.setPointerCapture(e.pointerId); } catch (err) { }
+          e.preventDefault(); p.focus();
+        });
+        p.addEventListener('pointermove', function (e) {
+          if (tire !== t) return;
+          var r = image.getBoundingClientRect();
+          var x = t.axe === 'x' ? (e.clientX - r.left) / r.width * 100 : (e.clientY - r.top) / r.height * 100;
+          /* une écriture par image d'écran au plus : chaque écriture refait l'aperçu */
+          if (attente === null) requestAnimationFrame(function () { var val = attente; attente = null; if (tire === t && val !== null) ecrire(t.cle, val); });
+          attente = x;
+        });
+        var fin = function () {
+          if (tire !== t) return;
+          /* la dernière position, si elle attendait encore son tour d'écran, n'est pas perdue */
+          if (attente !== null) { var derniere = attente; attente = null; ecrire(t.cle, derniere); }
+          tire = null; p.classList.remove('m-repere--tire'); placer();
+        };
+        p.addEventListener('pointerup', fin); p.addEventListener('pointercancel', fin);
+        p.addEventListener('keydown', function (e) {
+          var sens = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+          if (!sens) return;
+          ecrire(t.cle, v(t.cle) + sens * (e.shiftKey ? 1 : 0.1)); e.preventDefault();
+        });
+        poignees[t.cle] = p; image.appendChild(p);
+      });
+      legende = h('p', { class: 'm-aide' });
+      boite.appendChild(image); boite.appendChild(legende);
+      placer();
+    }
+    peindre();
+    return { el: boite, maj: function () { var im = modele(); if ((im ? im.src : '') + '|' + objet() !== vue) { if (!tire) peindre(); } else placer(); } };
+  };
+
   C.fichier = function (c, a) {
     var boite = h('div', { class: 'm-fichier' });
     function peindre() {

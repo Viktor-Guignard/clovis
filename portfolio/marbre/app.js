@@ -75,6 +75,8 @@
     var a = doc.activeElement;
     if (!a || !corpsPanneau.contains(a)) return false;
     if (a.isContentEditable || a.tagName === 'TEXTAREA') return true;
+    /* un trait de repère que l'on tire : refaire le panneau le détruirait sous le doigt */
+    if (a.getAttribute('role') === 'slider') return true;
     return a.tagName === 'INPUT' && ['checkbox', 'radio', 'file', 'button'].indexOf(a.type) < 0;
   }
 

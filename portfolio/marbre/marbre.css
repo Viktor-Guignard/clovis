@@ -235,3 +235,24 @@ button.m-rangee-corps:hover { background: var(--m-fond); }
 .m-toast--part { opacity: 0; transition: opacity .3s; }
 @keyframes m-entre { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* les repères d'un objet 3D : des traits à tirer sur l'image */
+.m-reperes-image { position: relative; line-height: 0; background: #e9e9e4; border-radius: 6px; user-select: none; -webkit-user-select: none; touch-action: none; margin: 6px 7px 0; }
+.m-reperes-image img { width: 100%; height: auto; display: block; border-radius: 6px; pointer-events: none; }
+.m-reperes-zone { position: absolute; box-shadow: 0 0 0 999px rgba(20, 20, 20, .46); pointer-events: none; }
+.m-reperes-image { overflow: hidden; }
+.m-reperes-dos { position: absolute; background: rgba(20, 110, 245, .2); pointer-events: none; }
+.m-repere { position: absolute; z-index: 2; outline-offset: 2px; }
+.m-repere[hidden] { display: none; }
+.m-repere--x { top: 0; bottom: 0; width: 15px; margin-left: -7.5px; cursor: ew-resize; }
+.m-repere--y { left: 0; right: 0; height: 15px; margin-top: -7.5px; cursor: ns-resize; }
+.m-repere::before { content: ''; position: absolute; background: var(--m-rouge); box-shadow: 0 0 0 1px rgba(255, 255, 255, .75); }
+.m-repere--x::before { left: 6.5px; width: 2px; top: 0; bottom: 0; }
+.m-repere--y::before { top: 6.5px; height: 2px; left: 0; right: 0; }
+.m-repere--dos::before { background: var(--m-bleu); }
+.m-repere-nom { position: absolute; font: 600 9.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #fff; background: var(--m-rouge); padding: 2px 4px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+.m-repere--dos .m-repere-nom { background: var(--m-bleu); }
+.m-repere--x .m-repere-nom { top: 3px; left: 50%; transform: translateX(-50%); }
+.m-repere--x.m-repere--dos .m-repere-nom { top: auto; bottom: 3px; }
+.m-repere--y .m-repere-nom { left: 22%; top: 50%; transform: translateY(-50%); }
+.m-repere:hover::before, .m-repere--tire::before, .m-repere:focus-visible::before { box-shadow: 0 0 0 1px #fff, 0 0 0 3px rgba(20, 110, 245, .35); }

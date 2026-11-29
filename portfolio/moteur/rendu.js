@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.4.1' };
+  var PF = { version: '0.4.2' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -400,12 +400,8 @@
       { cle: 'volume.largeur', type: 'nombre', libelle: 'Largeur d’une page ou d’un volet', min: 0, max: 600, pas: 1, unite: 'mm', si: { cle: 'volume.objet', vaut: ['livre', 'depliant'] } },
       { cle: 'volume.hauteur', type: 'nombre', libelle: 'Hauteur d’un volet', min: 0, max: 600, pas: 1, unite: 'mm', si: { cle: 'volume.objet', vaut: 'depliant' }, aide: 'Avec la largeur, elle sert à découper une bande en volets. À 0 : un volet par image.' },
       { cle: 'volume.epaisseur', type: 'nombre', libelle: 'Épaisseur du dos', min: 0, max: 120, pas: 1, unite: 'mm', si: { cle: 'volume.objet', vaut: 'livre' }, aide: 'Avec la largeur de la page, elle donne son épaisseur au livre. À 0 : c’est la largeur du dos sur l’image qui compte.' },
-      { cle: 'volume.x1', type: 'nombre', libelle: 'Repère : bord gauche', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] }, aide: 'Les repères se comptent en pour cent de l’image. Ils écartent les marges et les traits de coupe : l’objet ne garde que le format fini. Les flèches du clavier règlent au dixième.' },
-      { cle: 'volume.x2', type: 'nombre', libelle: 'Repère : début du dos', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: 'livre' }, aide: 'Égal au bord gauche s’il n’y a pas de quatrième sur l’image.' },
-      { cle: 'volume.x3', type: 'nombre', libelle: 'Repère : fin du dos', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: 'livre' }, aide: 'Égal au début du dos s’il n’y a pas de dos sur l’image.' },
-      { cle: 'volume.x4', type: 'nombre', libelle: 'Repère : bord droit', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
-      { cle: 'volume.y1', type: 'nombre', libelle: 'Repère : bord haut', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
-      { cle: 'volume.y2', type: 'nombre', libelle: 'Repère : bord bas', min: 0, max: 100, pas: 0.1, unite: '%', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] } },
+      { cle: 'volume', type: 'reperes', libelle: 'Les repères sur l’image', si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] },
+        aide: 'Ils écartent les marges et les traits de coupe : l’objet ne garde que le format fini. Au clavier : les flèches déplacent le trait d’un dixième de pour cent, Maj + flèches d’un point.' },
       { cle: 'volume.ouverture', type: 'choix', libelle: 'En arrivant sur la page', options: [['plat', 'Montrer l’image'], ['volume', 'Montrer l’objet']], si: { cle: 'volume.objet', vaut: ['livre', 'cahier', 'depliant'] },
         aide: 'Ne compte que si le visiteur a le choix (onglet Mouvement, « Projets en 3D »).' }
     ] }
@@ -1530,7 +1526,15 @@
         if ((b.type === 'texte' || b.type === 'duo') && b.html) textes += ctx.r(b.html, 'long');
       });
       /* les images : celles du projet, sans redire la couverture ; quatre au plus, les autres sont sur le site */
-      var vues = imagesDe(j.blocs).filter(function (i) { return !couverture || i.src !== couverture.src; });
+      /* Une galerie masquée parce que l'objet 3D la montre déjà revient ici : sur le papier, il n'y a pas d'objet. */
+      var deObjet = {}, vol = j.volume && j.volume.objet ? j.volume : null;
+      if (vol) (vol.images || []).concat(vol.dehors ? [vol.dehors] : []).forEach(function (i) { if (i && i.src) deObjet[i.src] = 1; });
+      var papier = j.blocs.filter(function (b) {
+        if (!b.masque) return true;
+        var ims = b.type === 'galerie' ? (b.images || []) : (b.image && b.image.src ? [b.image] : []);
+        return ims.length > 0 && ims.every(function (i) { return i && deObjet[i.src]; });
+      }).map(function (b) { return b.masque ? { type: b.type, image: b.image, images: b.images } : b; });
+      var vues = imagesDe(papier).filter(function (i) { return !couverture || i.src !== couverture.src; });
       var montrees = vues.slice(0, 4), fiche = ficheHtml(ctx, j.fiche, 'projet:' + j.id + '.fiche');
       var h = '<section class="pf-d-feuille pf-d-projet' + (couverture || montrees.length ? '' : ' pf-d-projet--texte') + '">' + tete(numero, meta)
         + '<h2 class="pf-d-titre">' + ctx.t(j.titre) + '</h2>'

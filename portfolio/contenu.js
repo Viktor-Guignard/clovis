@@ -49,14 +49,12 @@ window.PORTFOLIO = {
    "projet:j_dessins.sousTitre",
    "bloc:b_ds_galerie.images.0.legende",
    "bloc:b_ds_galerie.images.4.legende",
+   "site.description",
    "projet:j_entretien.titre",
    "projet:j_entretien.sousTitre",
-   "projet:j_entretien.cadre",
    "projet:j_entretien.fiche.0.valeur",
    "projet:j_entretien.fiche.1.valeur",
-   "projet:j_entretien.fiche.2.valeur",
-   "bloc:b_en_texte.html",
-   "site.description"
+   "bloc:b_en_texte.html"
   ]
  },
  "publication": {
@@ -1992,9 +1990,9 @@ window.PORTFOLIO = {
   },
   {
    "id": "j_entretien",
-   "titre": "Le métier d’éditeur",
-   "adresse": "le-metier-d-editeur",
-   "sousTitre": "Un entretien pendant mon stage au Groupe Delcourt",
+   "titre": "Un entretien métier",
+   "adresse": "un-entretien-metier",
+   "sousTitre": "Pendant mon stage au Groupe Delcourt",
    "annee": "2026",
    "categories": [
     "Rendez-vous"
@@ -2005,11 +2003,11 @@ window.PORTFOLIO = {
    "fiche": [
     {
      "libelle": "Intervenant",
-     "valeur": "Un éditeur du Groupe Delcourt [à préciser : son poste]"
+     "valeur": "[son poste ?]"
     },
     {
      "libelle": "Sujet",
-     "valeur": "Les compétences recherchées et le processus éditorial"
+     "valeur": "Le métier : compétences, défis, études"
     },
     {
      "libelle": "Nature",
@@ -2022,7 +2020,7 @@ window.PORTFOLIO = {
     {
      "id": "b_en_texte",
      "type": "texte",
-     "html": "\u003cp\u003e[Brouillon préparé d’après ton carnet de stage (J35) : réécris-le avec tes mots et complète les crochets avant de démasquer le projet.]\u003c/p\u003e\u003cp\u003ePendant mon stage au service Fabrication du Groupe Delcourt, j’ai interrogé un éditeur de la maison sur son métier. J’avais préparé six questions. [à compléter : son poste, la date et la durée de l’entretien, pourquoi tu as voulu le rencontrer]\u003c/p\u003e\u003ch3\u003eLes questions préparées\u003c/h3\u003e\u003col\u003e\u003cli\u003eQuelles sont les compétences les plus recherchées ?\u003c/li\u003e\u003cli\u003eQuels sont les progrès et les défis du métier ?\u003c/li\u003e\u003cli\u003eComment cherchez-vous les mangas à publier ?\u003c/li\u003e\u003cli\u003eQuels genres fonctionnent le mieux ?\u003c/li\u003e\u003cli\u003eQuelles études avez-vous faites ?\u003c/li\u003e\u003cli\u003eQuel est le salaire ?\u003c/li\u003e\u003c/ol\u003e\u003ch3\u003eSes réponses, d’après mes notes\u003c/h3\u003e\u003cp\u003eSur les compétences, j’ai noté trois points. D’abord, son projet personnel, mais en restant tourné vers le public : publier ce qu’on aime, mais aussi des titres de type « universel » [?] ; conserver le lien entre le public et l’auteur ; réajuster la relation de travail [?]. Ensuite, la créativité au sens large, graphique aussi [?], et la gestion [?]. Enfin, les langues étrangères : l’anglais, et le japonais pour le manga.\u003c/p\u003e\u003cp\u003eIl m’a aussi décrit le processus éditorial : l’éditeur, le contrat, la réalisation, l’auteur. Dans mes notes : étudier, puis faire une offre ; voir si l’auteur accepte le contrat [?] ; filtrer les idées. Le coordinateur éditorial fait le lien entre tout le monde. [à compléter : la suite de cette partie, difficile à relire]\u003c/p\u003e\u003cp\u003eIl a aussi parlé du CEP, que j’ai noté « coût d’exploitation prévisionnel » [à vérifier : on dit plutôt « compte d’exploitation prévisionnel », comme dans ton rapport de stage].\u003c/p\u003e\u003cp\u003eSur le salaire, il m’a donné des ordres de grandeur, qui changent selon le poste, d’assistant à éditeur.\u003c/p\u003e\u003cp\u003e[à compléter : ses réponses sur les défis du métier, la recherche des mangas, les genres et ses études, que ton carnet ne note pas clairement]\u003c/p\u003e\u003ch3\u003eCe que j’en retiens\u003c/h3\u003e\u003cp\u003e[à compléter : ce que tu en retiens pour ton projet professionnel]\u003c/p\u003e\u003ch3\u003eConclusion\u003c/h3\u003e\u003cp\u003e[à compléter : ta conclusion, en deux ou trois phrases]\u003c/p\u003e",
+     "html": "\u003cp\u003e[Trame préparée par un assistant d’IA (Claude) d’après ton carnet (J35) : rédige toi-même le compte rendu, avec tes mots, au lieu de retoucher cette trame. Même masqué, ce texte se lit dans le fichier public contenu.js : pas de nom, pas de chiffre de salaire, pas de poste précis qui ferait reconnaître la personne. Demande-lui son accord avant de publier.]\u003c/p\u003e\u003cp\u003e[à rédiger : qui tu as rencontré, quand, où, et pourquoi cet entretien]\u003c/p\u003e\u003ch3\u003eLes questions préparées\u003c/h3\u003e\u003col\u003e\u003cli\u003eQuelles sont les compétences les plus recherchées [?]\u003c/li\u003e\u003cli\u003e[?] quoi les progrès/défis du métier\u003c/li\u003e\u003cli\u003eVous cherchez comment ? En manga à publier ?\u003c/li\u003e\u003cli\u003eQuels genres fonctionnent mieux ?\u003c/li\u003e\u003cli\u003eQuelle étude avez-vous faite ?\u003c/li\u003e\u003cli\u003eSalaire\u003c/li\u003e\u003c/ol\u003e\u003ch3\u003eMes notes (à rédiger)\u003c/h3\u003e\u003cp\u003e[Tes notes de J35 telles que transcrites, dans l’ordre du carnet ; [?] = lecture incertaine.]\u003c/p\u003e\u003cul\u003e\u003cli\u003eEditeur → Contrat [?] → Réaliser → Auteur\u003c/li\u003e\u003cli\u003ecoordinateur édito\u003c/li\u003e\u003cli\u003eTrames [?] qui existe pas [?] → veut\u003c/li\u003e\u003cli\u003eduration : soit selon Trames [?]\u003c/li\u003e\u003cli\u003eEtudier même → faire une offre\u003c/li\u003e\u003cli\u003eGraphite l’attend Trames → intérieur\u003c/li\u003e\u003cli\u003eSe réveille chercher dans son [?]\u003c/li\u003e\u003cli\u003eVeille de fils etc coordinateur entre tout le monde. [?]\u003c/li\u003e\u003cli\u003eFiltrer les idées chez [?]\u003c/li\u003e\u003cli\u003eCEP = coût d’exploitation prévisionnel [à vérifier : le terme courant est « compte d’exploitation prévisionnel »]\u003c/li\u003e\u003cli\u003eAuteur → voir si prend le contrat [?]\u003c/li\u003e\u003cli\u003e[?] : relire xérographie [?] cahiers, les [?] numérique (Delcourt) couvert le début.\u003c/li\u003e\u003cli\u003e5) Loge, CV [?]\u003cbr\u003emission et métier des jeunes\u003cbr\u003eL’accès Prix / English / [?]\u003cbr\u003emétier édition.\u003c/li\u003e\u003cli\u003e1) – Vérifier faire de son projet personnel\u003cbr\u003emais rester sur publique. à publier\u003cbr\u003eque ce qu’on aime aussi type universelle [?]\u003cbr\u003econserver de la publique / auteur, Réajuster\u003cbr\u003erelation travail\u003c/li\u003e\u003cli\u003e– Créabilité au sens large, graphique relié\u003cbr\u003eréunis en gestion. Reste dans\u003c/li\u003e\u003cli\u003e– Son grand (délégier langues étrangères) Anglais\u003cbr\u003edans le formaction [?] Japonais → manga\u003c/li\u003e\u003cli\u003eSalaire : Assistant → année.\u003cbr\u003e[deux lignes de chiffres : non reprises, à ne pas publier]\u003c/li\u003e\u003cli\u003e[?] collect → % de vente\u003c/li\u003e\u003c/ul\u003e\u003cp\u003e[à rédiger : ses réponses, avec tes mots, d’après ces notes et tes souvenirs]\u003c/p\u003e\u003ch3\u003eCe que j’en retiens\u003c/h3\u003e\u003cp\u003e[à rédiger : ce que tu en retiens pour ton projet professionnel]\u003c/p\u003e\u003ch3\u003eConclusion\u003c/h3\u003e\u003cp\u003e[à rédiger : ta conclusion, en deux ou trois phrases]\u003c/p\u003e",
      "corps": "courant",
      "colonnes": 2,
      "largeur": "large",

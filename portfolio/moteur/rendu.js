@@ -15,7 +15,7 @@
 (function (racine) {
   'use strict';
 
-  var PF = { version: '0.5.5' };
+  var PF = { version: '0.5.6' };
 
   /* ═══════════════ OUTILS ═══════════════ */
 
@@ -1778,7 +1778,8 @@
     var normal = jeu(a, DEFAUT_APPARENCE), negatif = jeu(a.negatif, DEFAUT_APPARENCE.negatif);
     var marges = { serrees: 0.6, normales: 1, amples: 1.45 }[a.marges] || 1;
     var css = perso
-      + ':root{' + normal
+      /* --ton-papier : le ton direct du mode clair, pour ce qui reste du papier blanc même en négatif (le dossier à imprimer) */
+      + ':root{' + normal + '--ton-papier:' + couleurSure(a.ton, DEFAUT_APPARENCE.ton) + ';'
       + '--f-titre:' + pileTitre + ';--f-texte:' + pileTexte + ';--f-etiquette:' + d.etiquette.pile + ';'
       + '--titre-graisse:' + (titre.graisse || 700) + ';--titre-chasse:' + (titre.chasse || 100) + ';--titre-casse:' + (titre.casse || 'none') + ';--titre-interlettre:' + (titre.interlettre || '0') + ';'
       + '--echelle:' + (Math.min(1.3, Math.max(0.8, Number(a.echelle) || 1))) + ';--marges:' + marges + ';--rayon:' + (Math.min(40, Math.max(0, Number(a.angles) || 0))) + 'px}'
